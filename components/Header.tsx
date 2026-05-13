@@ -111,6 +111,7 @@ export default function Header() {
               </Link>
 
               <ul className="submenu">
+                <li><Link href="/register-organization">Add Organization</Link></li>
                 <li><Link href="/voice-call">Voice Call</Link></li>
                 <li><Link href="/video-call">Video Call</Link></li>
                 <li><Link href="/search-doctor">Search Doctors</Link></li>
