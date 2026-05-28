@@ -1,6 +1,6 @@
-@import 'swiper/css';
-@import 'swiper/css/navigation';
-@import 'swiper/css/pagination';
+@import "swiper/css";
+@import "swiper/css/navigation";
+@import "swiper/css/pagination";
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -25,3 +25,17 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.stsearch-box input {
+  border: none !important;
+}
+.stsearch-box input:focus-visible {
+  border: none !important;
+  outline: none !important;
+}
+.stsearch-box input:focus {
+  border: none !important;
+  outline: none !important;
+}
+
+

@@ -1941,6 +1941,24 @@ button.bg-danger:hover {
   padding-left: 20px;
   background-color: #fff;
 }
+.header-navbar-rht .header-user {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f4f4f4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.header-navbar-rht .dropdown-menu .show {
+  display: block;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 220px;
+}
 .header-navbar-rht li a.header-login {
   border: 2px solid #1543a0;
   border-radius: 4px;
@@ -2040,6 +2058,12 @@ button.bg-danger:hover {
 .header-navbar-rht .dropdown-menu .dropdown-item:hover {
   color: #09dca4;
 }
+/* datepicker */
+/* .react-datepicker-wrapper{
+  width: 100%;
+} */
+/* datepicker */
+
 .user-header {
   display: -webkit-box;
   display: -ms-flexbox;

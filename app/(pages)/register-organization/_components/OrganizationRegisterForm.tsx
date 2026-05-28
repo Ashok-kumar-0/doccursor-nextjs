@@ -17,7 +17,6 @@ export default function OrganizationRegisterForm() {
     name: "",
     type: "",
     custom_type: "",
-    branch: "",
     contact_no: "",
     address: "",
     city: "",
@@ -25,6 +24,7 @@ export default function OrganizationRegisterForm() {
     zip_code: "",
     user_id: "",
     password: "",
+    confirm_password: "",
     designation_title: "",
     pin: "",
     apply_for: "",
@@ -210,7 +210,7 @@ export default function OrganizationRegisterForm() {
                   <option value="hospital">Hospital</option>
                   <option value="clinic">Clinic</option>
                   <option value="pathlab">Path Lab</option>
-                  <option value="doctor">Doctor</option>
+                  {/* <option value="doctor">Doctor</option> */}
                   <option value="other">Other</option>
                 </select>
                 {showError("type")}
@@ -234,235 +234,6 @@ export default function OrganizationRegisterForm() {
                 </div>
               </div>
             )}
-
-            {/* Contact Number */}
-            <div className="col-md-6">
-              <div className="form-group">
-                <label>
-                  Contact Number <span className="text-danger">*</span>
-                </label>
-
-                <input
-                  type="text"
-                  name="contact_no"
-                  className="form-control"
-                  value={formData.contact_no}
-                  onChange={handleChange}
-                  required
-                />
-                {showError("contact_no")}
-              </div>
-            </div>
-
-            {/* Branch */}
-            <div className="col-md-6">
-              <div className="form-group">
-                <label>Branch</label>
-
-                <input
-                  type="number"
-                  name="branch"
-                  className="form-control"
-                  value={formData.branch}
-                  onChange={handleChange}
-                />
-                {showError("branch")}
-              </div>
-            </div>
-
-            {/* Address */}
-            <div className="col-md-12">
-              <div className="form-group">
-                <label>Address</label>
-
-                <textarea
-                  name="address"
-                  className="form-control"
-                  rows={3}
-                  value={formData.address}
-                  onChange={handleChange}
-                ></textarea>
-                {showError("address")}
-              </div>
-            </div>
-
-            {/* City */}
-            <div className="col-md-4">
-              <div className="form-group">
-                <label>City</label>
-
-                <input
-                  type="text"
-                  name="city"
-                  className="form-control"
-                  value={formData.city}
-                  onChange={handleChange}
-                />
-                {showError("city")}
-              </div>
-            </div>
-
-            {/* State */}
-            <div className="col-md-4">
-              <div className="form-group">
-                <label>State</label>
-
-                <input
-                  type="text"
-                  name="state"
-                  className="form-control"
-                  value={formData.state}
-                  onChange={handleChange}
-                />
-                {showError("state")}
-              </div>
-            </div>
-
-            {/* Zip Code */}
-            <div className="col-md-4">
-              <div className="form-group">
-                <label>Zip Code</label>
-
-                <input
-                  type="text"
-                  name="zip_code"
-                  className="form-control"
-                  value={formData.zip_code}
-                  onChange={handleChange}
-                />
-                {showError("zip_code")}
-              </div>
-            </div>
-
-            {/* User ID */}
-            {/* <div className="col-md-6">
-              <div className="form-group">
-                <label>
-                  User ID <span className="text-danger">*</span>
-                </label>
-
-                <input
-                  type="text"
-                  name="user_id"
-                  className="form-control"
-                  value={formData.user_id}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div> */}
-
-            {/* Password */}
-            <div className="col-md-6">
-              <div className="form-group">
-                <label>
-                  Password <span className="text-danger">*</span>
-                </label>
-
-                <input
-                  type="password"
-                  name="password"
-                  className="form-control"
-                  value={formData.password}
-                  onChange={handleChange}
-                  required
-                />
-                {showError("password")}
-              </div>
-            </div>
-
-            {/* First Name */}
-            <div className="col-md-6">
-              <div className="form-group">
-                <label>
-                  First Name <span className="text-danger">*</span>
-                </label>
-
-                <input
-                  type="text"
-                  name="first_name"
-                  className="form-control"
-                  value={formData.first_name}
-                  onChange={handleChange}
-                  required
-                />
-                {showError("first_name")}
-              </div>
-            </div>
-
-            {/* Last Name */}
-            <div className="col-md-6">
-              <div className="form-group">
-                <label>Last Name</label>
-
-                <input
-                  type="text"
-                  name="last_name"
-                  className="form-control"
-                  value={formData.last_name}
-                  onChange={handleChange}
-                />
-                {showError("last_name")}
-              </div>
-            </div>
-
-            {/* Email */}
-            <div className="col-md-6">
-              <div className="form-group">
-                <label>
-                  Email <span className="text-danger">*</span>
-                </label>
-
-                <input
-                  type="email"
-                  name="email"
-                  className="form-control"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                />
-                {showError("email")}
-              </div>
-            </div>
-
-            {/* Phone */}
-            <div className="col-md-6">
-              <div className="form-group">
-                <label>
-                  Phone Number <span className="text-danger">*</span>
-                </label>
-
-                <input
-                  type="text"
-                  name="phone_no"
-                  className="form-control"
-                  value={formData.phone_no}
-                  onChange={handleChange}
-                  required
-                />
-                {showError("phone_no")}
-              </div>
-            </div>
-
-            {/* Gender */}
-            <div className="col-md-6">
-              <div className="form-group">
-                <label>Gender</label>
-
-                <select
-                  name="Gender"
-                  className="form-control form-select"
-                  value={formData.Gender}
-                  onChange={handleChange}
-                >
-                  <option value="">Select</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
-                {showError("Gender")}
-              </div>
-            </div>
 
             {/* Product ID */}
             <div className="col-md-6">
@@ -503,9 +274,255 @@ export default function OrganizationRegisterForm() {
                   required
                 >
                   <option value="Single">Single</option>
-                  <option value="Multi">Multi</option>
+                  <option value="Multi">Multiple</option>
                 </select>
                 {showError("product_mode")}
+              </div>
+            </div>
+
+            {/* Contact Number */}
+            <div className="col-md-6">
+              <div className="form-group">
+                <label>
+                  Contact Number <span className="text-danger">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  name="contact_no"
+                  className="form-control"
+                  value={formData.contact_no}
+                  onChange={handleChange}
+                  required
+                />
+                {showError("contact_no")}
+              </div>
+            </div>
+
+            {/* Email */}
+            <div className="col-md-6">
+              <div className="form-group">
+                <label>
+                  Email <span className="text-danger">*</span>
+                </label>
+
+                <input
+                  type="email"
+                  name="email"
+                  className="form-control"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                />
+                {showError("email")}
+              </div>
+            </div>
+
+            {/* Branch */}
+            {/* <div className="col-md-6">
+              <div className="form-group">
+                <label>Branch</label>
+
+                <input
+                  type="number"
+                  name="branch"
+                  className="form-control"
+                  value={formData.branch}
+                  onChange={handleChange}
+                />
+                {showError("branch")}
+              </div>
+            </div> */}
+
+            {/* City */}
+            <div className="col-md-4">
+              <div className="form-group">
+                <label>City</label>
+
+                <input
+                  type="text"
+                  name="city"
+                  className="form-control"
+                  value={formData.city}
+                  onChange={handleChange}
+                />
+                {showError("city")}
+              </div>
+            </div>
+
+            {/* State */}
+            <div className="col-md-4">
+              <div className="form-group">
+                <label>State</label>
+
+                <input
+                  type="text"
+                  name="state"
+                  className="form-control"
+                  value={formData.state}
+                  onChange={handleChange}
+                />
+                {showError("state")}
+              </div>
+            </div>
+
+            {/* Zip Code */}
+            <div className="col-md-4">
+              <div className="form-group">
+                <label>Pin Code</label>
+
+                <input
+                  type="text"
+                  name="zip_code"
+                  className="form-control"
+                  value={formData.zip_code}
+                  onChange={handleChange}
+                />
+                {showError("zip_code")}
+              </div>
+            </div>
+            {/* Address */}
+            <div className="col-md-12">
+              <div className="form-group">
+                <label>Address</label>
+
+                <textarea
+                  name="address"
+                  className="form-control"
+                  rows={3}
+                  value={formData.address}
+                  onChange={handleChange}
+                ></textarea>
+                {showError("address")}
+              </div>
+            </div>
+
+            {/* User ID */}
+            {/* <div className="col-md-6">
+              <div className="form-group">
+                <label>
+                  User ID <span className="text-danger">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  name="user_id"
+                  className="form-control"
+                  value={formData.user_id}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div> */}
+
+            {/* Password */}
+            <div className="col-md-6">
+              <div className="form-group">
+                <label>
+                  Password <span className="text-danger">*</span>
+                </label>
+
+                <input
+                  type="password"
+                  name="password"
+                  className="form-control"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
+                {showError("password")}
+              </div>
+            </div>
+            {/* Password */}
+            <div className="col-md-6">
+              <div className="form-group">
+                <label>
+                  Confirm Password <span className="text-danger">*</span>
+                </label>
+
+                <input
+                  type="password"
+                  name="confirm_password"
+                  className="form-control"
+                  value={formData.confirm_password}
+                  onChange={handleChange}
+                  required
+                />
+                {showError("confirm_password")}
+              </div>
+            </div>
+
+            {/* First Name */}
+            <div className="col-md-6">
+              <div className="form-group">
+                <label>
+                  First Name <span className="text-danger">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  name="first_name"
+                  className="form-control"
+                  value={formData.first_name}
+                  onChange={handleChange}
+                  required
+                />
+                {showError("first_name")}
+              </div>
+            </div>
+
+            {/* Last Name */}
+            <div className="col-md-6">
+              <div className="form-group">
+                <label>Last Name</label>
+
+                <input
+                  type="text"
+                  name="last_name"
+                  className="form-control"
+                  value={formData.last_name}
+                  onChange={handleChange}
+                />
+                {showError("last_name")}
+              </div>
+            </div>
+
+            {/* Phone */}
+            <div className="col-md-6">
+              <div className="form-group">
+                <label>
+                  Phone Number <span className="text-danger">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  name="phone_no"
+                  className="form-control"
+                  value={formData.phone_no}
+                  onChange={handleChange}
+                  required
+                />
+                {showError("phone_no")}
+              </div>
+            </div>
+
+            {/* Gender */}
+            <div className="col-md-6">
+              <div className="form-group">
+                <label>Gender</label>
+
+                <select
+                  name="Gender"
+                  className="form-control form-select"
+                  value={formData.Gender}
+                  onChange={handleChange}
+                >
+                  <option value="">Select</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+                {showError("Gender")}
               </div>
             </div>
 
