@@ -84,7 +84,7 @@ export default function Header() {
                   {!user && (
                     <>
                       <li>
-                        <Link href="/doctor-login">Doctor Login</Link>
+                        <Link href="/login">Doctor Login</Link>
                       </li>
 
                       <li>
@@ -181,6 +181,10 @@ export default function Header() {
                 </ul>
               </li>
             )}
+
+            <li >
+              <Link href="/register-organization">Register Organization</Link>
+            </li>
             
           </ul>
         </div>
