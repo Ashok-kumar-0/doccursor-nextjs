@@ -204,14 +204,14 @@ export default function Header() {
 
           {/* Hospital Login */}
           <li className="nav-item">
-            <Link className="nav-link header-login" href="/hospital-login">
+            <Link className="nav-link header-login" href="https://www.laxmayatechnologies.com/doccursor-admin">
               Hospital Login
             </Link>
           </li>
 
           {/* Pathlab Login */}
           <li className="nav-item">
-            <Link className="nav-link header-login" href="/pathlab-login">
+            <Link className="nav-link header-login" href="https://www.laxmayatechnologies.com/doccursor-admin">
               Path Lab Login
             </Link>
           </li>

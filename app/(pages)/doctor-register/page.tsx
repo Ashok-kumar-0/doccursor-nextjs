@@ -6,6 +6,7 @@ import { useState } from "react";
 import axios from "axios";
 import DOBPicker from "./_components/DOBpicker";
 import LocationFields from "./_components/CountryState";
+import Swal from "sweetalert2";
 
 export default function DoctorRegister() {
   const [showVerify, setShowVerify] = useState(false);
@@ -280,12 +281,19 @@ export default function DoctorRegister() {
         // Optional: save token
         localStorage.setItem("token", response.data.token);
 
-        setShowVerify(true);
+        setShowVerify(false);
+        window.location.href = "/doctor-dashboard";
       }
     } catch (error: any) {
       console.log("Registration Error", error?.response?.data || error.message);
 
-      alert(error?.response?.data?.message || "Registration failed");
+      // alert(error?.response?.data?.message || "Registration failed");
+       Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: error?.response?.data?.message || "Something went wrong",
+        confirmButtonText: "OK",
+      });
     }
   };
 

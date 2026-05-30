@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Swal from "sweetalert2";
 
 export default function PatientRegister() {
   const router = useRouter();
@@ -12,8 +13,7 @@ export default function PatientRegister() {
 
   const [showPassword, setShowPassword] = useState(false);
 
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -32,9 +32,7 @@ export default function PatientRegister() {
   const [message, setMessage] = useState("");
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLSelectElement
-    >
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -42,9 +40,7 @@ export default function PatientRegister() {
     }));
   };
 
-  const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     setLoading(true);
@@ -61,7 +57,7 @@ export default function PatientRegister() {
             Accept: "application/json",
           },
           body: JSON.stringify(formData),
-        }
+        },
       );
 
       const data = await response.json();
@@ -72,30 +68,17 @@ export default function PatientRegister() {
         return;
       }
 
-      localStorage.setItem(
-        "token",
-        data.token
-      );
+      localStorage.setItem("token", data.token);
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
-      );
+      localStorage.setItem("user", JSON.stringify(data.user));
 
-      localStorage.setItem(
-        "patient",
-        JSON.stringify(data.patient)
-      );
+      localStorage.setItem("patient", JSON.stringify(data.patient));
 
       router.push("/patient-dashboard");
-
     } catch (error) {
       console.log(error);
 
-      setMessage(
-        "Unable to connect to server"
-      );
-
+      setMessage("Unable to connect to server");
     } finally {
       setLoading(false);
     }
@@ -104,16 +87,11 @@ export default function PatientRegister() {
   return (
     <div className="content bg-white">
       <div className="container-fluid">
-
         <div className="row">
           <div className="col-md-8 offset-md-2">
-
             <div className="account-content">
-
               <div className="row align-items-center justify-content-center">
-
                 <div className="col-md-7 col-lg-6 login-left">
-
                   <Image
                     src="/assets/img/login-banner.png"
                     alt="banner"
@@ -121,32 +99,20 @@ export default function PatientRegister() {
                     height={400}
                     className="img-fluid"
                   />
-
                 </div>
 
                 <div className="col-md-12 col-lg-6 login-right">
-
                   <div className="login-header">
-
                     <h3>
                       Patient Register{" "}
-                      <Link href="/doctor-register">
-                        Are you a Doctor?
-                      </Link>
+                      <Link href="/doctor-register">Are you a Doctor?</Link>
                     </h3>
-
                   </div>
 
-                  {message && (
-                    <div className="alert alert-info">
-                      {message}
-                    </div>
-                  )}
+                  {message && <div className="alert alert-info">{message}</div>}
 
                   <form onSubmit={handleSubmit}>
-
                     <div className="form-group form-focus">
-
                       <input
                         type="text"
                         name="name"
@@ -157,14 +123,10 @@ export default function PatientRegister() {
                       />
                       <label className="focus-label">Name</label>
 
-                      <small className="text-danger">
-                        {errors?.name?.[0]}
-                      </small>
-
+                      <small className="text-danger">{errors?.name?.[0]}</small>
                     </div>
 
                     <div className="form-group form-focus">
-
                       <input
                         type="email"
                         name="email"
@@ -178,11 +140,9 @@ export default function PatientRegister() {
                       <small className="text-danger">
                         {errors?.email?.[0]}
                       </small>
-
                     </div>
 
                     <div className="form-group form-focus">
-
                       <input
                         type="date"
                         name="dob"
@@ -191,7 +151,6 @@ export default function PatientRegister() {
                         onChange={handleChange}
                       />
                       <label className="focus-label">DOB</label>
-
                     </div>
 
                     <div
@@ -200,13 +159,8 @@ export default function PatientRegister() {
                         position: "relative",
                       }}
                     >
-
                       <input
-                        type={
-                          showPassword
-                            ? "text"
-                            : "password"
-                        }
+                        type={showPassword ? "text" : "password"}
                         className="form-control floating"
                         name="password"
                         value={formData.password}
@@ -217,42 +171,29 @@ export default function PatientRegister() {
                         }}
                       />
 
-                      <label className="focus-label">
-                        Create Password
-                      </label>
+                      <label className="focus-label">Create Password</label>
 
                       <span
-                        onClick={() =>
-                          setShowPassword(
-                            !showPassword
-                          )
-                        }
+                        onClick={() => setShowPassword(!showPassword)}
                         style={{
-                          position:
-                            "absolute",
+                          position: "absolute",
                           right: "15px",
                           top: "50%",
-                          transform:
-                            "translateY(-50%)",
+                          transform: "translateY(-50%)",
                           cursor: "pointer",
                           zIndex: 10,
                         }}
                       >
-
                         <i
                           className={
-                            showPassword
-                              ? "fas fa-eye-slash"
-                              : "fas fa-eye"
+                            showPassword ? "fas fa-eye-slash" : "fas fa-eye"
                           }
                         />
-
                       </span>
 
                       <small className="text-danger">
                         {errors?.password?.[0]}
                       </small>
-
                     </div>
 
                     <div
@@ -261,18 +202,11 @@ export default function PatientRegister() {
                         position: "relative",
                       }}
                     >
-
                       <input
-                        type={
-                          showConfirmPassword
-                            ? "text"
-                            : "password"
-                        }
+                        type={showConfirmPassword ? "text" : "password"}
                         className="form-control floating"
                         name="password_confirmation"
-                        value={
-                          formData.password_confirmation
-                        }
+                        value={formData.password_confirmation}
                         onChange={handleChange}
                         required
                         style={{
@@ -280,28 +214,21 @@ export default function PatientRegister() {
                         }}
                       />
 
-                      <label className="focus-label">
-                        Confirm Password
-                      </label>
+                      <label className="focus-label">Confirm Password</label>
 
                       <span
                         onClick={() =>
-                          setShowConfirmPassword(
-                            !showConfirmPassword
-                          )
+                          setShowConfirmPassword(!showConfirmPassword)
                         }
                         style={{
-                          position:
-                            "absolute",
+                          position: "absolute",
                           right: "15px",
                           top: "50%",
-                          transform:
-                            "translateY(-50%)",
+                          transform: "translateY(-50%)",
                           cursor: "pointer",
                           zIndex: 10,
                         }}
                       >
-
                         <i
                           className={
                             showConfirmPassword
@@ -309,20 +236,13 @@ export default function PatientRegister() {
                               : "fas fa-eye"
                           }
                         />
-
                       </span>
-
                     </div>
 
                     <div className="text-right">
-
-                      <Link
-                        href="/login"
-                        className="forgot-link"
-                      >
+                      <Link href="/login" className="forgot-link">
                         Already have an account?
                       </Link>
-
                     </div>
 
                     <button
@@ -330,24 +250,14 @@ export default function PatientRegister() {
                       disabled={loading}
                       className="btn btn-primary btn-block btn-lg login-btn"
                     >
-
-                      {loading
-                        ? "Please wait..."
-                        : "Signup"}
-
+                      {loading ? "Please wait..." : "Signup"}
                     </button>
-
                   </form>
-
                 </div>
-
               </div>
-
             </div>
-
           </div>
         </div>
-
       </div>
     </div>
   );

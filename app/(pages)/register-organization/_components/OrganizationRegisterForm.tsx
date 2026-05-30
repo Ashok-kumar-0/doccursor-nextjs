@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import axios, { AxiosError } from "axios";
+import Swal from "sweetalert2";
 
 export default function OrganizationRegisterForm() {
   const [loading, setLoading] = useState(false);
@@ -149,18 +150,25 @@ export default function OrganizationRegisterForm() {
         },
       );
 
-      alert(response.data.message);
+      Swal.fire({
+        icon: "success",
+        title: "Success",
+        text: response.data.message,
+        confirmButtonText: "OK",
+      });
+
+      window.location.href = "https://www.laxmayatechnologies.com/doccursor-admin";
 
       setErrors({});
-      // keep your reset logic as it is
     } catch (error) {
       const err = error as AxiosError<any>;
 
-      if (err.response?.data?.errors) {
-        alert(JSON.stringify(err.response.data.errors));
-      } else {
-        alert("Something went wrong");
-      }
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: err.response?.data?.message || "Something went wrong",
+        confirmButtonText: "OK",
+      });
     } finally {
       setLoading(false);
     }
