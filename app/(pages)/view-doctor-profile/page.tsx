@@ -3,6 +3,7 @@
 import Link from "next/dist/client/link";
 import Image from "next/image";
 import { Suspense } from "react";
+import ViewDoctorProfile from "./_components/ViewDoctorProfileContent";
 
 
 export default function DoctorProfile() {
@@ -33,9 +34,9 @@ export default function DoctorProfile() {
       {/* // Breadcrumb */}
 
       <div className="content">
-        {/* <Suspense fallback={<div>Loading...</div>}><DoctorProfile/>
+        <Suspense fallback={<div>Loading...</div>}><ViewDoctorProfile/>
         </Suspense>
-         */}
+        
       </div>
     </>
   );

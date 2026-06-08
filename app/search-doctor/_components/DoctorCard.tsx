@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DoctorData } from "./DoctorData";
+import api from "@/lib/api";
 
 type Doctor = {
   doctor_id: number;
@@ -29,35 +30,28 @@ type Doctor = {
     availability_type: string;
   };
 };
-const IMAGE_BASE_URL = "http://127.0.0.1:8000/";
+const IMAGE_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 export default function DoctorCard() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [visibleCount, setVisibleCount] = useState(12);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/doctors")
-      .then((res) => res.json())
-      .then((response) => {
-        if (response.status) {
-          setDoctors(response.data);
+    const getDoctors = async () => {
+      try {
+        const response = await api.get("/api/doctors");
+
+        if (response.data.status) {
+          setDoctors(response.data.data);
         }
-      })
-      .catch((error) => {
+      } catch (error) {
         console.error("Error fetching doctors:", error);
-      });
+      }
+    };
+
+    getDoctors();
   }, []);
 
-  /*
-  // ✅ API Integration (use later)
-  useEffect(() => {
-    fetch("/api/doctors") // replace with your API
-      .then((res) => res.json())
-      .then((data) => {
-        setDoctors(data);
-      })
-      .catch((err) => console.error(err));
-  }, []);
-  */
+ 
 
   const loadMore = () => {
     setVisibleCount((prev) => prev + 12);

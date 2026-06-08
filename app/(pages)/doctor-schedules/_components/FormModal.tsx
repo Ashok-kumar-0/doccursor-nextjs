@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 import PatientAppointmentTabs from "./DoctorScheduleData";
+import api from "@/lib/api";
 
 export default function DoctorSchedulePage() {
   const [showModal, setShowModal] = useState(false);
@@ -191,8 +192,8 @@ export default function DoctorSchedulePage() {
         })),
       };
 
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/doctor/add-schedules",
+      const response = await api.post(
+        "/api/doctor/add-schedules",
         payload,
       );
 

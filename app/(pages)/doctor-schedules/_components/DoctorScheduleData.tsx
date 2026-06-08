@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import api from "@/lib/api";
 
 export default function PatientAppointmentTabs() {
   const [activeTab, setActiveTab] = useState<"active" | "leave">("active");
@@ -18,22 +19,12 @@ export default function PatientAppointmentTabs() {
     try {
       const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-      // console.log(user);
+      const response = await api.post("/api/doctor/schedules", {
+        user_id: user.id,
+      });
 
-      const response = await fetch(
-        `http://localhost:8000/api/doctor/schedules`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            user_id: user.id,
-          }),
-        },
-      );
+      const result = response.data;
 
-      const result = await response.json();
       console.log(result);
 
       if (result.status) {

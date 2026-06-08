@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import api from "@/lib/api";
 
 export default function Page() {
   const router = useRouter();
@@ -53,20 +54,14 @@ export default function Page() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:8000/api/doctor/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+      const response = await api.post("/api/doctor/login", {
+        email,
+        password,
       });
 
-      const data = await response.json();
+      const data = response.data;
 
-      if (!response.ok || !data.status) {
+      if (!data.status) {
         setError(data.message || "Login failed");
         return;
       }
@@ -75,9 +70,7 @@ export default function Page() {
 
       // Store local data
       localStorage.setItem("token", data.token);
-
       localStorage.setItem("user", JSON.stringify(data.user));
-
       localStorage.setItem("permissions", JSON.stringify(data.permissions));
 
       // SET COOKIE
@@ -85,15 +78,14 @@ export default function Page() {
 
       // Redirect AFTER cookie set
       if (role === "doctor" || role === "admin") {
-        // IMPORTANT
         window.location.href = "/doctor-dashboard";
       } else {
         setError("Unauthorized access");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
 
-      setError("Something went wrong");
+      setError(err?.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
     }

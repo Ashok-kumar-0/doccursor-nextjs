@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import DOBPicker from "@/components/DOBPicker";
 import Swal from "sweetalert2";
+import api from "@/lib/api";
 
 export default function PatientRegister() {
   const router = useRouter();
@@ -59,23 +60,13 @@ export default function PatientRegister() {
     });
 
     try {
-      const response = await fetch(
-        "https://www.laxmayatechnologies.com/doccursor-admin/api/patient/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify(formData),
-        },
-      );
+      const response = await api.post("/api/patient/register", formData);
 
-      const data = await response.json();
+      const data = response.data;
 
       Swal.close();
 
-      if (!response.ok) {
+      if (!data.status) {
         setErrors(data.errors || {});
         setMessage(data.message || "Validation failed");
 
@@ -100,17 +91,23 @@ export default function PatientRegister() {
       });
 
       router.push("/patient-dashboard");
-    } catch (error) {
+    } catch (error: any) {
       console.log(error);
 
       Swal.close();
 
-      setMessage("Unable to connect to server");
+      const data = error?.response?.data;
+
+      if (data?.errors) {
+        setErrors(data.errors);
+      }
+
+      setMessage(data?.message || "Unable to connect to server");
 
       Swal.fire({
         icon: "error",
-        title: "Connection Error",
-        text: "Unable to connect to server",
+        title: "Registration Failed",
+        text: data?.message || "Unable to connect to server",
       });
     } finally {
       setLoading(false);

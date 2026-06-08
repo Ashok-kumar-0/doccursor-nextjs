@@ -2,7 +2,7 @@ export const handleLogout = async () => {
   try {
     const token = localStorage.getItem("token");
 
-    await fetch("https://www.laxmayatechnologies.com/doccursor-admin/api/logout", {
+    await fetch("/api/logout", {
       method: "POST", // change to GET if your API uses GET
       headers: {
         "Content-Type": "application/json",

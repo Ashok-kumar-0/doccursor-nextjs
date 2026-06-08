@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import axios, { AxiosError } from "axios";
 import Swal from "sweetalert2";
+import api from "@/lib/api";
 
 export default function OrganizationRegisterForm() {
   const [loading, setLoading] = useState(false);
@@ -140,14 +141,9 @@ export default function OrganizationRegisterForm() {
             : formData.type,
       };
 
-      const response = await axios.post(
-        "https://www.laxmayatechnologies.com/doccursor-admin/api/organizations/store",
+      const response = await api.post(
+        "/api/organizations/store",
         payload,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
       );
 
       Swal.fire({

@@ -7,6 +7,7 @@ import axios from "axios";
 import DOBPicker from "@/components/DOBPicker";
 import LocationFields from "./_components/CountryState";
 import Swal from "sweetalert2";
+import api from "@/lib/api";
 
 export default function DoctorRegister() {
   const [showVerify, setShowVerify] = useState(false);
@@ -282,15 +283,11 @@ export default function DoctorRegister() {
     });
 
     try {
-      const response = await axios.post(
-        "https://www.laxmayatechnologies.com/doccursor-admin/api/doctor/register",
-        data,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
+      const response = await api.post("/api/doctor/register", data, {
+        headers: {
+          "Content-Type": "multipart/form-data",
         },
-      );
+      });
 
       Swal.close();
 
@@ -363,74 +360,74 @@ export default function DoctorRegister() {
                         <div className="col-md-6 mb-3">
                           <div className="form-group form-focus">
                             <label className="focus-label ">First Name</label>
-                          <input
-                            type="text"
-                            name="first_name"
-                            // placeholder="First Name"
-                            className="form-control floating "
-                            onChange={handleChange}
-                            required
-                          />
-                          {errors.first_name && (
-                            <span className="text-danger small">
-                              {errors.first_name}
-                            </span>
-                          )}
+                            <input
+                              type="text"
+                              name="first_name"
+                              // placeholder="First Name"
+                              className="form-control floating "
+                              onChange={handleChange}
+                              required
+                            />
+                            {errors.first_name && (
+                              <span className="text-danger small">
+                                {errors.first_name}
+                              </span>
+                            )}
                           </div>
                         </div>
                         <div className="col-md-6 mb-3">
                           <div className="form-group form-focus">
-                          <label className="focus-label ">Last Name</label>
-                          <input
-                            type="text"
-                            name="last_name"
-                            // placeholder="Last Name"
-                            className="form-control floating"
-                            onChange={handleChange}
-                            required
-                          />
-                          {errors.last_name && (
-                            <span className="text-danger small">
-                              {errors.last_name}
-                            </span>
-                          )}
+                            <label className="focus-label ">Last Name</label>
+                            <input
+                              type="text"
+                              name="last_name"
+                              // placeholder="Last Name"
+                              className="form-control floating"
+                              onChange={handleChange}
+                              required
+                            />
+                            {errors.last_name && (
+                              <span className="text-danger small">
+                                {errors.last_name}
+                              </span>
+                            )}
                           </div>
                         </div>
 
                         <div className="col-md-6 mb-3">
                           <div className="form-group form-focus">
                             <label className="focus-label ">Email</label>
-                          <input
-                            type="email"
-                            name="email"
-                            // placeholder="Email"
-                            className="form-control floating"
-                            onChange={handleChange}
-                            required
-                          />
-                          {errors.email && (
-                            <span className="text-danger small">
-                              {errors.email}
-                            </span>
-                          )}
+                            <input
+                              type="email"
+                              name="email"
+                              // placeholder="Email"
+                              className="form-control floating"
+                              onChange={handleChange}
+                              required
+                            />
+                            {errors.email && (
+                              <span className="text-danger small">
+                                {errors.email}
+                              </span>
+                            )}
                           </div>
                         </div>
 
                         <div className="col-md-6 mb-3">
                           <div className="form-group form-focus">
                             <label className="focus-label ">Mobile</label>
-                          <input
-                            type="text"
-                            name="mobile"
-                            className="form-control floating"
-                            onChange={handleChange}
-                            required
-                          />
-                          {errors.mobile && (
-                            <span className="text-danger small">
-                              {errors.mobile}
-                            </span>
-                          )}
+                            <input
+                              type="text"
+                              name="mobile"
+                              className="form-control floating"
+                              onChange={handleChange}
+                              required
+                            />
+                            {errors.mobile && (
+                              <span className="text-danger small">
+                                {errors.mobile}
+                              </span>
+                            )}
                           </div>
                         </div>
 
@@ -441,7 +438,9 @@ export default function DoctorRegister() {
 
                         <div className="col-md-6 mb-3">
                           {/* <div className="form-group form-focus"> */}
-                            <label className="form-label mb-0">Specialization</label>
+                          <label className="form-label mb-0">
+                            Specialization
+                          </label>
                           <input
                             type="text"
                             name="specialization"
@@ -460,39 +459,43 @@ export default function DoctorRegister() {
 
                         <div className="col-md-6 mb-3">
                           <div className="form-group form-focus">
-                            <label className="focus-label ">Registration No.</label>
-                          <input
-                            type="text"
-                            name="registration_number"
-                            required
-                            // placeholder="Registration Number"
-                            className="form-control floating"
-                            onChange={handleChange}
-                          />
-                          {errors.registration_number && (
-                            <span className="text-danger small">
-                              {errors.registration_number}
-                            </span>
-                          )}
+                            <label className="focus-label ">
+                              Registration No.
+                            </label>
+                            <input
+                              type="text"
+                              name="registration_number"
+                              required
+                              // placeholder="Registration Number"
+                              className="form-control floating"
+                              onChange={handleChange}
+                            />
+                            {errors.registration_number && (
+                              <span className="text-danger small">
+                                {errors.registration_number}
+                              </span>
+                            )}
                           </div>
                         </div>
 
                         <div className="col-md-6 mb-3">
                           <div className="form-group form-focus">
-                            <label className="focus-label ">Qualification</label>
-                          <input
-                            type="text"
-                            required
-                            name="qualification"
-                            // placeholder="Qualification"
-                            className="form-control floating"
-                            onChange={handleChange}
-                          />
-                          {errors.qualification && (
-                            <span className="text-danger small">
-                              {errors.qualification}
-                            </span>
-                          )}
+                            <label className="focus-label ">
+                              Qualification
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              name="qualification"
+                              // placeholder="Qualification"
+                              className="form-control floating"
+                              onChange={handleChange}
+                            />
+                            {errors.qualification && (
+                              <span className="text-danger small">
+                                {errors.qualification}
+                              </span>
+                            )}
                           </div>
                         </div>
 
@@ -540,19 +543,19 @@ export default function DoctorRegister() {
                         <div className="col-md-4 mb-3">
                           <div className="form-group form-focus">
                             <label className="focus-label ">Fee</label>
-                          <input
-                            type="number"
-                            required
-                            name="consultation_fee"
-                            placeholder="Consultation Fee"
-                            className="form-control floating"
-                            onChange={handleChange}
-                          />
-                          {errors.consultation_fee && (
-                            <span className="text-danger small">
-                              {errors.consultation_fee}
-                            </span>
-                          )}
+                            <input
+                              type="number"
+                              required
+                              name="consultation_fee"
+                              placeholder="Consultation Fee"
+                              className="form-control floating"
+                              onChange={handleChange}
+                            />
+                            {errors.consultation_fee && (
+                              <span className="text-danger small">
+                                {errors.consultation_fee}
+                              </span>
+                            )}
                           </div>
                         </div>
 
@@ -590,20 +593,20 @@ export default function DoctorRegister() {
 
                         <div className="col-md-4 mb-3">
                           <div className="form-group form-focus">
-                          <input
-                            type="text"
-                            name="pin_code"
-                            required
-                            placeholder="Pin Code"
-                            className="form-control floating"
-                            onChange={handleChange}
-                          />
-                          <label className="focus-label">Pin Code</label>
-                          {errors.pin_code && (
-                            <span className="text-danger small">
-                              {errors.pin_code}
-                            </span>
-                          )}
+                            <input
+                              type="text"
+                              name="pin_code"
+                              required
+                              placeholder="Pin Code"
+                              className="form-control floating"
+                              onChange={handleChange}
+                            />
+                            <label className="focus-label">Pin Code</label>
+                            {errors.pin_code && (
+                              <span className="text-danger small">
+                                {errors.pin_code}
+                              </span>
+                            )}
                           </div>
                         </div>
 

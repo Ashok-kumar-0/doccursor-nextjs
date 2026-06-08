@@ -36,7 +36,7 @@ export default function DoctorCard({ doctor }: DoctorCardProps) {
         </Link>
         <a href="#" className="fav-btn" aria-label="Bookmark">
           <i className="far fa-bookmark" />
-        </a>
+        </a>``
       </div>
 
       <div className="pro-content">

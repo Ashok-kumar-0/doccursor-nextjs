@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import api from "@/lib/api";
 
 export default function Page() {
   const router = useRouter();
@@ -53,20 +54,14 @@ export default function Page() {
     setError("");
 
     try {
-      const response = await fetch("https://www.laxmayatechnologies.com/doccursor-admin/api/patient/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+      const response = await api.post("/api/patient/login", {
+        email,
+        password,
       });
 
-      const data = await response.json();
+      const data = response.data;
 
-      if (!response.ok || !data.status) {
+      if (!data.status) {
         setError(data.message || "Login failed");
         return;
       }
@@ -75,15 +70,16 @@ export default function Page() {
 
       // Store local data
       localStorage.setItem("token", data.token);
-
       localStorage.setItem("user", JSON.stringify(data.user));
+
       // SET COOKIE
       document.cookie = `role=${role}; path=/`;
+
       window.location.href = "/patient-dashboard";
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
 
-      setError("Something went wrong");
+      setError(err?.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
     }

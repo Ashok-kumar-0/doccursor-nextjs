@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import Image from "next/image";
+import api from "@/lib/api";
 
 type ImageType = {
   file?: File;
@@ -76,13 +77,14 @@ export default function ClinicInfo() {
     });
 
     try {
-      const res = await fetch("/api/clinic", {
-        method: "POST",
-        body: formData,
+      const res = await api.post("/api/clinic", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       });
 
-      const data = await res.json();
-      console.log("Uploaded:", data);
+      console.log("Uploaded:", res.data);
+
       alert("Saved successfully!");
     } catch (err) {
       console.error(err);
@@ -151,10 +153,7 @@ export default function ClinicInfo() {
             {/* Preview */}
             <div className="upload-wrap d-flex flex-wrap gap-2">
               {images.map((img, index) => (
-                <div
-                  className="upload-images position-relative"
-                  key={index}
-                >
+                <div className="upload-images position-relative" key={index}>
                   <Image
                     src={img.preview}
                     width={80}
