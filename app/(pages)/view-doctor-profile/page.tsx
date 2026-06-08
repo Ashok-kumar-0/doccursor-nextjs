@@ -33,9 +33,9 @@ export default function DoctorProfile() {
       {/* // Breadcrumb */}
 
       <div className="content">
-        <Suspense fallback={<div>Loading...</div>}><DoctorProfile/>
+        {/* <Suspense fallback={<div>Loading...</div>}><DoctorProfile/>
         </Suspense>
-        
+         */}
       </div>
     </>
   );
