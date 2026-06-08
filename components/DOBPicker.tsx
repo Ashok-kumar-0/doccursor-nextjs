@@ -8,9 +8,8 @@ export default function DOBPicker() {
   const [dob, setDob] = useState<Date[]>([]);
 
   return (
-    <div className="col-md-6 mb-3">
-      <label className="form-label mb-2">DOB</label>
-
+    
+<>
       <Flatpickr
         value={dob}
         name="dob"
@@ -26,9 +25,9 @@ export default function DOBPicker() {
           setDob(selectedDates);
         }}
         className="form-control custom-flatpickr"
-        placeholder="DD/MM/YYYY"
+        placeholder="DOB"
       />
       {/* {errors.name && <span className="text-danger small">{errors.name}</span>} */}
-    </div>
+    </>
   );
 }

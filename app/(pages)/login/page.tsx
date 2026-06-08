@@ -53,7 +53,7 @@ export default function Page() {
     setError("");
 
     try {
-      const response = await fetch("https://www.laxmayatechnologies.com/doccursor-admin/api/doctor/login", {
+      const response = await fetch("http://localhost:8000/api/doctor/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

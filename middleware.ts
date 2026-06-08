@@ -20,6 +20,7 @@ export function middleware(request: NextRequest) {
     "/invoices",
     "/doctor-profile",
     "/doctor-change-password",
+    "/doctor-schedules",
     
   ];
 
@@ -69,6 +70,7 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/doctor-dashboard",
+    "/doctor-schedules",
     "/appointments",
     "/my-patients",
     "/schedule-timings",

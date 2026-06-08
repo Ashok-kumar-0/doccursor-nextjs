@@ -172,7 +172,7 @@ input[type="password"] {
   border-color: #dcdcdc;
   color: #333;
   font-size: 15px;
-  min-height: 46px;
+  min-height: 50px;
   padding: 6px 15px;
 }
 .table .form-control {

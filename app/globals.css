@@ -37,5 +37,8 @@ body {
   border: none !important;
   outline: none !important;
 }
+.doctor-img img{
+  object-fit: cover;
+}
 
 

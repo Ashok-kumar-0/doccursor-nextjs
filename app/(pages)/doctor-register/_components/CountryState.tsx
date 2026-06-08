@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   CountrySelect,
   StateSelect,
@@ -25,11 +25,20 @@ export default function LocationFields({
   setFormData,
   errors,
 }: LocationFieldsProps) {
-  const [country, setCountry] = useState<LocationType | null>(null);
+  const [country] = useState<LocationType>({
+    id: 101, // India ID in react-country-state-city
+    name: "India",
+  });
 
   const [state, setState] = useState<LocationType | null>(null);
-
   const [city, setCity] = useState<LocationType | null>(null);
+
+  useEffect(() => {
+    setFormData((prev: any) => ({
+      ...prev,
+      country: "India",
+    }));
+  }, [setFormData]);
 
   return (
     <>
@@ -39,19 +48,9 @@ export default function LocationFields({
 
         <CountrySelect
           value={country as any}
-          onChange={(e: any) => {
-            setCountry(e);
-            setState(null);
-            setCity(null);
-
-            setFormData((prev: any) => ({
-              ...prev,
-              country: e?.name || "",
-              state: "",
-              city: "",
-            }));
-          }}
-          placeHolder="Select Country"
+          disabled={true}
+          onChange={() => {}}
+          placeHolder="India"
         />
 
         {errors?.country && (
@@ -64,21 +63,20 @@ export default function LocationFields({
         <label>State</label>
 
         <StateSelect
-          countryid={country?.id || 0}
+          countryid={country.id}
           value={state as any}
-          disabled={!country}
           onChange={(e: any) => {
             setState(e);
             setCity(null);
 
             setFormData((prev: any) => ({
               ...prev,
-              country: country?.name || "",
+              country: "India",
               state: e?.name || "",
               city: "",
             }));
           }}
-          placeHolder={country ? "Select State" : "Select Country First"}
+          placeHolder="Select State"
         />
 
         {errors?.state && (
@@ -91,7 +89,7 @@ export default function LocationFields({
         <label>City</label>
 
         <CitySelect
-          countryid={country?.id || 0}
+          countryid={country.id}
           stateid={state?.id || 0}
           value={city as any}
           disabled={!state}
@@ -100,7 +98,7 @@ export default function LocationFields({
 
             setFormData((prev: any) => ({
               ...prev,
-              country: country?.name || "",
+              country: "India",
               state: state?.name || "",
               city: e?.name || "",
             }));

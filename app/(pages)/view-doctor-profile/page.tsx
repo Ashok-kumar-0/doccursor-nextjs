@@ -2,14 +2,37 @@
 
 import Link from "next/dist/client/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 
 export default function DoctorProfile() {
   const [charsLeft, setCharsLeft] = useState(100);
-
+  const searchParams = useSearchParams();
+  const doctorId = searchParams.get("doctor_id");
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setCharsLeft(100 - e.target.value.length);
   };
+
+  const [doctor, setDoctor] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const IMAGE_BASE_URL = "http://127.0.0.1:8000/";
+  useEffect(() => {
+    if (!doctorId) return;
+
+    fetch(`http://127.0.0.1:8000/api/doctor/${doctorId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status) {
+          setDoctor(data.data);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [doctorId]);
   return (
     <>
       {/* // Breadcrumb */}
@@ -43,20 +66,19 @@ export default function DoctorProfile() {
                 {/* Left Side */}
                 <div className="doc-info-left">
                   <div className="doctor-img">
-                    <Image
-                      src="/assets/img/doctors/doctor-thumb-02.jpg"
-                      alt="User Image"
-                      width={150}
-                      height={150}
-                      className="img-fluid"
+                    <img
+                      src={
+                        doctor?.profile_image
+                          ? `${IMAGE_BASE_URL}${doctor.profile_image}`
+                          : "/assets/img/doctors/doctor-thumb-02.jpg"
+                      } height={150} width={150}
+                      alt={doctor?.name}
                     />
                   </div>
 
                   <div className="doc-info-cont">
-                    <h4 className="doc-name">Dr. Darren Elder</h4>
-                    <p className="doc-speciality">
-                      BDS, MDS - Oral & Maxillofacial Surgery
-                    </p>
+                    <h4 className="doc-name">Dr. {doctor?.name}</h4>
+                    <p className="doc-speciality">{doctor?.qualification}</p>
 
                     <p className="doc-department">
                       <Image
@@ -66,7 +88,7 @@ export default function DoctorProfile() {
                         height={20}
                         className="img-fluid me-2"
                       />
-                      Dentist
+                      {doctor?.specialization}
                     </p>
 
                     {/* Rating */}
@@ -126,7 +148,8 @@ export default function DoctorProfile() {
                         <i className="fas fa-map-marker-alt"></i> Newyork, USA
                       </li>
                       <li>
-                        <i className="far fa-money-bill-alt"></i> $100 per hour
+                        <i className="far fa-money-bill-alt"></i> ₹
+                        {doctor?.consultation_fee} per hour
                       </li>
                     </ul>
                   </div>
@@ -294,7 +317,7 @@ export default function DoctorProfile() {
                                     Glowing Smiles Family Dental Clinic
                                   </Link>
                                   <span className="time">
-                                    2010 - Present (5 years)
+                                    {doctor?.experience} Years Experience
                                   </span>
                                 </div>
                               </div>

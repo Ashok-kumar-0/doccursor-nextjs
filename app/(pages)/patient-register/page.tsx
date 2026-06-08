@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import DOBPicker from "@/components/DOBPicker";
 import Swal from "sweetalert2";
 
 export default function PatientRegister() {
@@ -47,6 +48,16 @@ export default function PatientRegister() {
     setErrors({});
     setMessage("");
 
+    Swal.fire({
+      title: "Registering...",
+      text: "Please wait while we create your account.",
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
     try {
       const response = await fetch(
         "https://www.laxmayatechnologies.com/doccursor-admin/api/patient/register",
@@ -62,23 +73,45 @@ export default function PatientRegister() {
 
       const data = await response.json();
 
+      Swal.close();
+
       if (!response.ok) {
         setErrors(data.errors || {});
         setMessage(data.message || "Validation failed");
+
+        Swal.fire({
+          icon: "error",
+          title: "Registration Failed",
+          text: data.message || "Validation failed",
+        });
+
         return;
       }
 
       localStorage.setItem("token", data.token);
-
       localStorage.setItem("user", JSON.stringify(data.user));
-
       localStorage.setItem("patient", JSON.stringify(data.patient));
+
+      await Swal.fire({
+        icon: "success",
+        title: "Registration Successful",
+        text: "Your account has been created successfully.",
+        confirmButtonText: "Continue",
+      });
 
       router.push("/patient-dashboard");
     } catch (error) {
       console.log(error);
 
+      Swal.close();
+
       setMessage("Unable to connect to server");
+
+      Swal.fire({
+        icon: "error",
+        title: "Connection Error",
+        text: "Unable to connect to server",
+      });
     } finally {
       setLoading(false);
     }
@@ -142,7 +175,7 @@ export default function PatientRegister() {
                       </small>
                     </div>
 
-                    <div className="form-group form-focus">
+                    {/* <div className="form-group form-focus">
                       <input
                         type="date"
                         name="dob"
@@ -151,6 +184,11 @@ export default function PatientRegister() {
                         onChange={handleChange}
                       />
                       <label className="focus-label">DOB</label>
+                    </div> */}
+
+                    <div className="form-group form-focus">
+                      {/* <label className="form-label ">DOB</label> */}
+                      <DOBPicker />
                     </div>
 
                     <div
