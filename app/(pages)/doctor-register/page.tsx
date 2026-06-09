@@ -445,7 +445,7 @@ export default function DoctorRegister() {
                             type="text"
                             name="specialization"
                             required
-                            // placeholder="Specialization"
+                            placeholder="Specialization"
                             className="form-control"
                             onChange={handleChange}
                           />
@@ -570,19 +570,22 @@ export default function DoctorRegister() {
                         </div>
 
                         <div className="col-md-12 mb-3">
+                          <div className="form-group form-focus">
                           <input
                             type="text"
                             name="address"
                             required
-                            placeholder="Address"
-                            className="form-control"
+                            // placeholder="Address"
+                            className="form-control floating"
                             onChange={handleChange}
                           />
+                          <label className="focus-label">Address</label>
                           {errors.address && (
                             <span className="text-danger small">
                               {errors.address}
                             </span>
                           )}
+                          </div>
                         </div>
 
                         <LocationFields
@@ -597,7 +600,7 @@ export default function DoctorRegister() {
                               type="text"
                               name="pin_code"
                               required
-                              placeholder="Pin Code"
+                              // placeholder="Pin Code"
                               className="form-control floating"
                               onChange={handleChange}
                             />
