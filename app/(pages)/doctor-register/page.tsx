@@ -37,7 +37,8 @@ export default function DoctorRegister() {
     registration_number: "",
     qualification: "",
     experience: "",
-    consultation_fee: "",
+    physical_consultation_fee: "",
+    online_consultation_fee: "",
     address: "",
     city: "",
     state: "",
@@ -208,8 +209,15 @@ export default function DoctorRegister() {
     if (!formData.qualification) {
       newErrors.qualification = "Qualification required";
     }
-    if (!formData.consultation_fee) {
-      newErrors.consultation_fee = "consultation fee is required";
+    if (
+      !formData.online_consultation_fee &&
+      !formData.physical_consultation_fee
+    ) {
+      newErrors.online_consultation_fee =
+        "Either online or physical consultation fee is required";
+
+      newErrors.physical_consultation_fee =
+        "Either online or physical consultation fee is required";
     }
     if (!formData.experience) {
       newErrors.experience = "experience required";
@@ -499,7 +507,7 @@ export default function DoctorRegister() {
                           </div>
                         </div>
 
-                        <div className="col-md-4 mb-3">
+                        <div className="col-md-6 col-xl-3 mb-3">
                           <select
                             name="gender"
                             className="form-control form-select"
@@ -518,13 +526,14 @@ export default function DoctorRegister() {
                           )}
                         </div>
 
-                        <div className="col-md-4 mb-3">
+                        <div className="col-md-6 col-xl-3 mb-3">
                           <div className="form-group form-focus">
                             <input
                               type="number"
                               name="experience"
                               placeholder="Experience"
                               max={80}
+                              min={1}
                               required
                               className="form-control floating"
                               onChange={handleChange}
@@ -540,20 +549,39 @@ export default function DoctorRegister() {
                           </div>
                         </div>
 
-                        <div className="col-md-4 mb-3">
+                        <div className="col-md-6 col-xl-3 mb-3">
                           <div className="form-group form-focus">
-                            <label className="focus-label ">Fee</label>
+                            <label className="focus-label ">Physical Consultation Fee</label>
                             <input
                               type="number"
                               required
-                              name="consultation_fee"
-                              placeholder="Consultation Fee"
+                              name="physical_consultation_fee"
+                              // placeholder="Physical Consultation Fee"
                               className="form-control floating"
                               onChange={handleChange}
                             />
-                            {errors.consultation_fee && (
+                            {errors.physical_consultation_fee && (
                               <span className="text-danger small">
-                                {errors.consultation_fee}
+                                {errors.physical_consultation_fee}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="col-md-6 col-xl-3 mb-3">
+                          <div className="form-group form-focus">
+                            <label className="focus-label ">Online Consultation Fee</label>
+                            <input
+                              type="number"
+                              required
+                              name="online_consultation_fee"
+                              // placeholder="Consultation Fee"
+                              className="form-control floating"
+                              onChange={handleChange}
+                            />
+                            {errors.online_consultation_fee && (
+                              <span className="text-danger small">
+                                {errors.online_consultation_fee}
                               </span>
                             )}
                           </div>
@@ -571,20 +599,20 @@ export default function DoctorRegister() {
 
                         <div className="col-md-12 mb-3">
                           <div className="form-group form-focus">
-                          <input
-                            type="text"
-                            name="address"
-                            required
-                            // placeholder="Address"
-                            className="form-control floating"
-                            onChange={handleChange}
-                          />
-                          <label className="focus-label">Address</label>
-                          {errors.address && (
-                            <span className="text-danger small">
-                              {errors.address}
-                            </span>
-                          )}
+                            <input
+                              type="text"
+                              name="address"
+                              required
+                              // placeholder="Address"
+                              className="form-control floating"
+                              onChange={handleChange}
+                            />
+                            <label className="focus-label">Address</label>
+                            {errors.address && (
+                              <span className="text-danger small">
+                                {errors.address}
+                              </span>
+                            )}
                           </div>
                         </div>
 

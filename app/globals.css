@@ -37,8 +37,134 @@ body {
   border: none !important;
   outline: none !important;
 }
-.doctor-img img{
+.doctor-img img {
   object-fit: cover;
+  border-radius: 10px;
 }
 
+/* search doctor */
+.doctor-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  gap: 20px;
+}
 
+.doctor-card-left {
+  display: flex;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.doctor-img img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border: 2px solid #15558d;
+}
+
+.doctor-details {
+  margin-left: 15px;
+}
+
+.doctor-details h4 {
+  font-size: 22px;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.specialization {
+  color: #444;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.experience {
+  color: #6f42c1;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.city {
+  color: #666;
+  margin-bottom: 3px;
+}
+
+.hospital {
+  color: #888;
+  font-size: 14px;
+}
+
+.doctor-card-middle {
+  min-width: 120px;
+  text-align: center;
+}
+
+.doctor-card-middle h3 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.doctor-card-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 180px;
+}
+
+.consult-btn,
+.visit-btn {
+  text-decoration: none;
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.consult-btn {
+  border: 1px solid #15558d;
+  color: #15558d;
+  background: #fff;
+}
+
+.visit-btn {
+  background: #0b7285;
+  color: #fff;
+}
+
+.consult-btn span,
+.visit-btn span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+
+@media (max-width: 768px) {
+  .doctor-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .doctor-card-middle,
+  .doctor-card-right {
+    width: 100%;
+  }
+
+  .doctor-card-right {
+    flex-direction: row;
+  }
+
+  .consult-btn,
+  .visit-btn {
+    flex: 1;
+  }
+}
+/* search doctor */

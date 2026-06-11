@@ -13,7 +13,8 @@ type Doctor = {
   specialization: string;
   qualification: string;
   experience: number;
-  consultation_fee: string;
+  online_consultation_fee: string;
+  physical_consultation_fee: string;
   bio: string;
   profile_image: string | null;
 
@@ -22,6 +23,7 @@ type Doctor = {
     subscriber_code: number;
     facility_name: string | null;
     phone: string | null;
+    city: string | null;
     address: string | null;
   };
 
@@ -30,7 +32,7 @@ type Doctor = {
     availability_type: string;
   };
 };
-const IMAGE_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 export default function DoctorCard() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [visibleCount, setVisibleCount] = useState(12);
@@ -51,8 +53,6 @@ export default function DoctorCard() {
     getDoctors();
   }, []);
 
- 
-
   const loadMore = () => {
     setVisibleCount((prev) => prev + 12);
   };
@@ -60,113 +60,63 @@ export default function DoctorCard() {
   return (
     <>
       {doctors.slice(0, visibleCount).map((doc) => (
-        <div className="card" key={doc.doctor_id}>
-          <div className="card-body">
-            <div className="doctor-widget">
-              <div className="doc-info-left">
-                <div className="doctor-img">
-                  <Link href="#">
-                    <img
-                      src={
-                        doc.profile_image
-                          ? `${IMAGE_BASE_URL}${doc.profile_image}`
-                          : "/assets/img/doctors/doctor-thumb-01.jpg"
-                      }
-                      className="img-fluid"
-                      alt={doc.name}
-                    />
-                  </Link>
-                </div>
-
-                <div className="doc-info-cont">
-                  <h4 className="doc-name">
-                    <Link href="#">{doc.name}</Link>
-                  </h4>
-
-                  <p className="doc-speciality">{doc.specialization}</p>
-
-                  <h5 className="doc-department">
-                    <img
-                      src="/assets/img/specialities/specialities-04.png"
-                      className="img-fluid"
-                      alt="Speciality"
-                    />
-                    {doc.qualification}
-                  </h5>
-
-                  <div className="rating">
-                    <i className="fas fa-star filled"></i>
-                    <i className="fas fa-star filled"></i>
-                    <i className="fas fa-star filled"></i>
-                    <i className="fas fa-star filled"></i>
-                    <i className="fas fa-star filled"></i>
-
-                    <span className="d-inline-block average-rating">
-                      ({doc.experience} Years Exp.)
-                    </span>
-                  </div>
-
-                  <div className="clinic-details">
-                    <p className="doc-location">
-                      <i className="fas fa-map-marker-alt"></i>{" "}
-                      {doc.facility?.address || "Location Not Available"}
-                    </p>
-                  </div>
-
-                  <div className="clinic-services">
-                    <span>{doc.specialization}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="doc-info-right">
-                <div className="clini-infos">
-                  <ul>
-                    <li>
-                      <i className="far fa-thumbs-up"></i> 98%
-                    </li>
-
-                    <li>
-                      <i className="far fa-comment"></i> {doc.experience} Years
-                      Experience
-                    </li>
-
-                    <li>
-                      <i className="fas fa-map-marker-alt"></i>{" "}
-                      {doc.facility?.facility_name || "Independent Practice"}
-                    </li>
-
-                    <li>
-                      <i className="far fa-money-bill-alt"></i> ₹
-                      {doc.consultation_fee}
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="clinic-booking">
-                  <Link
-                    className="view-pro-btn"
-                    href={`/view-doctor-profile?doctor_id=${doc.doctor_id}`}
-                  >
-                    View Profile
-                  </Link>
-
-                  <Link
-                    className="apt-btn"
-                    href={`/booking?doctor_id=${doc.doctor_id}`}
-                  >
-                    Book Appointment
-                  </Link>
-                </div>
-              </div>
+        <div className="doctor-card" key={doc.doctor_id}>
+          <div className="doctor-card-left">
+            <div className="doctor-img">
+              <img
+                src={
+                  doc.profile_image
+                    ? `${BASE_URL}/${doc.profile_image}`
+                    : "/assets/img/doctors/doctor-thumb-01.jpg"
+                }
+                alt={doc.name}
+              />
             </div>
+
+            <div className="doctor-details">
+              <h4>{doc.name}</h4>
+
+              <p className="specialization">{doc.specialization}</p>
+
+              <p className="experience">
+                <strong>{doc.experience} YEARS</strong> • {doc.qualification}
+              </p>
+
+              <p className="city">{doc.facility?.city || "Location"}</p>
+
+              <p className="hospital">
+                {doc.facility?.facility_name || "Independent Practice"}
+              </p>
+            </div>
+          </div>
+
+          <div className="doctor-card-middle">
+            <h3>₹{doc.physical_consultation_fee}</h3>
+          </div>
+
+          <div className="doctor-card-right">
+            <Link
+              href={`/booking?doctor_id=${doc.doctor_id}`}
+              className="consult-btn"
+            >
+              Online Consult
+              <span>Available in 1 minute</span>
+            </Link>
+
+            <Link
+              href={`/view-doctor-profile?doctor_id=${doc.doctor_id}`}
+              className="visit-btn"
+            >
+              Visit Doctor
+              <span>View Profile</span>
+            </Link>
           </div>
         </div>
       ))}
 
       {visibleCount < doctors.length && (
-        <div className="load-more text-center">
-          <button className="btn btn-primary btn-sm" onClick={loadMore}>
+        <div className="text-center mt-4">
+          <button className="btn btn-primary" onClick={loadMore}>
             Load More
           </button>
         </div>
