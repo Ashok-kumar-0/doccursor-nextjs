@@ -90,26 +90,33 @@ export default function DoctorCard() {
             </div>
           </div>
 
-          <div className="doctor-card-middle">
-            <h3>₹{doc.physical_consultation_fee}</h3>
-          </div>
-
           <div className="doctor-card-right">
-            <Link
-              href={`/booking?doctor_id=${doc.doctor_id}`}
-              className="consult-btn"
-            >
-              Online Consult
-              <span>Available in 1 minute</span>
-            </Link>
+            <div className="price-btn">
+              <div className="doctor-card-middle">
+                <p className="fees"> ₹{doc.online_consultation_fee}</p>
+              </div>
+              <Link
+                href={`/booking?doctor_id=${doc.doctor_id}`}
+                className="consult-btn"
+              >
+                Online Consult
+                <span>Available in 1 minute</span>
+              </Link>
+            </div>
 
-            <Link
-              href={`/view-doctor-profile?doctor_id=${doc.doctor_id}`}
-              className="visit-btn"
-            >
-              Visit Doctor
-              <span>View Profile</span>
-            </Link>
+            <div className="price-btn">
+              <div className="doctor-card-middle">
+                <p className="fees">₹{doc.physical_consultation_fee}</p>
+              </div>
+
+              <Link
+                href={`/view-doctor-profile?doctor_id=${doc.doctor_id}`}
+                className="visit-btn"
+              >
+                Visit Doctor
+                <span>View Profile</span>
+              </Link>
+            </div>
           </div>
         </div>
       ))}

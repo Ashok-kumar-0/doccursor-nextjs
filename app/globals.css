@@ -85,9 +85,11 @@ body {
 }
 
 .experience {
-  color: #6f42c1;
+  color: #6b45c6;
   font-weight: 600;
   margin-bottom: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .city {
@@ -113,19 +115,33 @@ body {
 
 .doctor-card-right {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 12px;
   min-width: 180px;
+}
+.doctor-card .fees{
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 0px;
+}
+
+.doctor-card-right .price-btn{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap:10px;
 }
 
 .consult-btn,
 .visit-btn {
   text-decoration: none;
   text-align: center;
-  padding: 12px;
+  padding: 8px 16px;
   border-radius: 8px;
   font-weight: 600;
   transition: 0.3s;
+  line-height: 16px;
 }
 
 .consult-btn {
