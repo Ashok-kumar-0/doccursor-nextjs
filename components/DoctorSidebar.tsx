@@ -7,6 +7,7 @@ type SidebarProps = {
     | "doctor-dashboard"
     | "appointments"
     | "my-patients"
+    | "doctor-schedules"
     | "schedule-timings"
     | "invoices"
     | "reviews"
@@ -69,8 +70,8 @@ export default function DoctorSidebar({ active }: SidebarProps) {
                             </Link>
                         </li>
 
-                        <li className={active === "schedule-timings" ? "active" : ""}>
-                            <Link href="/schedule-timings">
+                        <li className={active === "doctor-schedules" ? "active" : ""}>
+                            <Link href="/doctor-schedules">
                                 <i className="fas fa-hourglass-start"></i>
                                 <span>Schedule Timings</span>
                             </Link>

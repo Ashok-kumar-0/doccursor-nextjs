@@ -14,6 +14,7 @@ export default function DoctorSchedulePage() {
     start_time: "",
     end_time: "",
     slot_duration: 10,
+    consultation_type: "both",
   });
 
   const [userID, setUserID] = useState<string | null>(null);
@@ -48,6 +49,7 @@ export default function DoctorSchedulePage() {
         start_time: "",
         end_time: "",
         slot_duration: 10,
+        consultation_type: "both",
       });
     }
 
@@ -100,11 +102,13 @@ export default function DoctorSchedulePage() {
   const applyToAll = () => {
     const updated = scheduleDates.map((item) => {
       if (!item.checked) return item;
+
       return {
         ...item,
         start_time: bulkTime.start_time,
         end_time: bulkTime.end_time,
         slot_duration: bulkTime.slot_duration,
+        consultation_type: bulkTime.consultation_type,
       };
     });
 
@@ -189,13 +193,11 @@ export default function DoctorSchedulePage() {
           end_time: item.checked ? item.end_time : null,
           slot_duration: item.slot_duration,
           status: item.checked ? 1 : 0,
+          consultation_type: item.consultation_type,
         })),
       };
 
-      const response = await api.post(
-        "/api/doctor/add-schedules",
-        payload,
-      );
+      const response = await api.post("/api/doctor/add-schedules", payload);
 
       if (response.data.status) {
         Swal.fire({
@@ -234,21 +236,17 @@ export default function DoctorSchedulePage() {
 
       {/* Schedule Table */}
 
-      
-          <div className="card mb-4">
-  <div className="card-header">
-    <h5 className="mb-0">Doctor Schedule</h5>
-  </div>
+      <div className="card mb-4">
+        <div className="card-header">
+          <h5 className="mb-0">Doctor Schedule</h5>
+        </div>
 
-  <div className="card-body table-responsive">
-    <PatientAppointmentTabs />
-  </div>
-</div>
-        
+        <div className="card-body table-responsive">
+          <PatientAppointmentTabs />
+        </div>
+      </div>
 
       {/* Leave Table */}
-
-    
 
       {/* Schedule Modal */}
 
@@ -261,7 +259,7 @@ export default function DoctorSchedulePage() {
               backgroundColor: "rgba(0,0,0,.5)",
             }}
           >
-            <div className="modal-dialog modal-lg">
+            <div className="modal-dialog modal-xl">
               <div className="modal-content">
                 <div className="modal-header">
                   <h5 className="modal-title">Add Doctor Schedule</h5>
@@ -302,6 +300,27 @@ export default function DoctorSchedulePage() {
 
                       <div className="card-body">
                         <div className="row">
+                          <div className="col-md-3">
+                            <label className="form-label">
+                              Consultation Type
+                            </label>
+
+                            <select
+                              className="form-select"
+                              value={bulkTime.consultation_type}
+                              onChange={(e) =>
+                                setBulkTime({
+                                  ...bulkTime,
+                                  consultation_type: e.target.value,
+                                })
+                              }
+                            >
+                              <option value="both">Both</option>
+                              <option value="online">Online</option>
+                              <option value="physical">Physical</option>
+                            </select>
+                          </div>
+
                           <div className="col-md-3">
                             <label className="form-label">Start Time</label>
                             <input
@@ -407,6 +426,7 @@ export default function DoctorSchedulePage() {
                                 <th>Available</th>
                                 <th>Date</th>
                                 <th>Day</th>
+                                <th>Consultation Type</th>
                                 <th>Start Time</th>
                                 <th>End Time</th>
                                 <th>Slot Duration</th>
@@ -433,6 +453,25 @@ export default function DoctorSchedulePage() {
                                   <td>{item.date}</td>
 
                                   <td>{item.day}</td>
+
+                                  <td>
+                                    <select
+                                      className="form-select"
+                                      disabled={!item.checked}
+                                      value={item.consultation_type}
+                                      onChange={(e) =>
+                                        updateDateRow(
+                                          index,
+                                          "consultation_type",
+                                          e.target.value,
+                                        )
+                                      }
+                                    >
+                                      <option value="both">Both</option>
+                                      <option value="online">Online</option>
+                                      <option value="physical">Physical</option>
+                                    </select>
+                                  </td>
 
                                   <td>
                                     <input

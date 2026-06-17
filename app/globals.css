@@ -26,6 +26,16 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+} */
+::-webkit-scrollbar-thumb {
+  background: #ccc;
+}
+::-webkit-scrollbar-track {
+  background: #15558d;
+}
 .stsearch-box input {
   border: none !important;
 }
@@ -46,7 +56,7 @@ body {
 .doctor-card {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  /* align-items: center; */
   background: #fff;
   border: 1px solid #e5e5e5;
   border-radius: 10px;
@@ -116,21 +126,22 @@ body {
 .doctor-card-right {
   display: flex;
   flex-direction: row;
+  align-items: flex-end;
   gap: 12px;
   min-width: 180px;
 }
-.doctor-card .fees{
+.doctor-card .fees {
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 0px;
 }
 
-.doctor-card-right .price-btn{
+.doctor-card-right .price-btn {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  gap:10px;
+  gap: 10px;
 }
 
 .consult-btn,
@@ -184,3 +195,472 @@ body {
   }
 }
 /* search doctor */
+
+/* doctor slots modal */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 999;
+}
+
+.schedule-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 465px;
+  max-width: 100%;
+  height: 100vh;
+  background: #fff;
+  z-index: 1000;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.date-strip {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 8px 7px;
+}
+
+.date-strip button.active {
+  border-color: #0099cc;
+  background: #eef9ff;
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.slot {
+  border: 1px solid #ddd;
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.slot.active {
+  border-color: #0099cc;
+  background: #eef9ff;
+}
+
+.schedule-drawer .doctor-info {
+  display: flex;
+  align-items: unset;
+  justify-content: unset;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.modal-content {
+  padding: 16px 24px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 50px;
+  border: solid #e7e7e5;
+  border-width: 1px 0;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.drawer-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 20px;
+  padding: 17px;
+  position: fixed;
+  background: #fff;
+  width: 100%;
+  z-index: 999;
+  max-width: 452px;
+}
+
+.drawer-header h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.drawer-body {
+  display: flex;
+  align-items: unset;
+  justify-content: unset;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px 145px;
+  margin-top: 58px;
+}
+
+.date-strip .date {
+  /* background-color: #ddf1f8; */
+  border-color: #106c89;
+  width: 60px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.date-strip .weekday {
+  color: #0d5b74;
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.consult-type-switch {
+  display: flex;
+  border: 1px solid #e7e7e5;
+  /* border-radius: 30px; */
+  /* overflow: hidden; */
+  border-radius: 100px;
+  margin-bottom: 20px;
+}
+
+.consult-type-switch button {
+  flex: 1;
+  border: none;
+  background: #fff;
+  padding: 2px;
+  font-weight: 600;
+  border-radius:100px;
+}
+
+.consult-type-switch button.active {
+  background: #007c9d;
+  color: #fff;
+}
+
+.slot-container {
+  display: flex;
+  align-items: unset;
+  justify-content: unset;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.slot-loader {
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.date .schedule-date {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.slot-loader i {
+  font-size: 30px;
+  color: #106c89;
+}
+
+.no-slots {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.no-slots img {
+  width: 180px;
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+
+.no-slots h5 {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.no-slots p {
+  color: #6c757d;
+  margin: 0;
+}
+
+.continue-btn {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  border-radius: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  background-color: #106c89;
+  border: 1px solid #106c89;
+  color: #fff;
+  min-width: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.schedule-drawer .footer {
+  position: fixed;
+  bottom: 0;
+  /* left: 0;
+  right: 0; */
+  padding: 16px;
+  border-top: 1px solid #e7e7e5;
+  width: 100%;
+  z-index: 1;
+  background: #fff;
+  display: flex;
+  align-items: unset;
+  justify-content: space-between;
+  flex-direction: row;
+  max-width: 452px;
+}
+
+.date-strip-wrapper {
+  display: flex;
+  align-items: center;
+  /* gap: 8px; */
+}
+
+.date-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  flex: 1;
+  scroll-behavior: smooth;
+}
+
+.date-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.date-nav-btn {
+  border: none;
+  background: transparent;
+  width: 14px;
+  height: 24px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.date-nav-btn.left {
+  margin-left: -17px;
+}
+
+.date-nav-btn.right {
+  margin-right: -13px;
+}
+.date-nav-btn i {
+  font-size: 14px;
+}
+/* doctor slots modal */
+
+
+/* pay at clinic visit */
+.apollo-card {
+    background: #fff;
+    border: 1px solid #e7e7e7;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.section-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.doctor-header {
+    display: flex;
+    gap: 20px;
+    align-items: start;
+}
+
+.doctor-image {
+    width: 80px;
+    height: 80px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.doctor-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.doctor-speciality {
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.doctor-exp span {
+    color: #6c4cf1;
+    font-weight: 600;
+}
+
+.appointment-type {
+    background: #e6f6fb;
+    color: #007e9e;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.appointment-info {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.patient-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.patient-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.patient-avatar {
+    width: 50px;
+    height: 50px;
+    background: #f28c28;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+}
+
+.change-btn {
+    border: 1px solid #0084a9;
+    background: transparent;
+    color: #0084a9;
+    padding: 10px 24px;
+    border-radius: 10px;
+}
+
+.contact-title {
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.apollo-input-group {
+    display: flex;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.apollo-input-group span {
+    padding: 12px;
+    background: #fff;
+}
+
+.apollo-input-group input {
+    border: none;
+    flex: 1;
+    padding: 12px;
+}
+
+.apollo-input-group button {
+    border: none;
+    background: transparent;
+    padding: 12px;
+}
+
+.apollo-select {
+    width: 100%;
+    height: 50px;
+    border-radius: 8px;
+    border: 1px solid #dcdcdc;
+    padding: 0 12px;
+}
+
+.patient-note {
+    background: #f5f5f5;
+    padding: 14px;
+    border-radius: 8px;
+    margin-top: 20px;
+    color: #555;
+}
+
+.apollo-summary {
+    position: sticky;
+    top: 100px;
+}
+
+.apollo-summary h3 {
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.fee-alert {
+    background: #e8f7ea;
+    color: #198754;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.payment-box {
+    border: 1px solid #e3e3e3;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.payment-box h2 {
+    font-size: 38px;
+    font-weight: 700;
+}
+
+.confirm-btn {
+    width: 100%;
+    margin-top: 15px;
+    background: #007e9e;
+    border: none;
+    color: #fff;
+    padding: 14px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.terms-text {
+    margin-top: 15px;
+    color: #666;
+    font-size: 14px;
+    text-align: center;
+}
+
+@media(max-width:768px){
+  .doctor-name {
+    font-size: 18px;
+}
+}
+/* pay at clinic visit */

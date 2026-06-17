@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import DataTable from "react-data-table-component";
 import api from "@/lib/api";
 
 export default function PatientAppointmentTabs() {
@@ -10,13 +11,48 @@ export default function PatientAppointmentTabs() {
 
   const [activeSchedules, setActiveSchedules] = useState<any[]>([]);
   const [leaveSchedules, setLeaveSchedules] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     getSchedules();
   }, []);
 
+  const customStyles = {
+    headCells: {
+      style: {
+        fontWeight: 600,
+        fontSize: "14px",
+        borderRight: "1px solid #dee2e6",
+        // borderTop: "1px solid #dee2e6",
+        borderBottom: "1px solid #dee2e6",
+      },
+    },
+
+    cells: {
+      style: {
+        borderRight: "1px solid #dee2e6",
+        borderBottom: "1px solid #dee2e6",
+      },
+    },
+
+    rows: {
+      style: {
+        minHeight: "60px",
+        borderLeft: "1px solid #dee2e6",
+      },
+    },
+
+    table: {
+      style: {
+        border: "1px solid #dee2e6",
+      },
+    },
+  };
+
   const getSchedules = async () => {
     try {
+      setLoading(true);
+
       const user = JSON.parse(localStorage.getItem("user") || "{}");
 
       const response = await api.post("/api/doctor/schedules", {
@@ -24,8 +60,6 @@ export default function PatientAppointmentTabs() {
       });
 
       const result = response.data;
-
-      console.log(result);
 
       if (result.status) {
         setActiveSchedules(
@@ -38,6 +72,8 @@ export default function PatientAppointmentTabs() {
       }
     } catch (error) {
       console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -65,30 +101,68 @@ export default function PatientAppointmentTabs() {
     });
   };
 
-  const renderRows = (items: any[]) =>
-    items.map((item, index) => (
-      <tr key={item.id}>
-        <td>{index + 1}</td>
+  const TableLoader = () => (
+    <div className="text-center py-5">
+      <div className="spinner-border text-primary" role="status">
+        <span className="visually-hidden">Loading...</span>
+      </div>
 
-        <td>{formatDate(item.date)}</td>
+      <div className="mt-2">Loading schedules...</div>
+    </div>
+  );
 
-        <td className="text-capitalize">{item.day}</td>
-
-        <td>{formatTime(item.start_time)}</td>
-
-        <td>{formatTime(item.end_time)}</td>
-
-        <td>{item.slot_duration} Min</td>
-
-        <td>
-          <span
-            className={`badge ${item.status == 1 ? "bg-success" : "bg-danger"}`}
-          >
-            {item.status == 1 ? "Active" : "Leave"}
-          </span>
-        </td>
-      </tr>
-    ));
+  const columns = [
+    {
+      name: "#",
+      cell: (_row: any, index: number) => index + 1,
+      width: "70px",
+    },
+    {
+      name: "Date",
+      selector: (row: any) => formatDate(row.date),
+      sortable: true,
+    },
+    {
+      name: "Day",
+      selector: (row: any) => row.day,
+      sortable: true,
+      cell: (row: any) => <span className="text-capitalize">{row.day}</span>,
+    },
+    {
+      name: "Start Time",
+      selector: (row: any) => row.start_time || "",
+      cell: (row: any) => formatTime(row.start_time),
+    },
+    {
+      name: "End Time",
+      selector: (row: any) => row.end_time || "",
+      cell: (row: any) => formatTime(row.end_time),
+    },
+    {
+      name: "Slot Duration",
+      selector: (row: any) => row.slot_duration,
+      cell: (row: any) => `${row.slot_duration} Min`,
+    },
+    {
+      name: "Consultation Type",
+      selector: (row: any) => row.consultation_type || "both",
+      cell: (row: any) => (
+        <span className="badge bg-info text-uppercase">
+          {row.consultation_type || "both"}
+        </span>
+      ),
+    },
+    {
+      name: "Status",
+      cell: (row: any) => (
+        <span
+          className={`badge ${row.status == 1 ? "bg-success" : "bg-danger"}`}
+        >
+          {row.status == 1 ? "Active" : "Leave"}
+        </span>
+      ),
+    },
+  ];
 
   return (
     <div className="row">
@@ -129,23 +203,19 @@ export default function PatientAppointmentTabs() {
             >
               <div className="card card-table mb-0">
                 <div className="card-body">
-                  <div className="table-responsive">
-                    <table className="table table-hover table-center mb-0">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>Date</th>
-                          <th>Day</th>
-                          <th>Start Time</th>
-                          <th>End Time</th>
-                          <th>Slot Duration</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>{renderRows(activeSchedules)}</tbody>
-                    </table>
-                  </div>
+                  <DataTable
+                    columns={columns}
+                    data={activeSchedules}
+                    pagination
+                    responsive
+                    highlightOnHover
+                    striped
+                    persistTableHead
+                    progressPending={loading}
+                    progressComponent={<TableLoader />}
+                    noDataComponent="No Active Schedules Found"
+                    customStyles={customStyles}
+                  />
                 </div>
               </div>
             </div>
@@ -158,23 +228,19 @@ export default function PatientAppointmentTabs() {
             >
               <div className="card card-table mb-0">
                 <div className="card-body">
-                  <div className="table-responsive">
-                    <table className="table table-hover table-center mb-0">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>Date</th>
-                          <th>Day</th>
-                          <th>Start Time</th>
-                          <th>End Time</th>
-                          <th>Slot Duration</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>{renderRows(leaveSchedules)}</tbody>
-                    </table>
-                  </div>
+                  <DataTable
+                    columns={columns}
+                    data={leaveSchedules}
+                    pagination
+                    responsive
+                    highlightOnHover
+                    striped
+                    persistTableHead
+                    progressPending={loading}
+                    progressComponent={<TableLoader />}
+                    noDataComponent="No Leave Days Found"
+                    customStyles={customStyles}
+                  />
                 </div>
               </div>
             </div>

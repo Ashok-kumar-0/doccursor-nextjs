@@ -3,6 +3,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DoctorData } from "./DoctorData";
 import api from "@/lib/api";
+import DoctorScheduleDrawer from "./DoctorScheduleDrawer";
+``;
 
 type Doctor = {
   doctor_id: number;
@@ -37,6 +39,19 @@ export default function DoctorCard() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [visibleCount, setVisibleCount] = useState(12);
 
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [selectedDoctor, setSelectedDoctor] =useState<Doctor | null>(null);
+  const [consultationType, setConsultationType] = useState<"online" | "physical">("physical");
+
+  const openSchedule = (
+    doctor: Doctor,
+    consultation_type: "online" | "physical",
+  ) => {
+    setSelectedDoctor(doctor);
+    setConsultationType(consultation_type);
+    setShowSchedule(true);
+  };
+
   useEffect(() => {
     const getDoctors = async () => {
       try {
@@ -61,34 +76,36 @@ export default function DoctorCard() {
     <>
       {doctors.slice(0, visibleCount).map((doc) => (
         <div className="doctor-card" key={doc.doctor_id}>
+            <Link href={`/booking?doctor_id=${doc.doctor_id}`}>
           <div className="doctor-card-left">
-            <div className="doctor-img">
-              <img
-                src={
-                  doc.profile_image
-                    ? `${BASE_URL}/${doc.profile_image}`
-                    : "/assets/img/doctors/doctor-thumb-01.jpg"
-                }
-                alt={doc.name}
-              />
-            </div>
+              <div className="doctor-img">
+                <img
+                  src={
+                    doc.profile_image
+                      ? `${BASE_URL}/${doc.profile_image}`
+                      : "/assets/img/doctors/doctor-thumb-01.jpg"
+                  }
+                  alt={doc.name}
+                />
+              </div>
 
-            <div className="doctor-details">
-              <h4>{doc.name}</h4>
+              <div className="doctor-details">
+                <h4>{doc.name}</h4>
 
-              <p className="specialization">{doc.specialization}</p>
+                <p className="specialization">{doc.specialization}</p>
 
-              <p className="experience">
-                <strong>{doc.experience} YEARS</strong> • {doc.qualification}
-              </p>
+                <p className="experience">
+                  <strong>{doc.experience} YEARS</strong> • {doc.qualification}
+                </p>
 
-              <p className="city">{doc.facility?.city || "Location"}</p>
+                <p className="city">{doc.facility?.city || "Location"}</p>
 
-              <p className="hospital">
-                {doc.facility?.facility_name || "Independent Practice"}
-              </p>
-            </div>
+                <p className="hospital">
+                  {doc.facility?.facility_name || "Independent Practice"}
+                </p>
+              </div>
           </div>
+            </Link>
 
           <div className="doctor-card-right">
             <div className="price-btn">
@@ -96,7 +113,8 @@ export default function DoctorCard() {
                 <p className="fees"> ₹{doc.online_consultation_fee}</p>
               </div>
               <Link
-                href={`/booking?doctor_id=${doc.doctor_id}`}
+                href={`#`}
+                onClick={() => openSchedule(doc, "online")}
                 className="consult-btn"
               >
                 Online Consult
@@ -110,7 +128,8 @@ export default function DoctorCard() {
               </div>
 
               <Link
-                href={`/view-doctor-profile?doctor_id=${doc.doctor_id}`}
+                href={`#`}
+                onClick={() => openSchedule(doc, "physical")}
                 className="visit-btn"
               >
                 Visit Doctor
@@ -128,6 +147,12 @@ export default function DoctorCard() {
           </button>
         </div>
       )}
+      <DoctorScheduleDrawer
+        show={showSchedule}
+        doctor={selectedDoctor}
+        consultation_type={consultationType}
+        onClose={() => setShowSchedule(false)}
+      />
     </>
   );
 }

@@ -3054,7 +3054,7 @@ html.menu-opened body {
 }
 .doctor-img {
   -ms-flex: 0 0 150px;
-  flex: 0 0 150px;
+  flex: 0 0 120px;
   /* margin-right: 20px; */
   width: 150px;
 }

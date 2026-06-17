@@ -21,6 +21,7 @@
     "next": "16.2.2",
     "react": "19.2.4",
     "react-country-state-city": "^1.1.12",
+    "react-data-table-component": "^8.3.0",
     "react-dom": "19.2.4",
     "react-flatpickr": "^4.0.11",
     "select2": "^4.1.0-rc.0",
