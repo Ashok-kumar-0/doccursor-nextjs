@@ -1,0 +1,11 @@
+"use client";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleCheck, faHospital, faUserDoctor } from "@fortawesome/free-solid-svg-icons";
+import { motion } from "framer-motion";
+import { SectionTitle } from "../../doctor-workspace/components/SectionTitle";
+import type { DoctorProfile } from "../types";
+
+export function ProfileSummary({ profile }: { profile: DoctorProfile }) {
+  return <aside className="space-y-4"><section className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"><SectionTitle icon={faUserDoctor} title="Profile summary" description="Visible identity across the Doctor Portal." /><div className="mt-4 text-center"><img src={profile.avatarUrl} alt="Doctor avatar" className="mx-auto h-20 w-20 rounded-2xl object-cover ring-1 ring-[#E2E8F0]" /><p className="mt-3 text-lg font-semibold text-[#0F172A]">{profile.fullName}</p><p className="text-sm text-[#64748B]">{profile.specialization}</p><span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#22C55E]/10 px-2 py-1 text-xs font-semibold text-[#15803D] ring-1 ring-[#22C55E]/20"><FontAwesomeIcon icon={faCircleCheck} className="h-3 w-3" />{profile.status}</span></div><div className="mt-4 space-y-3"><div className="rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]"><SectionTitle icon={faHospital} title="Clinic" description={profile.clinic} /></div><div className="rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]"><SectionTitle icon={faUserDoctor} title="Department" description={profile.department} /></div><div className="rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]"><p className="text-xs font-semibold text-[#0F172A]">Profile completion</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200"><motion.div initial={{ width: 0 }} animate={{ width: "86%" }} transition={{ duration: 0.25 }} className="h-full rounded-full bg-[#2563EB]" /></div><p className="mt-1 text-xs text-[#64748B]">86% complete</p></div></div></section></aside>;
+}

@@ -1,0 +1,9 @@
+import { faDesktop, faKey, faShieldHeart } from "@fortawesome/free-solid-svg-icons";
+import { ActionButton } from "../../doctor-workspace/components/ActionButton";
+import { SectionTitle } from "../../doctor-workspace/components/SectionTitle";
+import { ToggleSwitch } from "./ToggleSwitch";
+import type { SecurityState } from "../types";
+
+export function SecurityPanel({ security, onChange }: { security: SecurityState; onChange: (security: SecurityState) => void }) {
+  return <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"><SectionTitle icon={faShieldHeart} title="Security center" description="Password, 2FA, login activity, active sessions and device history." /><div className="mt-5 grid gap-3 lg:grid-cols-2"><div className="rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]"><SectionTitle icon={faKey} title="Password settings" description={`Last updated ${security.passwordUpdated}`} /><div className="mt-3"><ActionButton icon={faKey}>Change password</ActionButton></div></div><div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]"><SectionTitle icon={faShieldHeart} title="Two-factor authentication" description={security.twoFactorEnabled ? "Enabled" : "Disabled"} /><ToggleSwitch checked={security.twoFactorEnabled} onChange={(value) => onChange({ ...security, twoFactorEnabled: value })} /></div></div><div className="mt-5 rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]"><SectionTitle icon={faDesktop} title="Active sessions" description={`Security status: ${security.securityStatus}`} /><div className="mt-3 space-y-2">{security.activeSessions.map((session) => <div key={session} className="rounded-lg bg-white px-3 py-2 text-xs font-medium text-[#64748B] ring-1 ring-[#E2E8F0]">{session}</div>)}</div></div></section>;
+}

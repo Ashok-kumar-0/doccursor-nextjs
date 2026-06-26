@@ -11,8 +11,10 @@ export const dynamic = "force-dynamic";
 
 export default function Page() {
   const [bookingData, setBookingData] = useState<any>(null);
+  const [userData, setUserData] = useState<any>(null);
   const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
   const [showSchedule, setShowSchedule] = useState(false);
+  const [consultationFee, setConsultationFee] = useState(0.0);
 
   const [doctorDetails, setDoctorDetails] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -25,9 +27,14 @@ export default function Page() {
 
   useEffect(() => {
     const data = sessionStorage.getItem("appointment_booking");
+    const user = localStorage.getItem("user");
 
     if (data) {
       setBookingData(JSON.parse(data));
+    }
+    if (user) {
+      const userData = JSON.parse(user);
+      setUserData(userData);
     }
 
     setMounted(true);
@@ -47,7 +54,11 @@ export default function Page() {
           doctor_id: bookingData.doctor_id,
         },
       });
-
+      if (bookingData.consultation_type == "physical") {
+        setConsultationFee(res.data.data.physical_consultation_fee);
+      } else {
+        setConsultationFee(res.data.data.online_consultation_fee);
+      }
       setDoctorDetails(res.data.data);
     } catch (error) {
       Swal.fire({
@@ -67,14 +78,23 @@ export default function Page() {
   }, [bookingData]);
 
   const bookAppointment = async () => {
+    console.log(userData);
+    // return console.log(
+    //   bookingData.doctor_id,
+    //   userData?.id,
+    //   bookingData.appointment_date,
+    //   bookingData.appointment_time,
+    //   bookingData.consultation_type,
+    //   consultationFee,
+    // );
     try {
-      return console.log(bookingData);
-      const response = await api.post("/api/book-appointment", {
-        doctor_id: 1,
-        patient_id: 5,
-        appointment_date: "2026-07-20",
-        appointment_time: "10:00 AM",
-        consultation_type: "physical",
+      const response = await api.post("/api/patient/book-appointment", {
+        doctor_id: bookingData.doctor_id,
+        user_id: userData?.id,
+        appointment_date: bookingData.appointment_date,
+        start_time: bookingData.appointment_time,
+        consultation_type: bookingData.consultation_type,
+        appointment_fee: consultationFee,
       });
 
       const data = response.data;
@@ -105,6 +125,7 @@ export default function Page() {
   };
 
   console.log(bookingData);
+  console.log(userData);
 
   return (
     <>

@@ -78,7 +78,8 @@ export default function Page() {
 
       // Redirect AFTER cookie set
       if (role === "doctor" || role === "admin") {
-        window.location.href = "/doctor-dashboard";
+        window.location.href = "/doctor/dashboard";
+        // window.location.href = "/doctor-dashboard";
       } else {
         setError("Unauthorized access");
       }

@@ -75,7 +75,8 @@ export default function Page() {
       // SET COOKIE
       document.cookie = `role=${role}; path=/`;
 
-      window.location.href = "/patient-dashboard";
+      window.location.href = "/patient/dashboard";
+      // window.location.href = "/patient-dashboard";
     } catch (err: any) {
       console.error(err);
 

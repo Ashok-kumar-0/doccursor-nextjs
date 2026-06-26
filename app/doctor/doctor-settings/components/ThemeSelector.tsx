@@ -1,0 +1,11 @@
+"use client";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faMoon, faPalette, faSun } from "@fortawesome/free-solid-svg-icons";
+import { motion } from "framer-motion";
+import { SectionTitle } from "../../doctor-workspace/components/SectionTitle";
+
+export function ThemeSelector({ theme, onChange, density, onDensityChange }: { theme: string; onChange: (theme: string) => void; density: string; onDensityChange: (density: string) => void }) {
+  const themes = [{ label: "Light Mode", icon: faSun }, { label: "Dark Mode", icon: faMoon }, { label: "System Mode", icon: faPalette }];
+  return <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"><SectionTitle icon={faPalette} title="Appearance settings" description="Theme previews, density controls and layout preferences." /><div className="mt-5 grid gap-3 md:grid-cols-3">{themes.map((item) => <motion.button key={item.label} type="button" onClick={() => onChange(item.label)} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} className={theme === item.label ? "rounded-xl border border-[#2563EB] bg-[#2563EB]/5 p-4 text-left ring-4 ring-[#2563EB]/10" : "rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-left transition hover:bg-white"}><FontAwesomeIcon icon={item.icon} className="h-5 w-5 text-[#2563EB]" /><p className="mt-3 text-sm font-semibold text-[#0F172A]">{item.label}</p><p className="mt-1 text-xs text-[#64748B]">Preview healthcare workspace theme.</p></motion.button>)}</div><div className="mt-5"><p className="text-xs font-semibold text-[#0F172A]">Density controls</p><div className="mt-2 flex flex-wrap gap-2">{["Compact", "Comfortable", "Spacious"].map((item) => <button key={item} type="button" onClick={() => onDensityChange(item)} className={density === item ? "rounded-full bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-white" : "rounded-full border border-[#E2E8F0] px-3 py-1.5 text-xs font-semibold text-[#64748B] transition hover:bg-[#F8FAFC]"}>{item}</button>)}</div></div></section>;
+}

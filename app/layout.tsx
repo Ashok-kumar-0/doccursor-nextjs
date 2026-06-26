@@ -7,10 +7,10 @@ import "@/public/assets/css/style.css";
 import "@/public/assets/plugins/fontawesome/css/all.min.css";
 import "@/public/assets/css/style.css";
 import "@/public/assets/plugins/fontawesome/css/fontawesome.min.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+
 import "react-country-state-city/dist/react-country-state-city.css";
 import LayoutWrapper from "./_components/LayoutWrapper";
+import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import { Poppins } from "next/font/google";
 

@@ -1,0 +1,7 @@
+import { faBuilding, faDownload, faLifeRing, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { ActionButton } from "../../doctor-workspace/components/ActionButton";
+import { SectionTitle } from "../../doctor-workspace/components/SectionTitle";
+
+export function AccountPanel() {
+  return <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.04)]"><SectionTitle icon={faBuilding} title="Account center" description="Subscription, organization, support, data export and account controls." /><div className="mt-5 grid gap-3 md:grid-cols-2"><div className="rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]"><SectionTitle icon={faBuilding} title="Organization" description="Northstar Primary Care - Enterprise Plan" /></div><div className="rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-[#E2E8F0]"><SectionTitle icon={faLifeRing} title="Support" description="Priority clinical operations support enabled" /></div></div><div className="mt-5 flex flex-wrap gap-2"><ActionButton icon={faDownload}>Export Data</ActionButton><ActionButton icon={faLifeRing}>Contact Support</ActionButton><ActionButton icon={faTrash} variant="ghost">Delete Account</ActionButton></div></section>;
+}
