@@ -275,7 +275,7 @@ export default function PatientRegister() {
                     </div>
 
                     <div className="text-right">
-                      <Link href="/login" className="forgot-link">
+                      <Link href="/patient-login" className="forgot-link">
                         Already have an account?
                       </Link>
                     </div>
