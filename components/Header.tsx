@@ -192,6 +192,9 @@ export default function Header() {
         {/* Right Header */}
         <ul className="nav header-navbar-rht pe-3">
           {/* Admin Login */}
+
+          {((user && userType !== "patient") || !user) && (
+            <>
           <li className="nav-item">
             <Link
               className="nav-link header-login"
@@ -215,6 +218,8 @@ export default function Header() {
               Path Lab Login
             </Link>
           </li>
+          </>
+          )}
 
           {/* updated */}
 

@@ -132,7 +132,7 @@ export const patients: PatientRecord[] = [
 export const patientTimelineEvents: PatientTimelineEvent[] = [
   {
     id: "tl-1",
-    patientId: "PT-20481",
+    patientId: "1",
     date: "Today, 09:20",
     type: "Appointment",
     title: "Diabetes follow-up checked in",

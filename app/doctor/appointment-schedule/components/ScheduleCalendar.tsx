@@ -27,7 +27,7 @@ export function ScheduleCalendar({ appointments, selectedAppointment, view, onVi
 
   return (
     <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-column gap-3 lg:flex-row lg:items-center lg:justify-between">
         <SectionTitle icon={faCalendarDays} title="Main calendar" description="Drag appointments between time blocks to simulate schedule changes." />
         <ViewSwitcher value={view} onChange={onViewChange} />
       </div>
@@ -40,7 +40,7 @@ export function ScheduleCalendar({ appointments, selectedAppointment, view, onVi
                   {timeSlots.map((slot) => {
                     const slotAppointments = sortedAppointments.filter((appointment) => appointment.time === slot);
                     return (
-                      <div key={slot} onDragOver={(event) => event.preventDefault()} onDrop={() => onDropAppointment(slot)} className="grid gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 lg:grid-cols-[72px_minmax(0,1fr)]">
+                      <div key={slot} onDragOver={(event) => event.preventDefault()} onDrop={() => onDropAppointment(slot)} className="flex flex-column gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 ">
                         <div className="flex items-center gap-2 text-sm font-semibold text-[#64748B]"><FontAwesomeIcon icon={faClock} className="h-3.5 w-3.5 text-[#2563EB]" />{slot}</div>
                         <div className="space-y-2">
                           {slotAppointments.length ? slotAppointments.map((appointment) => (
@@ -54,7 +54,7 @@ export function ScheduleCalendar({ appointments, selectedAppointment, view, onVi
               ) : null}
 
               {view === "week" ? (
-                <div className="grid gap-3 lg:grid-cols-5">
+                <div className="grid gap-3 lg:grid-cols-1">
                   {weekDays.map((day, index) => (
                     <div key={day.label} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                       <p className="text-sm font-semibold text-[#0F172A]">{day.label}</p>
@@ -70,7 +70,7 @@ export function ScheduleCalendar({ appointments, selectedAppointment, view, onVi
               ) : null}
 
               {view === "month" ? (
-                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <div className="flex flex-column gap-3 flex-wrap xl:flex-cols-3">
                   {Array.from({ length: 12 }, (_, index) => index + 13).map((day) => (
                     <button key={day} type="button" className={day === 19 ? "rounded-xl border border-[#2563EB] bg-[#2563EB]/5 p-3 text-left ring-4 ring-[#2563EB]/10" : "rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left transition hover:bg-white"}>
                       <p className="text-sm font-semibold text-[#0F172A]">Jan {day}</p>

@@ -19,7 +19,7 @@ type PatientExplorerProps = {
 
 export function PatientExplorer({ patients, selectedPatient, viewMode, onViewModeChange, onSelectPatient, onOpenWorkspace }: PatientExplorerProps) {
   return (
-    <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
+    <section className="max-h-[850px] overflow-auto rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SectionTitle icon={faList} title="Patient explorer" description={`${patients.length} matching patients`} />
         <div className="flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1">
