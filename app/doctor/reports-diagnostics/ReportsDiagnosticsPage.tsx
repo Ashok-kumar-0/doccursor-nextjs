@@ -23,7 +23,8 @@ import { PatientContextBar } from "./components/PatientContextBar";
 import { ReportExplorer } from "./components/ReportExplorer";
 import { ReportSearch } from "./components/ReportSearch";
 import { ReportViewer } from "./components/ReportViewer";
-import { diagnosticTimeline, reports } from "./mockData";
+import { diagnosticTimeline } from "./mockData"; // Remove this too if you no longer use it
+import api from "@/lib/api";
 import type { DiagnosticReport, ReportFilters, ReportViewMode } from "./types";
 
 const defaultFilters: ReportFilters = {
@@ -47,14 +48,52 @@ export default function ReportsDiagnosticsPage() {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(defaultFilters);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [reports, setReports] = useState<DiagnosticReport[]>([]);
   const [selectedReport, setSelectedReport] = useState<DiagnosticReport | null>(
-    reports[0],
+    null,
   );
   const [viewMode, setViewMode] = useState<ReportViewMode>("split");
 
+  const [doctorId, setDoctorId] = useState<number | null>(null);
+  const [doctorName, setDoctorName] = useState<number | null>(null);
+
   useEffect(() => {
-    setViewMode(window.innerWidth < 768 ? "document" : "split");
+    const storedUser = localStorage.getItem("user");
+
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      setDoctorId(user.doctor_id);
+      setDoctorName(user.name);
+      console.log(doctorId, doctorName);
+    }
   }, []);
+
+  const fetchReports = async () => {
+    try {
+      setIsLoading(true);
+
+      const response = await api.get(`/api/doctors/${doctorId}/reports`);
+
+      if (response.data.success) {
+        const reportList: DiagnosticReport[] = response.data.data.data;
+
+        setReports(reportList);
+        setSelectedReport(reportList[0] ?? null);
+      }
+    } catch (error) {
+      console.error("Failed to fetch reports", error);
+      setReports([]);
+      setSelectedReport(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+  if (doctorId) {
+    fetchReports();
+  }
+}, [doctorId]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setIsLoading(false), 650);
@@ -98,7 +137,7 @@ export default function ReportsDiagnosticsPage() {
         matchesDate
       );
     });
-  }, [filters, search]);
+  }, [reports, filters, search]);
 
   useEffect(() => {
     if (
@@ -110,23 +149,23 @@ export default function ReportsDiagnosticsPage() {
   }, [filteredReports, selectedReport?.id]);
 
   const overview = useMemo(
-    () => ({
-      pending: reports.filter((report) => report.status === "Pending").length,
-      critical: reports.filter(
-        (report) =>
-          report.status === "Critical" || report.priority === "Critical",
-      ).length,
-      labs: reports.filter((report) => report.category === "Laboratory").length,
-      radiology: reports.filter((report) => report.category === "Radiology")
-        .length,
-      recent: reports.length,
-    }),
-    [],
-  );
+  () => ({
+    pending: reports.filter((r) => r.status === "Pending").length,
+    critical: reports.filter(
+      (r) =>
+        r.status === "Critical" ||
+        r.priority === "Critical"
+    ).length,
+    labs: reports.filter((r) => r.category === "Laboratory").length,
+    radiology: reports.filter((r) => r.category === "Radiology").length,
+    recent: reports.length,
+  }),
+  [reports]
+);
 
-  const selectedTimeline = diagnosticTimeline.filter(
-    (event) => event.patientId === selectedReport?.patientId,
-  );
+  // const selectedTimeline = diagnosticTimeline.filter(
+  //   (event) => event.patientId === selectedReport?.patientId,
+  // );
 
   const openWorkspace = () => {
     window.history.pushState({}, "", "/doctor/workspace");
@@ -218,7 +257,6 @@ export default function ReportsDiagnosticsPage() {
                   report={selectedReport}
                   viewMode={viewMode}
                   onViewModeChange={setViewMode}
-                  timelineEvents={selectedTimeline}
                   onOpenWorkspace={openWorkspace}
                 />
               </>

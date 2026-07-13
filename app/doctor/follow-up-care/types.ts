@@ -15,7 +15,7 @@ export type FollowUp = {
   id: string;
   patientId: string;
   patientName: string;
-  patientPhoto: string;
+  image: string;
   age: number;
   gender: string;
   riskLevel: "Low Risk" | "Medium Risk" | "High Risk" | "Critical";

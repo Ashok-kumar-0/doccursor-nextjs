@@ -33,6 +33,8 @@ import type {
   CalendarView,
 } from "./types";
 
+import api from "@/lib/api";
+
 const defaultFilters: AppointmentFilters = {
   status: "All",
   priority: "All",
@@ -52,11 +54,13 @@ const overviewItems = [
 
 export default function AppointmentSchedulePage() {
   const [isLoading, setIsLoading] = useState(true);
-  const [appointments, setAppointments] =
-    useState<Appointment[]>(appointmentsSeed);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [selectedAppointment, setSelectedAppointment] =
-    useState<Appointment | null>(appointmentsSeed[0]);
+    useState<Appointment | null>(null);
   const [view, setView] = useState<CalendarView>("day");
+
+  const [doctorId, setDoctorId] = useState<number | null>(null);
+  const [doctorName, setDoctorName] = useState<number | null>(null);
 
   useEffect(() => {
     setView(window.innerWidth < 768 ? "agenda" : "day");
@@ -66,10 +70,52 @@ export default function AppointmentSchedulePage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
 
+  // useEffect(() => {
+  //   const timeout = window.setTimeout(() => setIsLoading(false), 650);
+  //   return () => window.clearTimeout(timeout);
+  // }, []);
+
   useEffect(() => {
-    const timeout = window.setTimeout(() => setIsLoading(false), 650);
-    return () => window.clearTimeout(timeout);
+    const storedUser = localStorage.getItem("user");
+
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      setDoctorId(user.doctor_id);
+      setDoctorName(user.name);
+    }
   }, []);
+
+
+  const fetchAppointments = async () => {
+    try {
+      setIsLoading(true);
+
+      const response = await api.get(`/api/doctors/${doctorId}/appointments`);
+
+      if (response.data.success) {
+        const appointments = response.data.data.data;
+
+        setAppointments(appointments);
+
+        if (appointments.length > 0) {
+          setSelectedAppointment(appointments[0]);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch appointments", error);
+      setAppointments([]);
+      setSelectedAppointment(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+   useEffect(() => {
+    if (doctorId) {
+      fetchAppointments();
+      console.log(doctorId, doctorName);
+    }
+  }, [doctorId, search, filters]);
 
   const filteredAppointments = useMemo(() => {
     const normalized = search.toLowerCase().trim();

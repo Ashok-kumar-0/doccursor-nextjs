@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { cn } from "../../../../utils/cn";
 import { priorityClasses } from "./communicationStyles";
 import type { Conversation } from "../types";
+import { API_URL } from "@/lib/config";
 
 export function ConversationCard({ conversation, selected, onSelect }: { conversation: Conversation; selected: boolean; onSelect: (conversation: Conversation) => void }) {
   return (

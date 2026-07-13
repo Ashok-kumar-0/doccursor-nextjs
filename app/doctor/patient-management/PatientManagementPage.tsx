@@ -64,58 +64,41 @@ export default function PatientManagementPage() {
       const user = JSON.parse(storedUser);
       setDoctorId(user.doctor_id);
       setDoctorName(user.name);
+      console.log(doctorId,doctorName);
     }
   }, []);
 
   const fetchPatients = async () => {
     try {
       setIsLoading(true);
-      console.log("doctorId", doctorId);
-      const response = await api.get(`/api/doctor-patients`, {
+
+      const response = await api.get(`/api/doctors/${doctorId}/patients`, {
         params: {
-          doctor_id: doctorId, // Replace with logged-in doctor's ID
-
           search: search || undefined,
-
           gender: filters.gender !== "All" ? filters.gender : undefined,
-
           consultation_type:
             filters.condition !== "All" ? filters.condition : undefined,
-
           appointment_status:
             filters.status !== "All" ? filters.status : undefined,
-
           last_visit:
             filters.lastVisit !== "All" ? filters.lastVisit : undefined,
-
           per_page: 20,
         },
       });
 
-      setPatients(response.data.data);
-      const mappedPatients = response.data.data.data.map((patient: any) => ({
-        id: patient.id.toString(),
-        name: patient.name,
-        age: patient.age,
-        gender: patient.gender ?? "Not Specified",
-        phone: patient.phone ?? "",
-        email: patient.email ?? "",
+      // response.data            = { success, data: <paginator> }
+      // response.data.data       = paginator object
+      // response.data.data.data  = array of PatientRecord-shaped rows
+      // The API now returns fields already named/shaped to match PatientRecord,
+      // so the only thing left to add client-side is a fallback photo.
+      const paginator = response.data.data;
+
+      const mappedPatients = paginator.data.map((patient: any) => ({
+        ...patient,
         photoUrl:
-          "https://images.pexels.com/photos/17888424/pexels-photo-17888424.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=220&w=220", // or your default image
-        lastVisit: patient.last_visit,
-        currentStatus: patient.appointment_status,
-        riskLevel: "Medium Risk", // until you have this field
-        assignedDoctor: doctorName, // or return it from the API
-        conditions: ["Asthma", "Stage 1 Hypertension"], // until you implement conditions
-        lastDiagnosis: "Persistent cough with fever",
-        nextFollowUp: "Today",
-        insurance: "Blue Shield Select",
-        emergencyContact: "Nora Brooks - Partner",
-        medications: ["Albuterol", "Losartan"],
-        allergies: ["Dust mites"],
-        reportsPending: 0,
+          patient.photoUrl ??
+          "https://images.pexels.com/photos/17888424/pexels-photo-17888424.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=220&w=220",
       }));
-      console.log("response", mappedPatients);
 
       setPatients(mappedPatients);
 

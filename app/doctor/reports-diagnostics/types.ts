@@ -54,6 +54,7 @@ export type DiagnosticReport = {
     weight: TrendPoint[];
     heartRate: TrendPoint[];
   };
+  timeline: DiagnosticTimelineEvent[];
 };
 
 export type DiagnosticTimelineEvent = {

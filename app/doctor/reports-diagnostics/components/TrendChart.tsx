@@ -19,7 +19,7 @@ export function TrendChart({ title, points, unit }: { title: string; points: Tre
         {points.map((point, index) => {
           const height = max === min ? 50 : 24 + ((point.value - min) / (max - min)) * 72;
           return (
-            <div key={point.label} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+            <div key={index+point.label} className="flex min-w-0 flex-1 flex-col items-center gap-2">
               <motion.div initial={{ height: 0 }} animate={{ height }} transition={{ duration: 0.25, delay: index * 0.035 }} className="w-full rounded-t-lg bg-[#2563EB]/80" />
               <span className="text-[11px] font-medium text-[#64748B]">{point.label}</span>
             </div>
