@@ -27,5 +27,6 @@ export function TrendChart({ title, points, unit }: { title: string; points: Tre
         })}
       </div>
     </motion.div>
+    // page
   );
 }
