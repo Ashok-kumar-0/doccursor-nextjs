@@ -11,7 +11,18 @@ type PatientHeaderProps = {
   patient: Patient;
 };
 
+function statusTone(status: string) {
+  const value = status.toLowerCase();
+  if (value.includes("completed")) return "green" as const;
+  if (value.includes("no show")) return "red" as const;
+  if (value.includes("progress") || value.includes("consultation")) return "blue" as const;
+  return "amber" as const;
+}
+
 export function PatientHeader({ patient }: PatientHeaderProps) {
+  const photoUrl =
+    patient.photoUrl || `https://ui-avatars.com/api/?background=2563EB&color=fff&name=${encodeURIComponent(patient.name)}`;
+
   return (
     <motion.header
       className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/92 px-4 py-3 shadow-[0_10px_35px_rgba(15,23,42,0.06)] backdrop-blur-xl md:px-6"
@@ -23,7 +34,7 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
         <div className="flex min-w-0 items-center gap-4">
           <div className="relative flex-none">
             <img
-              src={patient.photoUrl}
+              src={photoUrl}
               alt={`${patient.name} profile`}
               className="h-14 w-14 rounded-xl object-cover ring-1 ring-[#E2E8F0]"
             />
@@ -34,10 +45,10 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-lg font-semibold tracking-tight text-[#0F172A] md:text-xl">{patient.name}</h1>
-              <StatusBadge label={patient.currentStatus} tone="green" pulse icon={faCircleExclamation} />
+              <StatusBadge label={patient.currentStatus} tone={statusTone(patient.currentStatus)} pulse icon={faCircleExclamation} />
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#64748B]">
-              <span>{patient.age} years</span>
+              <span>{patient.age != null ? `${patient.age} years` : "Age unknown"}</span>
               <span className="h-1 w-1 rounded-full bg-slate-300" />
               <span>{patient.gender}</span>
               <span className="h-1 w-1 rounded-full bg-slate-300" />

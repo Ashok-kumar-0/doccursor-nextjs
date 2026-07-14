@@ -3,6 +3,7 @@
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
 import GoalProgressCard from "@/components/patient/GoalProgressCard";
+import { Target } from "lucide-react";
 
 const goals = [
   { label: "Weight Goal", current: "154", target: "145", progress: 40, unit: "lbs", icon: "⚖️", deadline: "Sep 2025" },
@@ -24,8 +25,8 @@ const achievements = [
 
 export default function HealthGoals() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Health Goals" description="Track your health objectives and achievements" />
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 py-5 pb-24 sm:max-w-6xl sm:px-6 lg:px-8 sm:pb-6">
+      <PageHeader title="Health Goals" description="Track your health objectives and achievements" icon={<Target />} accent="success" />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         {goals.map((g) => <GoalProgressCard key={g.label} {...g} />)}
@@ -35,23 +36,23 @@ export default function HealthGoals() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {achievements.map((a) => (
             <div key={a.title} className={`rounded-xl border p-4 ${
-              a.achieved ? "bg-white border-[#eef2f6]" : "bg-[#fafcff] border-dashed border-[#d0dbe8]"
+              a.achieved ? "bg-card border-border" : "bg-card-muted border-dashed border-border-strong"
             }`}>
               <div className="flex items-center gap-3 mb-2">
                 <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                  a.achieved ? "bg-emerald-100" : "bg-[#f0f4f9]"
+                  a.achieved ? "bg-emerald-100" : "bg-surface-subtle"
                 } text-lg`}>{a.achieved ? "✓" : a.icon}</span>
                 <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-semibold ${a.achieved ? "text-[#1a2a3a]" : "text-[#6b7f94]"}`}>{a.title}</p>
-                  <p className="text-xs text-[#6b7f94]">{a.desc}</p>
+                  <p className={`text-sm font-semibold ${a.achieved ? "text-text-primary" : "text-text-muted"}`}>{a.title}</p>
+                  <p className="text-xs text-text-muted">{a.desc}</p>
                 </div>
               </div>
-              <div className="flex items-center justify-between pt-2 border-t border-[#f0f4f9]">
-                <span className="text-[10px] text-[#6b7f94]">{a.date}</span>
+              <div className="flex items-center justify-between pt-2 border-t border-surface-subtle">
+                <span className="text-[10px] text-text-muted">{a.date}</span>
                 {a.achieved ? (
                   <span className="text-[10px] font-medium text-emerald-600">✓ Achieved</span>
                 ) : (
-                  <span className="text-[10px] font-medium text-[#6b7f94]">In progress</span>
+                  <span className="text-[10px] font-medium text-text-muted">In progress</span>
                 )}
               </div>
             </div>

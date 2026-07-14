@@ -22,13 +22,13 @@ export default function CommandGroup({ group, activeIndex, startIndex, onSelect,
 
   return (
     <div role="group" aria-labelledby={`cmd-group-${group.id}`}>
-      <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm px-3 py-2 border-b border-[#f0f4f9]">
+      <div className="sticky top-0 z-10 bg-card/95 backdrop-blur-sm px-3 py-2 border-b border-surface-subtle">
         <p
           id={`cmd-group-${group.id}`}
-          className="text-[10px] font-semibold uppercase tracking-wider text-[#6b7f94]"
+          className="text-[10px] font-semibold uppercase tracking-wider text-text-muted"
         >
           {groupLabel}
-          <span className="ml-1.5 font-normal text-[#d0dbe8]">({group.commands.length})</span>
+          <span className="ml-1.5 font-normal text-border-strong">({group.commands.length})</span>
         </p>
       </div>
       <div role="listbox" className="py-0.5">

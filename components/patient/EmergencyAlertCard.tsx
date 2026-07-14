@@ -22,7 +22,7 @@ export default function EmergencyAlertCard({ label, value, icon, severity }: Eme
   return (
     <div className={`rounded-xl border p-4 ${styles[severity]}`}>
       <div className="flex items-center gap-3">
-        <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/80 text-lg`}>{icon}</span>
+        <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-card/80 text-lg`}>{icon}</span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${dotStyles[severity]}`} />

@@ -48,15 +48,15 @@ export default function FamilyProfile() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <Link href="/patient/family" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"><span>←</span><span>Back to Family</span></Link>
+      <Link href="/patient/family" className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"><span>←</span><span>Back to Family</span></Link>
 
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3b5c] to-[#1a5a7a] p-6 sm:p-8 text-white shadow-xl mb-6">
-        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-6 sm:p-8 text-on-primary shadow-xl mb-6">
+        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-card/5" />
         <div className="relative flex items-center gap-6">
-          <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-3xl bg-white/15 text-3xl font-bold shadow-lg ring-4 ring-white/10">{member.initials}</div>
+          <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-3xl bg-card/15 text-3xl font-bold shadow-lg ring-4 ring-white/10">{member.initials}</div>
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{member.name}</h1>
-            <p className="text-white/70 text-sm mt-1">{member.relationship} · {member.age} years · Blood Group {member.bloodGroup}</p>
+            <p className="text-on-primary/70 text-sm mt-1">{member.relationship} · {member.age} years · Blood Group {member.bloodGroup}</p>
           </div>
         </div>
       </div>
@@ -66,8 +66,8 @@ export default function FamilyProfile() {
           <SectionCard title="Medical Conditions" subtitle="Current health status">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {member.conditions.map((c) => (
-                <div key={c.name} className="rounded-xl border border-[#eef2f6] p-3 flex items-center justify-between">
-                  <p className="text-sm font-medium text-[#1a2a3a]">{c.name}</p>
+                <div key={c.name} className="rounded-xl border border-border p-3 flex items-center justify-between">
+                  <p className="text-sm font-medium text-text-primary">{c.name}</p>
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                     c.status === "Managed" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
                   }`}>{c.status}</span>
@@ -87,11 +87,11 @@ export default function FamilyProfile() {
           <SectionCard title="Medications" subtitle="Current prescriptions">
             <div className="space-y-2">
               {member.medications.map((m) => (
-                <div key={m.name} className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f0f4f9] text-sm">💊</span>
+                <div key={m.name} className="flex items-center gap-3 rounded-xl border border-border p-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-subtle text-sm">💊</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#1a2a3a]">{m.name}</p>
-                    <p className="text-xs text-[#6b7f94]">{m.dosage} · {m.schedule}</p>
+                    <p className="text-sm font-semibold text-text-primary">{m.name}</p>
+                    <p className="text-xs text-text-muted">{m.dosage} · {m.schedule}</p>
                   </div>
                 </div>
               ))}
@@ -101,11 +101,11 @@ export default function FamilyProfile() {
           <SectionCard title="Appointments" subtitle="Upcoming visits">
             <div className="space-y-2">
               {member.appointments.map((a) => (
-                <div key={a.title} className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f0f4f9] text-sm">📅</span>
+                <div key={a.title} className="flex items-center gap-3 rounded-xl border border-border p-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-subtle text-sm">📅</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#1a2a3a]">{a.title}</p>
-                    <p className="text-xs text-[#6b7f94]">{a.date} · {a.doctor}</p>
+                    <p className="text-sm font-semibold text-text-primary">{a.title}</p>
+                    <p className="text-xs text-text-muted">{a.date} · {a.doctor}</p>
                   </div>
                 </div>
               ))}
@@ -115,11 +115,11 @@ export default function FamilyProfile() {
           <SectionCard title="Recent Reports" subtitle="Latest results">
             <div className="space-y-2">
               {member.reports.map((r) => (
-                <div key={r.title} className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f0f4f9] text-sm">📄</span>
+                <div key={r.title} className="flex items-center gap-3 rounded-xl border border-border p-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-subtle text-sm">📄</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#1a2a3a]">{r.title}</p>
-                    <p className="text-xs text-[#6b7f94]">{r.date} · {r.type}</p>
+                    <p className="text-sm font-semibold text-text-primary">{r.title}</p>
+                    <p className="text-xs text-text-muted">{r.date} · {r.type}</p>
                   </div>
                 </div>
               ))}
@@ -129,16 +129,16 @@ export default function FamilyProfile() {
           <SectionCard title="Active Treatments" subtitle="Care programs">
             <div className="space-y-2">
               {member.treatments.map((t) => (
-                <div key={t.name} className="rounded-xl border border-[#eef2f6] p-4">
+                <div key={t.name} className="rounded-xl border border-border p-4">
                   <div className="flex items-center justify-between mb-2">
                     <div>
-                      <p className="text-sm font-semibold text-[#1a2a3a]">{t.name}</p>
-                      <p className="text-xs text-[#6b7f94]">{t.doctor}</p>
+                      <p className="text-sm font-semibold text-text-primary">{t.name}</p>
+                      <p className="text-xs text-text-muted">{t.doctor}</p>
                     </div>
-                    <span className="text-xs font-bold text-[#0b3b5c]">{t.progress}%</span>
+                    <span className="text-xs font-bold text-primary">{t.progress}%</span>
                   </div>
-                  <div className="h-2 rounded-full bg-[#eef2f6] overflow-hidden">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#0b3b5c] to-[#2a7aaa]" style={{ width: `${t.progress}%` }} />
+                  <div className="h-2 rounded-full bg-border overflow-hidden">
+                    <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${t.progress}%` }} />
                   </div>
                 </div>
               ))}
@@ -148,8 +148,8 @@ export default function FamilyProfile() {
 
         <div className="space-y-6">
           <div className="space-y-2">
-            <button className="w-full rounded-xl bg-[#0b3b5c] px-5 py-3 text-sm font-medium text-white hover:bg-[#0e4a6e] transition-colors shadow-md">Book Appointment</button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">View All Records</button>
+            <button className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-on-primary hover:bg-primary-hover transition-colors shadow-md">Book Appointment</button>
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">View All Records</button>
           </div>
 
           <SectionCard title="Health Summary" subtitle="Quick overview">
@@ -161,8 +161,8 @@ export default function FamilyProfile() {
                 { label: "Active Medications", value: member.medications.length.toString() },
               ].map((s) => (
                 <div key={s.label} className="flex items-center justify-between">
-                  <span className="text-xs text-[#6b7f94]">{s.label}</span>
-                  <span className="text-xs font-semibold text-[#1a2a3a]">{s.value}</span>
+                  <span className="text-xs text-text-muted">{s.label}</span>
+                  <span className="text-xs font-semibold text-text-primary">{s.value}</span>
                 </div>
               ))}
             </div>

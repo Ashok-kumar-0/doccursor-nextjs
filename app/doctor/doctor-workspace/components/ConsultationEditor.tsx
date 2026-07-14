@@ -3,37 +3,57 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClipboardCheck, faFloppyDisk, faPenToSquare, faStethoscope } from "@fortawesome/free-solid-svg-icons";
 import { motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { saveConsultation } from "../api";
 import { ActionButton } from "./ActionButton";
 import { DiagnosisTags } from "./DiagnosisTags";
 import { SectionTitle } from "./SectionTitle";
 import { StatusBadge } from "./StatusBadge";
+import type { Consultation } from "../types";
 
 type ConsultationEditorProps = {
+  appointmentId: string | number;
+  initialConsultation: Consultation;
   diagnosisSuggestions: string[];
 };
 
 const fieldClass =
   "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10";
 
-export function ConsultationEditor({ diagnosisSuggestions }: ConsultationEditorProps) {
+const capitalize = (value: string) => (value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : value);
+
+export function ConsultationEditor({ appointmentId, initialConsultation, diagnosisSuggestions }: ConsultationEditorProps) {
   const [symptoms, setSymptoms] = useState({
-    chiefComplaint: "Fatigue and intermittent headache",
-    onset: "3 weeks",
-    severity: "Moderate",
+    chiefComplaint: initialConsultation.chiefComplaint,
+    onset: initialConsultation.onset,
+    severity: capitalize(initialConsultation.severity) || "Moderate",
   });
-  const [notes, setNotes] = useState(
-    "Patient reports reduced medication consistency during recent travel. No chest pain, shortness of breath, visual changes, or focal weakness. Home BP readings elevated on multiple mornings. Discussed glycemic targets and medication tolerance.",
-  );
-  const [diagnoses, setDiagnoses] = useState(["Type 2 Diabetes", "Hypertension"]);
-  const [saveState, setSaveState] = useState("Saved just now");
+  const [notes, setNotes] = useState(initialConsultation.notes);
+  const [diagnoses, setDiagnoses] = useState(initialConsultation.diagnoses ?? []);
+  const [saveState, setSaveState] = useState("Saved");
   const [focusMode, setFocusMode] = useState(false);
+  const isFirstRun = useRef(true);
 
   useEffect(() => {
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      return;
+    }
+
     setSaveState("Saving...");
-    const timeout = window.setTimeout(() => setSaveState("Saved just now"), 650);
+    const timeout = window.setTimeout(() => {
+      saveConsultation(appointmentId, {
+        chiefComplaint: symptoms.chiefComplaint,
+        onset: symptoms.onset,
+        severity: symptoms.severity as "Mild" | "Moderate" | "Severe",
+        notes,
+        diagnoses,
+      })
+        .then(() => setSaveState("Saved just now"))
+        .catch(() => setSaveState("Save failed \u2014 will retry on next edit"));
+    }, 700);
     return () => window.clearTimeout(timeout);
-  }, [symptoms, notes, diagnoses]);
+  }, [appointmentId, symptoms, notes, diagnoses]);
 
   const assessmentSummary = useMemo(
     () => [

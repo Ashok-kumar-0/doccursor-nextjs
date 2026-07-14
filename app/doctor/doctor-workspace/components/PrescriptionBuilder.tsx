@@ -4,22 +4,21 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRotateRight,
   faCapsules,
+  faFloppyDisk,
   faPills,
   faPrescriptionBottleMedical,
 } from "@fortawesome/free-solid-svg-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
+import { listTemplates, savePrescription, saveTemplate } from "../api";
 import { ActionButton } from "./ActionButton";
 import { SectionTitle } from "./SectionTitle";
 import { EmptyState } from "./SkeletonStates";
-import type { PrescriptionRow } from "../types";
-
-type PrescriptionTemplate = {
-  label: string;
-  rows: Omit<PrescriptionRow, "id">[];
-};
+import type { PrescriptionRow, PrescriptionTemplate } from "../types";
 
 type PrescriptionBuilderProps = {
+  appointmentId: string | number;
+  doctorId: string | number;
   initialRows: PrescriptionRow[];
   medicationOptions: string[];
   templates: PrescriptionTemplate[];
@@ -37,9 +36,16 @@ const emptyRow = (): PrescriptionRow => ({
   instructions: "",
 });
 
-export function PrescriptionBuilder({ initialRows, medicationOptions, templates }: PrescriptionBuilderProps) {
+const stripIds = (rows: PrescriptionRow[]) =>
+  rows.map(({ id: _id, ...rest }) => rest);
+
+export function PrescriptionBuilder({ appointmentId, doctorId, initialRows, medicationOptions, templates: initialTemplates }: PrescriptionBuilderProps) {
   const [rows, setRows] = useState<PrescriptionRow[]>(initialRows);
   const [search, setSearch] = useState("");
+  const [templates, setTemplates] = useState<PrescriptionTemplate[]>(initialTemplates);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const filteredMedication = useMemo(
     () => medicationOptions.filter((option) => option.toLowerCase().includes(search.toLowerCase())).slice(0, 4),
@@ -59,15 +65,53 @@ export function PrescriptionBuilder({ initialRows, medicationOptions, templates 
     );
   };
 
+  const handleSave = async () => {
+    if (!rows.length || isSaving) return;
+    setIsSaving(true);
+    setStatusMessage(null);
+    try {
+      await savePrescription(appointmentId, stripIds(rows));
+      setStatusMessage("Prescription saved");
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : "Failed to save prescription");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveAsTemplate = async () => {
+    if (!rows.length || isSavingTemplate) return;
+    const label = window.prompt("Name this template");
+    if (!label) return;
+    setIsSavingTemplate(true);
+    setStatusMessage(null);
+    try {
+      await saveTemplate(doctorId, label, stripIds(rows));
+      const refreshed = await listTemplates(doctorId);
+      setTemplates(refreshed);
+      setStatusMessage("Template saved");
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : "Failed to save template");
+    } finally {
+      setIsSavingTemplate(false);
+    }
+  };
+
   return (
     <section className="rounded-xl border border-[#E2E8F0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
       <div className="border-b border-slate-100 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <SectionTitle icon={faPrescriptionBottleMedical} title="Prescription workspace" description="Spreadsheet-style prescribing with reusable templates." />
-          <ActionButton icon={faCapsules} variant="primary" onClick={() => setRows((current) => [...current, emptyRow()])}>
-            Add row
-          </ActionButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <ActionButton icon={faCapsules} variant="secondary" onClick={() => setRows((current) => [...current, emptyRow()])}>
+              Add row
+            </ActionButton>
+            <ActionButton icon={faFloppyDisk} variant="primary" onClick={handleSave}>
+              {isSaving ? "Saving..." : "Save prescription"}
+            </ActionButton>
+          </div>
         </div>
+        {statusMessage ? <p className="mt-2 text-[11px] font-medium text-[#64748B]">{statusMessage}</p> : null}
 
         <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2">
           <label className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
@@ -118,6 +162,17 @@ export function PrescriptionBuilder({ initialRows, medicationOptions, templates 
               {template.label}
             </motion.button>
           ))}
+          <motion.button
+            type="button"
+            onClick={handleSaveAsTemplate}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-full border border-dashed border-[#E2E8F0] px-2.5 py-1 text-[11px] font-medium text-[#64748B] transition hover:border-slate-300 hover:bg-slate-50"
+          >
+            <FontAwesomeIcon icon={faFloppyDisk} className="mr-1 h-3 w-3 text-[#2563EB]" />
+            {isSavingTemplate ? "Saving template..." : "Save as template"}
+          </motion.button>
         </div>
       </div>
 

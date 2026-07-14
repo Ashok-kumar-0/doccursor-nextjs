@@ -3,6 +3,8 @@
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
 import FamilyMemberCard from "@/components/patient/FamilyMemberCard";
+import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
+import { Users } from "lucide-react";
 
 const familyMembers = [
   { id: "fam-001", name: "John Doe", relationship: "Father", age: 62, bloodGroup: "O+", healthSummary: "Hypertension, Diabetes Type 2. Regular check-ups. Currently on medication for blood pressure management." },
@@ -26,7 +28,7 @@ const sharedAccess = [
 export default function FamilyMembers() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Family" description="Manage healthcare for your loved ones" />
+      <PageHeader title="Family" description="Manage healthcare for your loved ones" icon={<Users />} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {[
@@ -35,15 +37,7 @@ export default function FamilyMembers() {
           { label: "Upcoming Appointments", value: 2, icon: "📅", color: "text-blue-600" },
           { label: "Shared Records", value: 4, icon: "📁" },
         ].map((m) => (
-          <div key={m.label} className="rounded-xl border border-[#eef2f6] bg-white p-4">
-            <div className="flex items-center gap-3">
-              <span className="text-lg">{m.icon}</span>
-              <div>
-                <p className={`text-2xl font-bold ${m.color || "text-[#1a2a3a]"}`}>{m.value}</p>
-                <p className="text-[10px] text-[#6b7f94] uppercase tracking-wider">{m.label}</p>
-              </div>
-            </div>
-          </div>
+          <SummaryMetricCard key={m.label} label={m.label} value={m.value} icon={m.icon} color={m.color} />
         ))}
       </div>
 
@@ -58,11 +52,11 @@ export default function FamilyMembers() {
           <SectionCard title="Family Activity" subtitle="Recent healthcare activity">
             <div className="space-y-2">
               {familyActivity.map((a, idx) => (
-                <div key={idx} className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f0f4f9] text-base">{a.icon}</span>
+                <div key={idx} className="flex items-center gap-3 rounded-xl border border-border p-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-subtle text-base">{a.icon}</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[#1a2a3a]"><span className="font-semibold">{a.name}</span> — {a.action}</p>
-                    <p className="text-xs text-[#6b7f94]">{a.date}</p>
+                    <p className="text-sm font-medium text-text-primary"><span className="font-semibold">{a.name}</span> — {a.action}</p>
+                    <p className="text-xs text-text-muted">{a.date}</p>
                   </div>
                 </div>
               ))}
@@ -74,13 +68,13 @@ export default function FamilyMembers() {
           <SectionCard title="Quick Switch" subtitle="Switch between profiles">
             <div className="space-y-2">
               {familyMembers.map((m) => (
-                <a key={m.id} href={`/patient/family/${m.id}`} className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3 hover:shadow-md transition-all group">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0b3b5c] to-[#2a7aaa] text-white text-sm font-bold">{m.name.split(" ").map(s => s[0]).join("")}</div>
+                <a key={m.id} href={`/patient/family/${m.id}`} className="flex items-center gap-3 rounded-xl border border-border p-3 hover:shadow-md transition-all group">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-on-primary text-sm font-bold">{m.name.split(" ").map(s => s[0]).join("")}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#1a2a3a] group-hover:text-[#0b3b5c] transition-colors">{m.name}</p>
-                    <p className="text-xs text-[#6b7f94]">{m.relationship}</p>
+                    <p className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">{m.name}</p>
+                    <p className="text-xs text-text-muted">{m.relationship}</p>
                   </div>
-                  <span className="text-xs text-[#6b7f94] group-hover:text-[#0b3b5c]">→</span>
+                  <span className="text-xs text-text-muted group-hover:text-primary">→</span>
                 </a>
               ))}
             </div>
@@ -89,12 +83,12 @@ export default function FamilyMembers() {
           <SectionCard title="Shared Healthcare Access" subtitle="Record permissions">
             <div className="space-y-2">
               {sharedAccess.map((s) => (
-                <div key={s.name} className="rounded-xl border border-[#eef2f6] p-3">
+                <div key={s.name} className="rounded-xl border border-border p-3">
                   <div className="flex items-center justify-between mb-1">
-                    <p className="text-sm font-semibold text-[#1a2a3a]">{s.name}</p>
-                    <span className="text-[10px] font-medium text-[#0b3b5c] bg-[#f0f7fc] px-2 py-0.5 rounded-full">{s.permission}</span>
+                    <p className="text-sm font-semibold text-text-primary">{s.name}</p>
+                    <span className="text-[10px] font-medium text-primary bg-surface-active px-2 py-0.5 rounded-full">{s.permission}</span>
                   </div>
-                  <p className="text-xs text-[#6b7f94]">{s.records}</p>
+                  <p className="text-xs text-text-muted">{s.records}</p>
                 </div>
               ))}
             </div>

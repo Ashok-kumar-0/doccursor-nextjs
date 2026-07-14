@@ -3,11 +3,11 @@ export type StatusTone = "green" | "amber" | "red" | "blue" | "slate" | "violet"
 export type Patient = {
   id: string;
   name: string;
-  age: number;
+  age: number | null;
   gender: string;
   bloodGroup: string;
-  photoUrl: string;
-  lastVisit: string;
+  photoUrl?: string;
+  lastVisit: string | null;
   currentStatus: string;
   allergies: string[];
   risks: Array<{ label: string; tone: StatusTone }>;
@@ -60,7 +60,47 @@ export type PrescriptionRow = {
 };
 
 export type FollowUpPlan = {
-  date: string;
+  date: string | null;
   tests: string[];
   notes: string;
+};
+
+export type Consultation = {
+  chiefComplaint: string;
+  onset: string;
+  severity: string;
+  notes: string;
+  diagnoses: string[];
+  status: string;
+  consultationType: string | null;
+  checkInTime: string | null;
+};
+
+export type PrescriptionTemplate = {
+  label: string;
+  rows: Array<Omit<PrescriptionRow, "id">>;
+};
+
+export type WorkspaceData = {
+  patient: Patient;
+  timeline: TimelineEvent[];
+  medicalHistory: MedicalHistory;
+  reports: Report[];
+  vitals: Vital[];
+  consultation: Consultation;
+  prescription: PrescriptionRow[];
+  followUpPlan: FollowUpPlan;
+  medicationOptions: string[];
+  diagnosisSuggestions: string[];
+  availableTests: string[];
+  prescriptionTemplates: PrescriptionTemplate[];
+};
+
+export type AppointmentOption = {
+  id: string;
+  numericId: string;
+  patientName: string;
+  date: string;
+  time: string;
+  status: string;
 };

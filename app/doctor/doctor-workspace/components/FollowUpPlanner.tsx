@@ -1,23 +1,48 @@
 "use client";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRotateRight, faBell, faCalendarCheck, faPaperPlane } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRotateRight, faBell, faCalendarCheck, faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { saveFollowUp } from "../api";
 import { ActionButton } from "./ActionButton";
 import { SectionTitle } from "./SectionTitle";
 import type { FollowUpPlan } from "../types";
 
-const availableTests = ["HbA1c", "Lipid panel", "Urine microalbumin", "ECG", "Renal function", "CBC"];
+type FollowUpPlannerProps = {
+  appointmentId: string | number;
+  initialPlan: FollowUpPlan;
+  availableTests: string[];
+};
 
-export function FollowUpPlanner({ initialPlan }: { initialPlan: FollowUpPlan }) {
-  const [plan, setPlan] = useState(initialPlan);
+export function FollowUpPlanner({ appointmentId, initialPlan, availableTests }: FollowUpPlannerProps) {
+  const [plan, setPlan] = useState({ ...initialPlan, date: initialPlan.date ?? "" });
+  const [isSaving, setIsSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const toggleTest = (test: string) => {
     setPlan((current) => ({
       ...current,
       tests: current.tests.includes(test) ? current.tests.filter((item) => item !== test) : [...current.tests, test],
     }));
+  };
+
+  const handleSave = async () => {
+    if (isSaving) return;
+    if (!plan.date) {
+      setStatusMessage("Pick a follow-up date first");
+      return;
+    }
+    setIsSaving(true);
+    setStatusMessage(null);
+    try {
+      await saveFollowUp(appointmentId, { date: plan.date, tests: plan.tests, notes: plan.notes });
+      setStatusMessage("Follow-up plan saved");
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : "Failed to save follow-up plan");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -31,8 +56,13 @@ export function FollowUpPlanner({ initialPlan }: { initialPlan: FollowUpPlan }) 
         icon={faCalendarCheck}
         title="Follow-up planning"
         description="Turn the consultation into next actions before the doctor signs."
-        action={<ActionButton icon={faPaperPlane} variant="ghost" className="px-2 py-1.5">Send</ActionButton>}
+        action={
+          <ActionButton icon={faFloppyDisk} variant="ghost" className="px-2 py-1.5" onClick={handleSave}>
+            {isSaving ? "Saving..." : "Save"}
+          </ActionButton>
+        }
       />
+      {statusMessage ? <p className="mt-2 text-[11px] font-medium text-[#64748B]">{statusMessage}</p> : null}
 
       <label className="mt-4 block">
         <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-600">

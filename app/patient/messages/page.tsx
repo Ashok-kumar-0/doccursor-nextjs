@@ -4,8 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
-import CommunicationSummaryCard from "@/components/patient/CommunicationSummaryCard";
+import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
 import ConversationCard from "@/components/patient/ConversationCard";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchInput } from "@/components/ui/input";
+import { MessageCircle, Search } from "lucide-react";
 
 const categories = [
   { label: "All Messages", value: "all" },
@@ -45,107 +48,91 @@ export default function Messages() {
   const onlineCount = conversations.filter((c) => c.online).length;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Messages" description="Communicate with your care team" />
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 py-5 pb-24 sm:max-w-6xl sm:px-6 lg:px-8 sm:pb-6">
+      <PageHeader title="Messages" description="Communicate with your care team" icon={<MessageCircle />} />
 
       {/* Summary */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <CommunicationSummaryCard label="Active Conversations" value={conversations.length} icon="💬" />
-        <CommunicationSummaryCard label="Unread Messages" value={unreadCount} icon="🔔" color={unreadCount > 0 ? "text-[#0b3b5c]" : "text-[#1a2a3a]"} />
-        <CommunicationSummaryCard label="Doctors Available" value={onlineCount} icon="✓" color="text-emerald-600" />
-        <CommunicationSummaryCard label="Recent Activity" value="Today" icon="🔄" />
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <SummaryMetricCard label="Active Conversations" value={conversations.length} icon="💬" />
+        <SummaryMetricCard label="Unread Messages" value={unreadCount} icon="🔔" color={unreadCount > 0 ? "text-primary" : "text-text-primary"} />
+        <SummaryMetricCard label="Doctors Available" value={onlineCount} icon="✓" color="text-emerald-600" />
+        <SummaryMetricCard label="Recent Activity" value="Today" icon="🔄" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Search + Filters */}
+      <div className="flex flex-col gap-3">
+        <SearchInput
+          placeholder="Search conversations..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onClear={() => setSearchQuery("")}
+          className="h-10 rounded-xl text-xs"
+        />
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat.value}
+              onClick={() => setActiveCategory(cat.value)}
+              className={`rounded-full px-4 py-2 text-xs font-medium transition-all ${
+                activeCategory === cat.value
+                  ? "bg-primary text-on-primary shadow-sm"
+                  : "bg-card border border-border text-text-secondary hover:bg-surface-subtle"
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
         {/* Conversation List */}
-        <div className="lg:col-span-2">
-          {/* Search + Filters */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-4">
-            <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#6b7f94]">🔍</span>
-              <input
-                type="text"
-                placeholder="Search conversations..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-[#d0dbe8] bg-white py-2.5 pl-8 pr-3 text-xs text-[#1a2a3a] placeholder:text-[#6b7f94] focus:outline-none focus:ring-2 focus:ring-[#0b3b5c]/20 focus:border-[#0b3b5c] transition-all"
-              />
-            </div>
-          </div>
-
-          {/* Category filters */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            {categories.map((cat) => (
-              <button
-                key={cat.value}
-                onClick={() => setActiveCategory(cat.value)}
-                className={`rounded-full px-4 py-2 text-xs font-medium transition-all ${
-                  activeCategory === cat.value
-                    ? "bg-[#0b3b5c] text-white shadow-sm"
-                    : "bg-white border border-[#eef2f6] text-[#4a5b6e] hover:bg-[#f0f4f9]"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Conversations */}
-          <SectionCard title="" subtitle="">
+        <div className="sm:col-span-2">
+          {filtered.length === 0 ? (
+            <EmptyState
+              icon={<MessageCircle className="h-8 w-8" />}
+              title="No conversations found"
+              description="Try adjusting your filter."
+              size="sm"
+            />
+          ) : (
             <div className="space-y-1">
-              {filtered.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <span className="text-3xl mb-3">💬</span>
-                  <p className="text-sm font-medium text-[#1a2a3a]">No conversations found</p>
-                  <p className="text-xs text-[#6b7f94] mt-1">Try adjusting your filter</p>
-                </div>
-              ) : (
-                filtered.map((conv) => (
-                  <ConversationCard key={conv.id} {...conv} />
-                ))
-              )}
+              {filtered.map((conv) => (
+                <ConversationCard key={conv.id} {...conv} />
+              ))}
             </div>
-          </SectionCard>
+          )}
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Quick Contact */}
+        {/* Quick Contact + Actions */}
+        <div className="space-y-5">
           <SectionCard title="Quick Contact" subtitle="Commonly contacted doctors">
             <div className="space-y-2">
               {quickContacts.map((doc) => (
                 <Link
                   key={doc.id}
                   href={`/patient/messages/${doc.id}`}
-                  className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3 hover:shadow-md transition-all group"
+                  className="flex items-center gap-3 rounded-xl border border-border p-3 hover:shadow-md transition-all group"
                 >
-                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#f0f4f9] text-xs font-semibold text-[#0b3b5c] group-hover:bg-[#e8f0fe] transition-colors">
+                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-surface-subtle text-xs font-semibold text-primary group-hover:bg-surface-hover transition-colors">
                     {doc.name.split(" ").map((s) => s[0]).join("")}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#1a2a3a] group-hover:text-[#0b3b5c] transition-colors">{doc.name}</p>
-                    <p className="text-xs text-[#6b7f94]">{doc.specialty}</p>
+                    <p className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">{doc.name}</p>
+                    <p className="text-xs text-text-muted">{doc.specialty}</p>
                   </div>
-                  <span className="text-sm text-[#6b7f94] group-hover:text-[#0b3b5c] transition-colors">→</span>
+                  <span className="text-sm text-text-muted group-hover:text-primary transition-colors">→</span>
                 </Link>
               ))}
             </div>
           </SectionCard>
 
-          {/* Quick actions */}
           <div className="space-y-2">
-            <Link href="/patient/appointments" className="flex items-center gap-3 rounded-xl bg-white border border-[#eef2f6] p-4 hover:shadow-md transition-all group">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#f0f4f9] text-lg group-hover:bg-[#e8f0fe] transition-colors">📅</span>
+            <Link href="/patient/appointments" className="flex items-center gap-3 rounded-xl bg-card border border-border p-4 hover:shadow-md transition-all group">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-lg group-hover:bg-surface-hover transition-colors">📅</span>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#1a2a3a]">Book Appointment</p>
-                <p className="text-xs text-[#6b7f94]">Schedule a visit with your doctor</p>
-              </div>
-            </Link>
-            <Link href="/patient/records" className="flex items-center gap-3 rounded-xl bg-white border border-[#eef2f6] p-4 hover:shadow-md transition-all group">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#f0f4f9] text-lg group-hover:bg-[#e8f0fe] transition-colors">📤</span>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#1a2a3a]">Upload Report</p>
-                <p className="text-xs text-[#6b7f94]">Share documents with your doctor</p>
+                <p className="text-sm font-semibold text-text-primary">Book Appointment</p>
+                <p className="text-xs text-text-muted">Schedule a visit with your doctor</p>
               </div>
             </Link>
           </div>

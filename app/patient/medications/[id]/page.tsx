@@ -53,9 +53,9 @@ const medData: Record<string, {
       { time: "20", label: "Evening (8:00 PM)", medications: [{ name: "Metformin", dosage: "500 mg", taken: false }] },
     ],
     adherence: [
-      { label: "This Week", percentage: 93, taken: 13, total: 14, color: "#0b3b5c" },
-      { label: "This Month", percentage: 88, taken: 53, total: 60, color: "#2a7aaa" },
-      { label: "Since Starting", percentage: 86, taken: 154, total: 180, color: "#6b7f94" },
+      { label: "This Week", percentage: 93, taken: 13, total: 14, color: "var(--color-primary)" },
+      { label: "This Month", percentage: 88, taken: 53, total: 60, color: "var(--color-accent)" },
+      { label: "Since Starting", percentage: 86, taken: 154, total: 180, color: "var(--color-text-muted)" },
     ],
     refills: [
       { medication: "Metformin 500 mg", daysRemaining: 40, dosage: "500 mg twice daily", urgency: "low" },
@@ -84,31 +84,31 @@ export default function MedicationDetail() {
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
       <Link
         href="/patient/medications"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"
       >
         <span>←</span>
         <span>Back to Medications</span>
       </Link>
 
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3b5c] to-[#1a5a7a] p-6 sm:p-8 text-white shadow-xl mb-6">
-        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5" />
-        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-white/5" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-6 sm:p-8 text-on-primary shadow-xl mb-6">
+        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-card/5" />
+        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-card/5" />
         <div className="relative">
           <div className="flex items-start gap-4">
-            <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl">
+            <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-card/15 text-2xl">
               {med.icon}
             </span>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-white/60">{med.route}</span>
+                <span className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">{med.route}</span>
                 <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300 border border-emerald-400/30">
                   {med.status}
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{med.name}</h1>
-              <p className="mt-1 text-white/70 text-sm">{med.purpose}</p>
-              <p className="text-white/50 text-xs mt-0.5">Prescribed by {med.doctor}</p>
+              <p className="mt-1 text-on-primary/70 text-sm">{med.purpose}</p>
+              <p className="text-on-primary/50 text-xs mt-0.5">Prescribed by {med.doctor}</p>
             </div>
           </div>
         </div>
@@ -126,9 +126,9 @@ export default function MedicationDetail() {
                 { label: "Route", value: med.route },
                 { label: "Duration", value: med.duration },
               ].map((item) => (
-                <div key={item.label} className="rounded-xl bg-[#fafcff] border border-[#eef2f6] p-3">
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">{item.label}</p>
-                  <p className="text-sm font-semibold text-[#1a2a3a] mt-1">{item.value}</p>
+                <div key={item.label} className="rounded-xl bg-card-muted border border-border p-3">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">{item.label}</p>
+                  <p className="text-sm font-semibold text-text-primary mt-1">{item.value}</p>
                 </div>
               ))}
             </div>
@@ -140,10 +140,10 @@ export default function MedicationDetail() {
               {med.schedule.map((block, idx) => (
                 <div key={idx} className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0b3b5c] text-white text-[10px] font-bold">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-on-primary text-[10px] font-bold">
                       {block.time}
                     </div>
-                    <span className="text-sm font-semibold text-[#1a2a3a]">{block.label}</span>
+                    <span className="text-sm font-semibold text-text-primary">{block.label}</span>
                   </div>
                   <div className="ml-9 space-y-2">
                     {block.medications.map((m) => (
@@ -163,10 +163,10 @@ export default function MedicationDetail() {
 
           {/* Instructions */}
           <SectionCard title="Instructions" subtitle="How to take this medication">
-            <div className="rounded-xl bg-[#fafcff] border border-[#eef2f6] p-4">
+            <div className="rounded-xl bg-card-muted border border-border p-4">
               <ul className="space-y-2">
                 {med.instructions.map((inst, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-[#4a5b6e] leading-relaxed">
+                  <li key={idx} className="flex items-start gap-2 text-sm text-text-secondary leading-relaxed">
                     <span className="flex-shrink-0 mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">
                       {idx + 1}
                     </span>
@@ -185,7 +185,7 @@ export default function MedicationDetail() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {med.sideEffects.map((effect, idx) => (
-                  <div key={idx} className="rounded-lg border border-[#eef2f6] p-3 text-sm text-[#4a5b6e] leading-relaxed">
+                  <div key={idx} className="rounded-lg border border-border p-3 text-sm text-text-secondary leading-relaxed">
                     {effect}
                   </div>
                 ))}
@@ -203,10 +203,10 @@ export default function MedicationDetail() {
               </div>
               {/* 28-day calendar grid */}
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94] mb-2">Daily Log (Last 28 Days)</p>
+                <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted mb-2">Daily Log (Last 28 Days)</p>
                 <div className="grid grid-cols-7 gap-1">
                   {["M", "T", "W", "T", "F", "S", "S"].map((d) => (
-                    <div key={d} className="text-center text-[10px] font-medium text-[#6b7f94] py-1">{d}</div>
+                    <div key={d} className="text-center text-[10px] font-medium text-text-muted py-1">{d}</div>
                   ))}
                   {adherenceDates.map((day) => (
                     <div
@@ -216,7 +216,7 @@ export default function MedicationDetail() {
                           ? "bg-emerald-100 text-emerald-700"
                           : day.taken === false
                           ? "bg-rose-100 text-rose-600"
-                          : "bg-[#f6f8fc] text-[#6b7f94]"
+                          : "bg-background text-text-muted"
                       }`}
                     >
                       {day.date}
@@ -225,10 +225,10 @@ export default function MedicationDetail() {
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center gap-4 mt-3 text-[10px] text-[#6b7f94]">
+                <div className="flex items-center gap-4 mt-3 text-[10px] text-text-muted">
                   <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-emerald-100" /> Taken</span>
                   <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-rose-100" /> Missed</span>
-                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-[#f6f8fc]" /> No dose</span>
+                  <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-background" /> No dose</span>
                 </div>
               </div>
             </div>
@@ -239,13 +239,13 @@ export default function MedicationDetail() {
         <div className="space-y-6">
           {/* Actions */}
           <div className="space-y-2">
-            <button className="w-full rounded-xl bg-[#0b3b5c] px-5 py-3 text-sm font-medium text-white hover:bg-[#0e4a6e] transition-colors shadow-md">
+            <button className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-on-primary hover:bg-primary-hover transition-colors shadow-md">
               Set Refill Reminder
             </button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">
               Report Side Effect
             </button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">
               Download Information
             </button>
           </div>

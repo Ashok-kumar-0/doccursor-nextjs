@@ -2,11 +2,12 @@
 
 import PageHeader from "@/components/patient/PageHeader";
 import SettingsCard, { SettingsRow, SettingsLinkRow } from "@/components/patient/SettingsCard";
+import { Settings } from "lucide-react";
 
 export default function AccountSettings() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Account Settings" description="Manage your account preferences and security" />
+      <PageHeader title="Account Settings" description="Manage your account preferences and security" icon={<Settings />} />
 
       <div className="space-y-6">
         {/* Profile Settings */}
@@ -14,28 +15,28 @@ export default function AccountSettings() {
           <SettingsRow
             label="Display Name"
             description="How your name appears across the platform"
-            control={<span className="text-sm font-medium text-[#1a2a3a]">Jane Doe</span>}
+            control={<span className="text-sm font-medium text-text-primary">Jane Doe</span>}
           />
           <SettingsRow
             label="Email Address"
             description="Used for notifications and login"
-            control={<span className="text-sm text-[#1a2a3a]">jane.doe@email.com</span>}
+            control={<span className="text-sm text-text-primary">jane.doe@email.com</span>}
           />
           <SettingsRow
             label="Phone Number"
             description="For appointment reminders"
-            control={<span className="text-sm text-[#1a2a3a]">(555) 123-4567</span>}
+            control={<span className="text-sm text-text-primary">(555) 123-4567</span>}
           />
           <SettingsRow
             label="Date of Birth"
             description="Used for age-based recommendations"
-            control={<span className="text-sm text-[#1a2a3a]">May 14, 1989</span>}
+            control={<span className="text-sm text-text-primary">May 14, 1989</span>}
           />
           <SettingsRow
             label="Preferred Language"
             description="Your preferred language for communications"
             control={
-              <select className="rounded-lg border border-[#d0dbe8] bg-white px-3 py-1.5 text-sm text-[#1a2a3a] focus:outline-none focus:ring-2 focus:ring-[#0b3b5c]/20">
+              <select className="rounded-lg border border-border-strong bg-card px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
                 <option>English</option>
                 <option>Spanish</option>
                 <option>Mandarin</option>
@@ -55,7 +56,7 @@ export default function AccountSettings() {
             label="Two-Factor Authentication"
             description="Add an extra layer of security to your account"
             control={
-              <button className="rounded-lg bg-[#f0f4f9] px-3 py-1.5 text-xs font-medium text-[#0b3b5c] hover:bg-[#e8f0fe] transition-colors">
+              <button className="rounded-lg bg-surface-subtle px-3 py-1.5 text-xs font-medium text-primary hover:bg-surface-hover transition-colors">
                 Enable
               </button>
             }
@@ -64,7 +65,7 @@ export default function AccountSettings() {
             label="Active Sessions"
             description="Manage devices where you're logged in"
             control={
-              <button className="rounded-lg bg-[#f0f4f9] px-3 py-1.5 text-xs font-medium text-[#0b3b5c] hover:bg-[#e8f0fe] transition-colors">
+              <button className="rounded-lg bg-surface-subtle px-3 py-1.5 text-xs font-medium text-primary hover:bg-surface-hover transition-colors">
                 3 active
               </button>
             }
@@ -79,8 +80,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" defaultChecked className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />
@@ -90,8 +91,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" defaultChecked className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />
@@ -101,8 +102,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" defaultChecked className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />
@@ -112,8 +113,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" defaultChecked className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />
@@ -123,8 +124,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" defaultChecked className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />
@@ -134,8 +135,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />
@@ -149,8 +150,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" defaultChecked className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />
@@ -160,8 +161,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />
@@ -171,8 +172,8 @@ export default function AccountSettings() {
             control={
               <label className="relative inline-flex h-5 w-9 cursor-pointer items-center">
                 <input type="checkbox" className="peer sr-only" />
-                <span className="absolute inset-0 rounded-full bg-[#d0dbe8] transition-colors peer-checked:bg-[#0b3b5c]" />
-                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4 shadow-sm" />
+                <span className="absolute inset-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary" />
+                <span className="absolute left-0.5 h-4 w-4 rounded-full bg-card transition-transform peer-checked:translate-x-4 shadow-sm" />
               </label>
             }
           />

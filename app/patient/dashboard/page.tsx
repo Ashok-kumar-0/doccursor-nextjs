@@ -8,14 +8,22 @@ import TimelineCard from "@/components/patient/TimelineCard";
 import ReportCard from "@/components/patient/ReportCard";
 import TreatmentCard from "@/components/patient/TreatmentCard";
 import MedicationCard from "@/components/patient/MedicationCard";
+import { MembershipCard } from "@/components/ui/membership-card";
+import { BenefitCard } from "@/components/ui/benefit-card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { PageTransition } from "@/motion/components/PageTransition";
+import { StaggerContainer, StaggerItem } from "@/motion/components/Stagger";
+import { ScrollReveal } from "@/motion/components/ScrollReveal";
+import { Calendar, CreditCard, FileText, MessageCircle, Pill, Upload, ShieldCheck, HeartPulse, Clock } from "lucide-react";
 
 const quickActions = [
-  { icon: "fa-solid fa-calendar", label: "Book Appointment", description: "Schedule a visit" },
-  { icon: "fa-solid fa-cloud-arrow-up", label: "Upload Report", description: "Lab or imaging results" },
-  { icon: "fa-solid fa-capsules", label: "View Prescriptions", description: "Current medications" },
-  { icon: "fa-solid fa-file-prescription", label: "Medical Records", description: "Your health history" },
-  { icon: "fa-solid fa-credit-card", label: "Pay Bill", description: "Make a payment" },
-  { icon: "fa-solid fa-comment-medical", label: "Contact Doctor", description: "Send a message" },
+  { icon: <Calendar className="h-5 w-5" />, label: "Book Appointment", description: "Schedule a visit" },
+  { icon: <Upload className="h-5 w-5" />, label: "Upload Report", description: "Lab or imaging results" },
+  { icon: <Pill className="h-5 w-5" />, label: "View Prescriptions", description: "Current medications" },
+  { icon: <FileText className="h-5 w-5" />, label: "Medical Records", description: "Your health history" },
+  { icon: <CreditCard className="h-5 w-5" />, label: "Pay Bill", description: "Make a payment" },
+  { icon: <MessageCircle className="h-5 w-5" />, label: "Contact Doctor", description: "Send a message" },
 ];
 
 const vitals = [
@@ -61,101 +69,169 @@ const messages = [
 
 export default function PatientDashboard() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      {/* 1. Welcome Hero */}
-      <HealthScoreCard
-        score={87}
-        trend="improving"
-        patientName="Jane Doe"
-        message="You're doing great! Your health metrics have improved over the past month. Keep up the healthy habits."
-      />
-
-      {/* 2. Quick Actions */}
-      <SectionCard title="Quick Actions" subtitle="Common tasks" className="mt-8">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {quickActions.map((action) => (
-            <ActionCard key={action.label} {...action} />
-          ))}
-        </div>
-      </SectionCard>
-
-      {/* 3. Health Snapshot */}
-      <SectionCard title="Health Snapshot" subtitle="Your key vitals" className="mt-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {vitals.map((v) => (
-            <MetricCard key={v.label} {...v} />
-          ))}
-        </div>
-      </SectionCard>
-
-      {/* 4 + 5 + 6 — Three column section on large screens */}
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* 4. Upcoming Care */}
-        <SectionCard title="Upcoming Care" subtitle="What's next">
-          <TimelineCard events={upcomingEvents} />
-        </SectionCard>
-
-        {/* 5. Recent Reports */}
-        <SectionCard title="Recent Reports" subtitle="Latest results">
-          <div className="space-y-3">
-            {reports.map((r) => (
-              <ReportCard key={r.type} {...r} />
-            ))}
-          </div>
-        </SectionCard>
-
-        {/* 6. Active Treatments */}
-        <SectionCard title="Active Treatments" subtitle="Current programs">
-          <div className="space-y-3">
-            {treatments.map((t) => (
-              <TreatmentCard key={t.name} {...t} />
-            ))}
-          </div>
-        </SectionCard>
-      </div>
-
-      {/* 7 + 8 — Two column on large screens */}
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 7. Medication Reminders */}
-        <SectionCard title="Medication Reminders" subtitle="Today's schedule">
-          <div className="space-y-3">
-            {medications.map((m) => (
-              <MedicationCard key={m.name} {...m} />
-            ))}
-          </div>
-        </SectionCard>
-
-        {/* 8. Messages Preview */}
-        <SectionCard title="Messages" subtitle="Recent communications" action={
-          <button className="text-xs font-medium text-[#0b3b5c] hover:underline">View all</button>
-        }>
-          <div className="space-y-2">
-            {messages.map((msg) => (
-              <div
-                key={msg.sender}
-                className="flex items-start gap-3 rounded-xl border border-[#eef2f6] p-3 hover:bg-[#fafcff] transition-colors cursor-pointer"
-              >
-                <div className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                  msg.unread ? "bg-[#0b3b5c] text-white" : "bg-[#f0f4f9] text-[#4a5b6e]"
-                }`}>
-                  {msg.sender.split(" ").map((s) => s[0]).join("").slice(0, 2)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className={`text-sm ${msg.unread ? "font-semibold text-[#1a2a3a]" : "font-medium text-[#4a5b6e]"}`}>
-                      {msg.sender}
-                    </p>
-                    {msg.unread && <span className="h-2 w-2 rounded-full bg-[#0b3b5c]" />}
-                    <span className="ml-auto text-[10px] text-[#6b7f94]">{msg.date}</span>
-                  </div>
-                  <p className="text-xs text-[#6b7f94]">{msg.role}</p>
-                  <p className="mt-1 text-xs text-[#4a5b6e] line-clamp-1">{msg.preview}</p>
-                </div>
+    <PageTransition direction="forward">
+      <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 py-5 pb-[88px] sm:max-w-6xl sm:px-6 lg:px-8 lg:pb-6 sm:gap-6">
+        {/* HERO — Value in first 3 seconds */}
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="ds-label">Good morning</p>
+              <h1 className="mt-1 text-[1.5rem] font-bold leading-tight tracking-tight text-text-primary">
+                Jane, your health looks <span className="text-primary">strong today</span>
+              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Badge variant="verified" size="sm" className="gap-1">
+                  <ShieldCheck className="h-3 w-3" /> Verified member
+                </Badge>
+                <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                  <Clock className="h-3.5 w-3.5" /> Updated 2h ago
+                </span>
               </div>
-            ))}
+            </div>
+            <div className="hidden h-10 w-10 items-center justify-center rounded-full bg-surface-subtle text-primary sm:flex">
+              <HeartPulse className="h-5 w-5" />
+            </div>
           </div>
-        </SectionCard>
+
+          {/* <MembershipCard tier="premium" memberName="Jane Doe" memberId="MEM-2847-3920" status="active" validUntil="Dec 31, 2025" /> */}
+        </div>
+
+        {/* PRIMARY CTA — thumb zone */}
+        {/* <div className="flex gap-2">
+          <Button variant="primary" size="lg" className="flex-1 rounded-2xl">
+            <Calendar className="h-4 w-4" /> Book Appointment
+          </Button>
+          <Button variant="secondary" size="lg" className="flex-1 rounded-2xl">
+            <MessageCircle className="h-4 w-4" /> Message
+          </Button>
+        </div> */}
+
+        <HealthScoreCard
+          score={87}
+          trend="improving"
+          patientName="Jane Doe"
+          message="You're doing great! Your health metrics have improved over the past month. Keep up the healthy habits."
+        />
+
+        {/* QUICK INFORMATION — staggered, scannable */}
+        <ScrollReveal variant="slide-up">
+          <SectionCard title="Quick Actions" subtitle="Common tasks" className="mt-1">
+            <StaggerContainer staggerDelay={48} baseDelay={60} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {quickActions.map((action) => (
+                <StaggerItem key={action.label} variant="scale">
+                  <ActionCard icon={action.icon} label={action.label} description={action.description} />
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          </SectionCard>
+        </ScrollReveal>
+
+        <ScrollReveal variant="slide-up">
+          <SectionCard title="Health Snapshot" subtitle="Your key vitals">
+            <StaggerContainer className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {vitals.map((v) => (
+                <StaggerItem key={v.label}>
+                  <MetricCard {...v} />
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          </SectionCard>
+        </ScrollReveal>
+
+        {/* BENEFITS — new premium layer */}
+        <ScrollReveal variant="slide-up">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <BenefitCard
+              icon={<ShieldCheck className="h-5 w-5" />}
+              title="Care Coverage Active"
+              description="Your premium plan covers 12 specialties with 0 copay for preventive visits."
+              badge="Premium"
+              badgeVariant="premium"
+            />
+            <BenefitCard
+              icon={<HeartPulse className="h-5 w-5" />}
+              title="3 Active Care Programs"
+              description="Hypertension, physiotherapy and diabetes prevention are on track."
+              badge="On track"
+              badgeVariant="success"
+            />
+          </div>
+        </ScrollReveal>
+
+        {/* SUPPORTING CONTENT — predictable rhythm */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <ScrollReveal variant="slide-up" className="lg:col-span-1">
+            <SectionCard title="Upcoming Care" subtitle="What's next">
+              <TimelineCard events={upcomingEvents} />
+            </SectionCard>
+          </ScrollReveal>
+
+          <ScrollReveal variant="slide-up" className="lg:col-span-1">
+            <SectionCard title="Recent Reports" subtitle="Latest results">
+              <div className="space-y-3">
+                {reports.map((r) => (
+                  <ReportCard key={r.type} {...r} />
+                ))}
+              </div>
+            </SectionCard>
+          </ScrollReveal>
+
+          <ScrollReveal variant="slide-up" className="lg:col-span-1">
+            <SectionCard title="Active Treatments" subtitle="Current programs">
+              <div className="space-y-3">
+                {treatments.map((t) => (
+                  <TreatmentCard key={t.name} {...t} />
+                ))}
+              </div>
+            </SectionCard>
+          </ScrollReveal>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <ScrollReveal variant="slide-up">
+            <SectionCard title="Medication Reminders" subtitle="Today's schedule">
+              <div className="space-y-3">
+                {medications.map((m) => (
+                  <MedicationCard key={m.name} {...m} />
+                ))}
+              </div>
+            </SectionCard>
+          </ScrollReveal>
+
+          <ScrollReveal variant="slide-up">
+            <SectionCard title="Messages" subtitle="Recent communications" action={<button className="text-xs font-medium text-primary hover:underline">View all</button>}>
+              <div className="space-y-2">
+                {messages.map((msg) => (
+                  <div key={msg.sender} className="flex items-start gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-card-muted">
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${msg.unread ? "bg-primary text-on-primary" : "bg-surface-subtle text-text-secondary"}`}>
+                      {msg.sender.split(" ").map((s) => s[0]).join("").slice(0, 2)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className={`truncate text-sm ${msg.unread ? "font-semibold text-text-primary" : "font-medium text-text-secondary"}`}>{msg.sender}</p>
+                        {msg.unread && <span className="h-2 w-2 rounded-full bg-primary" />}
+                        <span className="ml-auto shrink-0 text-[10px] text-text-muted">{msg.date}</span>
+                      </div>
+                      <p className="text-xs text-text-muted">{msg.role}</p>
+                      <p className="mt-1 line-clamp-1 text-xs text-text-secondary">{msg.preview}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </SectionCard>
+          </ScrollReveal>
+        </div>
+
+        {/* STICKY MOBILE PRIMARY ACTION — thumb zone */}
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[480px] items-center gap-2 border-t border-border bg-card/90 p-4 backdrop-blur-xl sm:hidden">
+          <Button variant="secondary" className="flex-1 rounded-xl" size="default">
+            <FileText className="h-4 w-4" /> Records
+          </Button>
+          <Button variant="primary" className="flex-[1.4] rounded-xl shadow-floating" size="default">
+            <Calendar className="h-4 w-4" /> Book Now
+          </Button>
+        </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

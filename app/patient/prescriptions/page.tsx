@@ -4,6 +4,10 @@ import { useState } from "react";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
 import PrescriptionCard from "@/components/patient/PrescriptionCard";
+import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchInput } from "@/components/ui/input";
+import { ClipboardList, Pill, Search } from "lucide-react";
 
 const prescriptionsData = [
   { id: "rx-001", doctor: "Dr. Sarah Chen", issueDate: "May 8, 2025", duration: "90 days", medicationCount: 1, status: "active" as const, purpose: "Diabetes Management" },
@@ -38,20 +42,17 @@ export default function Prescriptions() {
     { label: "Active Prescriptions", value: 3, color: "text-emerald-600" },
     { label: "Completed Courses", value: 2, color: "text-blue-600" },
     { label: "Expired", value: 1, color: "text-slate-600" },
-    { label: "Total Prescribed", value: 6, color: "text-[#1a2a3a]" },
+    { label: "Total Prescribed", value: 6, color: "text-text-primary" },
   ];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Prescriptions" description="Your medication history and active prescriptions" />
+      <PageHeader title="Prescriptions" description="Your medication history and active prescriptions" icon={<ClipboardList />} />
 
       {/* Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {metrics.map((m) => (
-          <div key={m.label} className="rounded-xl border border-[#eef2f6] bg-white p-4">
-            <p className={`text-2xl font-bold ${m.color}`}>{m.value}</p>
-            <p className="text-[10px] text-[#6b7f94] uppercase tracking-wider mt-0.5">{m.label}</p>
-          </div>
+          <SummaryMetricCard key={m.label} label={m.label} value={m.value} icon={<ClipboardList className="h-4 w-4" />} color={m.color} />
         ))}
       </div>
 
@@ -63,17 +64,17 @@ export default function Prescriptions() {
               {activeMedications.map((med) => (
                 <div
                   key={med.name}
-                  className="rounded-xl border border-[#eef2f6] p-3 hover:shadow-md transition-shadow"
+                  className="rounded-xl border border-border p-3 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#f0f4f9] text-sm">
-                      💊
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-primary">
+                      <Pill className="h-4 w-4" />
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-[#1a2a3a]">{med.name}</p>
-                      <p className="text-xs text-[#6b7f94]">{med.dosage}</p>
-                      <p className="text-[10px] text-[#6b7f94] mt-0.5">{med.schedule}</p>
-                      <p className="text-[10px] text-[#0b3b5c] mt-0.5 font-medium">{med.purpose}</p>
+                      <p className="text-sm font-semibold text-text-primary">{med.name}</p>
+                      <p className="text-xs text-text-muted">{med.dosage}</p>
+                      <p className="text-[10px] text-text-muted mt-0.5">{med.schedule}</p>
+                      <p className="text-[10px] text-primary mt-0.5 font-medium">{med.purpose}</p>
                     </div>
                     <span className="flex-shrink-0 h-2 w-2 rounded-full bg-emerald-400 mt-2" />
                   </div>
@@ -99,8 +100,8 @@ export default function Prescriptions() {
                   onClick={() => setFilter(f.value)}
                   className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${
                     filter === f.value
-                      ? "bg-[#0b3b5c] text-white shadow-md"
-                      : "bg-white border border-[#eef2f6] text-[#4a5b6e] hover:bg-[#f0f4f9]"
+                      ? "bg-primary text-on-primary shadow-md"
+                      : "bg-card border border-border text-text-secondary hover:bg-surface-subtle"
                   }`}
                 >
                   {f.label}
@@ -108,24 +109,23 @@ export default function Prescriptions() {
               ))}
             </div>
             <div className="relative flex-1 min-w-[200px]">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[#6b7f94]">🔍</span>
-              <input
-                type="text"
+              <SearchInput
                 placeholder="Search prescriptions..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-[#d0dbe8] bg-white py-2.5 pl-8 pr-3 text-xs text-[#1a2a3a] placeholder:text-[#6b7f94] focus:outline-none focus:ring-2 focus:ring-[#0b3b5c]/20 focus:border-[#0b3b5c] transition-all"
+                onClear={() => setSearchQuery("")}
+                className="h-10 rounded-xl text-xs"
               />
             </div>
           </div>
 
           {/* Prescription Cards */}
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center rounded-2xl border border-[#eef2f6] bg-white">
-              <span className="text-4xl mb-3">💊</span>
-              <p className="text-sm font-medium text-[#1a2a3a]">No prescriptions found</p>
-              <p className="text-xs text-[#6b7f94] mt-1">Try adjusting your filter</p>
-            </div>
+            <EmptyState
+              icon={<Pill className="h-8 w-8" />}
+              title="No prescriptions found"
+              description="Try adjusting your filter."
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {filtered.map((rx) => (

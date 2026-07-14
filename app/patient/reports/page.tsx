@@ -6,6 +6,10 @@ import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
 import DiagnosticsCard from "@/components/patient/DiagnosticsCard";
 import ReportInsightCard from "@/components/patient/ReportInsightCard";
+import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchInput } from "@/components/ui/input";
+import { FlaskConical, Search } from "lucide-react";
 
 const diagnosticsCategories = [
   { name: "Blood Tests", icon: "🩸", count: 6, color: "bg-rose-50" },
@@ -59,17 +63,18 @@ export default function ReportsDiagnostics() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Reports & Diagnostics" description="Your diagnostic results and health insights" />
+      <PageHeader title="Reports & Diagnostics" description="Your diagnostic results and health insights" icon={<FlaskConical />} />
 
       {/* Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {metrics.map((m) => (
-          <div key={m.label} className="rounded-xl border border-[#eef2f6] bg-white p-4">
-            <p className={`text-2xl font-bold ${m.label === "Critical Findings" && m.value === 0 ? "text-emerald-600" : "text-[#1a2a3a]"}`}>
-              {m.value}
-            </p>
-            <p className="text-[10px] text-[#6b7f94] uppercase tracking-wider mt-0.5">{m.label}</p>
-          </div>
+          <SummaryMetricCard
+            key={m.label}
+            label={m.label}
+            value={m.value}
+            icon="📊"
+            color={m.label === "Critical Findings" && m.value === 0 ? "text-emerald-600" : undefined}
+          />
         ))}
       </div>
 
@@ -88,14 +93,13 @@ export default function ReportsDiagnostics() {
       </SectionCard>
 
       {/* Search */}
-      <div className="relative mb-6">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#6b7f94]">🔍</span>
-        <input
-          type="text"
+      <div className="mb-6">
+        <SearchInput
           placeholder="Search reports by name, physician, or test type..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-2xl border border-[#d0dbe8] bg-white py-3.5 pl-10 pr-4 text-sm text-[#1a2a3a] placeholder:text-[#6b7f94] focus:outline-none focus:ring-2 focus:ring-[#0b3b5c]/20 focus:border-[#0b3b5c] transition-all shadow-sm"
+          onClear={() => setSearchQuery("")}
+          className="h-[3.25rem] rounded-2xl text-sm shadow-level-1"
         />
       </div>
 
@@ -105,13 +109,13 @@ export default function ReportsDiagnostics() {
           onClick={() => setActiveCategory("All")}
           className={`flex flex-col items-center rounded-xl border p-3 text-center transition-all ${
             activeCategory === "All"
-              ? "border-[#0b3b5c] bg-[#f0f7fc] shadow-sm"
-              : "border-[#eef2f6] bg-white hover:border-[#d0dbe8]"
+              ? "border-primary bg-surface-active shadow-sm"
+              : "border-border bg-card hover:border-border-strong"
           }`}
         >
           <span className="text-lg mb-1">📊</span>
-          <span className={`text-xs font-semibold ${activeCategory === "All" ? "text-[#0b3b5c]" : "text-[#1a2a3a]"}`}>All</span>
-          <span className="text-[10px] text-[#6b7f94]">{reports.length}</span>
+          <span className={`text-xs font-semibold ${activeCategory === "All" ? "text-primary" : "text-text-primary"}`}>All</span>
+          <span className="text-[10px] text-text-muted">{reports.length}</span>
         </button>
         {diagnosticsCategories.map((cat) => (
           <DiagnosticsCard
@@ -127,35 +131,38 @@ export default function ReportsDiagnostics() {
       <SectionCard title={activeCategory === "All" ? "All Reports" : activeCategory} subtitle={`${filtered.length} reports`}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {filtered.length === 0 ? (
-            <div className="col-span-full flex flex-col items-center justify-center py-12 text-center">
-              <span className="text-3xl mb-3">🔍</span>
-              <p className="text-sm font-medium text-[#1a2a3a]">No reports found</p>
-              <p className="text-xs text-[#6b7f94] mt-1">Try adjusting your search or category</p>
+            <div className="col-span-full">
+              <EmptyState
+                icon={<Search className="h-8 w-8" />}
+                title="No reports found"
+                description="Try adjusting your search or category."
+                size="sm"
+              />
             </div>
           ) : (
             filtered.map((report) => (
               <Link
                 key={report.id}
                 href={`/patient/reports/${report.id}`}
-                className="group block rounded-2xl border border-[#eef2f6] bg-white p-5 hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+                className="group block rounded-2xl border border-border bg-card p-5 hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
               >
                 <div className="flex items-start gap-3 mb-3">
-                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#f0f4f9] text-lg group-hover:bg-[#e8f0fe] transition-colors">
+                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-lg group-hover:bg-surface-hover transition-colors">
                     {report.icon}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#1a2a3a] group-hover:text-[#0b3b5c] transition-colors line-clamp-1">
+                    <p className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors line-clamp-1">
                       {report.name}
                     </p>
-                    <p className="text-xs text-[#6b7f94]">{report.testType}</p>
+                    <p className="text-xs text-text-muted">{report.testType}</p>
                   </div>
                   <span className={`flex-shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-medium ${statusStyles[report.status]}`}>
                     {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-[#f0f4f9]">
-                  <p className="text-xs text-[#6b7f94] truncate">{report.physician}</p>
-                  <p className="text-[10px] text-[#6b7f94] flex-shrink-0">{report.date}</p>
+                <div className="flex items-center justify-between pt-2 border-t border-surface-subtle">
+                  <p className="text-xs text-text-muted truncate">{report.physician}</p>
+                  <p className="text-[10px] text-text-muted flex-shrink-0">{report.date}</p>
                 </div>
               </Link>
             ))

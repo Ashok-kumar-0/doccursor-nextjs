@@ -18,18 +18,18 @@ const statusStyles: Record<string, string> = {
 
 export default function BillingCard({ description, category, date, amount, status, icon = "💳" }: BillingCardProps) {
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-[#eef2f6] bg-white p-4 hover:shadow-md transition-all">
-      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#f0f4f9] text-lg">{icon}</span>
+    <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 hover:shadow-md transition-all">
+      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-lg">{icon}</span>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-[#1a2a3a]">{description}</p>
+        <p className="text-sm font-semibold text-text-primary">{description}</p>
         <div className="flex items-center gap-2 mt-0.5">
-          <span className="text-xs text-[#6b7f94]">{category}</span>
-          <span className="text-[#d0dbe8]">·</span>
-          <span className="text-xs text-[#6b7f94]">{date}</span>
+          <span className="text-xs text-text-muted">{category}</span>
+          <span className="text-border-strong">·</span>
+          <span className="text-xs text-text-muted">{date}</span>
         </div>
       </div>
       <div className="text-right flex-shrink-0">
-        <p className="text-sm font-bold text-[#1a2a3a]">{amount}</p>
+        <p className="text-sm font-bold text-text-primary">{amount}</p>
         <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${statusStyles[status]}`}>
           {status.charAt(0).toUpperCase() + status.slice(1)}
         </span>

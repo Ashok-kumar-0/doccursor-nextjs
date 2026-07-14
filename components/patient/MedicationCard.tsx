@@ -11,22 +11,22 @@ export default function MedicationCard({ name, dosage, time, taken }: Medication
   return (
     <div className={`flex items-center gap-4 rounded-xl border p-4 transition-all duration-200 ${
       taken
-        ? "border-[#d1fae5] bg-emerald-50/50"
-        : "border-[#eef2f6] bg-white hover:shadow-md"
+        ? "border-success-soft bg-emerald-50/50"
+        : "border-border bg-card hover:shadow-md"
     }`}>
       <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg ${
-        taken ? "bg-emerald-100" : "bg-[#f0f4f9]"
+        taken ? "bg-emerald-100" : "bg-surface-subtle"
       }`}>
-        <span className={`text-lg ${taken ? "fa-solid fa-check" : "fa-solid fa-capsules"}`}></span>
+        <span className="text-lg">{taken ? "✓" : "💊"}</span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-semibold ${taken ? "text-emerald-700 line-through" : "text-[#1a2a3a]"}`}>
+        <p className={`text-sm font-semibold ${taken ? "text-emerald-700 line-through" : "text-text-primary"}`}>
           {name}
         </p>
-        <p className="text-xs text-[#6b7f94] mt-0.5">{dosage} · {time}</p>
+        <p className="text-xs text-text-muted mt-0.5">{dosage} · {time}</p>
       </div>
       {!taken && (
-        <button className="flex-shrink-0 rounded-lg bg-[#0b3b5c] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0e4a6e] transition-colors">
+        <button className="flex-shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-on-primary hover:bg-primary-hover transition-colors">
           Mark taken
         </button>
       )}

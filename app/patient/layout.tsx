@@ -1,505 +1,428 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import SearchModal from "@/components/search/SearchModal";
+import NotificationCenter from "@/components/notifications/NotificationCenter";
+import CommandPalette from "@/components/command/CommandPalette";
+import { cn } from "../../utils/cn";
+import "./patient-tailwind.css";
+import {
+  LayoutDashboard,
+  Stethoscope,
+  CalendarDays,
+  Users,
+  MessageCircle,
+  FileText,
+  ShieldAlert,
+  User,
+} from "lucide-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faBars,
-  faBell,
-  faBullseye,
-  faCalendar,
-  faChartColumn,
-  faChevronLeft,
-  faChevronRight,
-  faCircleQuestion,
-  faComments,
-  faCreditCard,
-  faFileMedical,
-  faFolderOpen,
-  faGear,
-  faHeart,
-  faLeaf,
-  faMagnifyingGlass,
-  faMoon,
-  faPills,
-  faPrescription,
-  faRightFromBracket,
+  faCircle,
   faRoute,
+  faClockRotateLeft,
+  faBriefcaseMedical,
+  faPills,
+  faCalendarDays,
+  faUserDoctor,
+  faComments,
+  faFolderOpen,
+  faChartColumn,
+  faPrescriptionBottleMedical,
+  faCreditCard,
   faShieldHalved,
-  faStethoscope,
-  faTimeline,
+  faUsers,
+  faLeaf,
+  faBowlFood,
+  faPersonRunning,
+  faBed,
+  faBullseye,
   faTriangleExclamation,
   faUser,
-  faUserDoctor,
-  faUserGear,
-  faUsers,
-  faUtensils,
-  faPersonRunning,
-  faTachometerAlt,
+  faGear,
 } from "@fortawesome/free-solid-svg-icons";
-import { cn } from "../../utils/cn";
-import type { ReactNode } from "react";
-import "./patient-tailwind.css";
-import NotificationCenter from "@/components/notifications/NotificationCenter";
-import SearchModal from "@/components/search/SearchModal";
-import CommandPalette from "@/components/command/CommandPalette";
 
-// ─── Nav data ───────────────────────────────────────────────────────────────
-
-type PatientNavItem = {
-  label: string;
-  route: string;
-  icon: any;
-  primary?: boolean;
-};
-
-type PatientNavSection = {
-  label: string;
-  items: PatientNavItem[];
-};
-
-const navSections: PatientNavSection[] = [
+const navItems = [
   {
-    label: "Overview",
-    items: [
-      { label: "Dashboard", route: "/patient/dashboard", icon: faTachometerAlt, primary: true },
-      { label: "Care Journey", route: "/patient/journey", icon: faRoute },
-      { label: "Health Timeline", route: "/patient/timeline", icon: faTimeline },
-    ],
+    label: "Dashboard",
+    href: "/patient/dashboard",
+    icon: faCircle,
+    lucide: LayoutDashboard,
   },
   {
-    label: "Clinical",
-    items: [
-      { label: "Treatments", route: "/patient/treatments", icon: faStethoscope },
-      { label: "Medications", route: "/patient/medications", icon: faPills },
-      { label: "Appointments", route: "/patient/appointments", icon: faCalendar },
-      { label: "My Doctors", route: "/patient/doctors", icon: faUserDoctor },
-      { label: "Medical Records", route: "/patient/records", icon: faFolderOpen },
-      { label: "Reports", route: "/patient/reports", icon: faChartColumn },
-      { label: "Prescriptions", route: "/patient/prescriptions", icon: faPrescription },
-    ],
+    label: "Care Journey",
+    href: "/patient/journey",
+    icon: faRoute,
   },
   {
-    label: "Communication",
-    items: [
-      { label: "Messages", route: "/patient/messages", icon: faComments },
-    ],
+    label: "Health Timeline",
+    href: "/patient/timeline",
+    icon: faClockRotateLeft,
   },
   {
-    label: "Finance",
-    items: [
-      { label: "Billing", route: "/patient/billing", icon: faCreditCard },
-      { label: "Insurance", route: "/patient/insurance", icon: faShieldHalved },
-    ],
+    label: "Treatments",
+    href: "/patient/treatments",
+    icon: faBriefcaseMedical,
+  },
+  {
+    label: "Medications",
+    href: "/patient/medications",
+    icon: faPills,
+  },
+  {
+    label: "Appointments",
+    href: "/patient/appointments",
+    icon: faCalendarDays,
+    lucide: CalendarDays,
+  },
+  {
+    label: "My Doctors",
+    href: "/patient/doctors",
+    icon: faUserDoctor,
+    lucide: Users,
+  },
+  {
+    label: "Messages",
+    href: "/patient/messages",
+    icon: faComments,
+    lucide: MessageCircle,
+  },
+  {
+    label: "Medical Records",
+    href: "/patient/records",
+    icon: faFolderOpen,
+    lucide: FileText,
+  },
+  {
+    label: "Reports",
+    href: "/patient/reports",
+    icon: faChartColumn,
+  },
+  {
+    label: "Prescriptions",
+    href: "/patient/prescriptions",
+    icon: faPrescriptionBottleMedical,
+  },
+  {
+    label: "Billing",
+    href: "/patient/billing",
+    icon: faCreditCard,
+  },
+  {
+    label: "Insurance",
+    href: "/patient/insurance",
+    icon: faShieldHalved,
+  },
+  {
+    label: "Family",
+    href: "/patient/family",
+    icon: faUsers,
   },
   {
     label: "Wellness",
-    items: [
-      { label: "Family", route: "/patient/family", icon: faUsers },
-      { label: "Wellness", route: "/patient/wellness", icon: faLeaf },
-      { label: "Nutrition", route: "/patient/nutrition", icon: faUtensils },
-      { label: "Fitness", route: "/patient/fitness", icon: faPersonRunning },
-      { label: "Sleep", route: "/patient/sleep", icon: faMoon },
-      { label: "Health Goals", route: "/patient/goals", icon: faBullseye },
-      { label: "Emergency Hub", route: "/patient/emergency", icon: faTriangleExclamation },
-    ],
+    href: "/patient/wellness",
+    icon: faLeaf,
   },
   {
-    label: "Account",
-    items: [
-      { label: "Health Profile", route: "/patient/profile", icon: faUser },
-      { label: "Settings", route: "/patient/settings", icon: faUserGear },
-    ],
+    label: "Nutrition",
+    href: "/patient/nutrition",
+    icon: faBowlFood,
+  },
+  {
+    label: "Fitness",
+    href: "/patient/fitness",
+    icon: faPersonRunning,
+  },
+  {
+    label: "Sleep",
+    href: "/patient/sleep",
+    icon: faBed,
+  },
+  {
+    label: "Health Goals",
+    href: "/patient/goals",
+    icon: faBullseye,
+  },
+  {
+    label: "Emergency Hub",
+    href: "/patient/emergency",
+    icon: faTriangleExclamation,
+    lucide: ShieldAlert,
+  },
+  {
+    label: "Health Profile",
+    href: "/patient/profile",
+    icon: faUser,
+    lucide: User,
+  },
+  {
+    label: "Settings",
+    href: "/patient/settings",
+    icon: faGear,
   },
 ];
 
-const utilityItems: PatientNavItem[] = [
-  { label: "Help Center", route: "/patient/help", icon: faCircleQuestion },
-  { label: "Notifications", route: "notifications", icon: faBell },
-  { label: "Logout", route: "/logout", icon: faRightFromBracket },
+const bottomNav = [
+  { label: "Home", href: "/patient/dashboard", icon: LayoutDashboard },
+  {
+    label: "Appointments",
+    href: "/patient/appointments",
+    icon: CalendarDays,
+  },
+  { label: "Doctors", href: "/patient/doctors", icon: Users },
+  { label: "Messages", href: "/patient/messages", icon: MessageCircle },
+  { label: "Profile", href: "/patient/profile", icon: User },
 ];
 
-// ─── Tooltip ─────────────────────────────────────────────────────────────────
-
-function SidebarTooltip({ label, visible }: { label: string; visible: boolean }) {
-  return (
-    <AnimatePresence>
-      {visible ? (
-        <motion.div
-          initial={{ opacity: 0, x: -4, scale: 0.96 }}
-          animate={{ opacity: 1, x: 0, scale: 1 }}
-          exit={{ opacity: 0, x: -4, scale: 0.96 }}
-          transition={{ duration: 0.18 }}
-          className="pointer-events-none absolute left-[68px] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] shadow-[0_12px_30px_rgba(15,23,42,0.12)]"
-        >
-          {label}
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
-  );
-}
-
-// ─── Sidebar item ─────────────────────────────────────────────────────────────
-
-function SidebarItem({
-  item,
-  active,
-  collapsed,
-  onNavigate,
-}: {
-  item: PatientNavItem;
-  active: boolean;
-  collapsed: boolean;
-  onNavigate: (route: string) => void;
-}) {
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <div className="relative">
-      <motion.button
-        type="button"
-        onClick={() => onNavigate(item.route)}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        whileHover={{ x: collapsed ? 0 : 2, scale: 1.01 }}
-        whileTap={{ scale: 0.98 }}
-        transition={{ duration: 0.2 }}
-        className={cn(
-          "group relative flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-          collapsed && "justify-center px-0",
-          active
-            ? "bg-[#2563EB]/10 text-[#1D4ED8]"
-            : "text-[#64748B] hover:bg-slate-100 hover:text-[#0F172A]",
-          item.primary && !active &&
-            "bg-[#0F172A] text-white shadow-[0_10px_24px_rgba(15,23,42,0.16)] hover:bg-slate-800 hover:text-white",
-        )}
-      >
-        {active ? (
-          <motion.span
-            layoutId="patient-active-accent"
-            className="absolute left-0 top-2 h-6 w-1 rounded-r-full bg-[#2563EB]"
-            transition={{ duration: 0.24 }}
-          />
-        ) : null}
-        <span
-          className={cn(
-            "flex h-7 w-7 flex-none items-center justify-center rounded-lg transition-colors",
-            active
-              ? "bg-white text-[#2563EB] shadow-sm"
-              : item.primary
-              ? "bg-white/10 text-white"
-              : "text-current group-hover:bg-white",
-          )}
-        >
-          <FontAwesomeIcon icon={item.icon} className="h-4 w-4" />
-        </span>
-        {!collapsed ? <span className="truncate">{item.label}</span> : null}
-      </motion.button>
-      {collapsed ? <SidebarTooltip label={item.label} visible={hovered} /> : null}
-    </div>
-  );
-}
-
-// ─── Sidebar section ──────────────────────────────────────────────────────────
-
-function SidebarSection({
-  section,
-  collapsed,
-  currentPath,
-  onNavigate,
-}: {
-  section: PatientNavSection;
-  collapsed: boolean;
-  currentPath: string;
-  onNavigate: (route: string) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      {!collapsed ? (
-        <p className="px-3 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-          {section.label}
-        </p>
-      ) : null}
-      {section.items.map((item) => (
-        <SidebarItem
-          key={item.route}
-          item={item}
-          active={currentPath.startsWith(item.route)}
-          collapsed={collapsed}
-          onNavigate={onNavigate}
-        />
-      ))}
-    </div>
-  );
-}
-
-// ─── Sidebar content (shared between desktop + mobile) ────────────────────────
-
-function SidebarContent({
-  collapsed,
-  currentPath,
-  onCollapse,
-  onNavigate,
-  onOpenNotifications,
-}: {
-  collapsed: boolean;
-  currentPath: string;
-  onCollapse: () => void;
-  onNavigate: (route: string) => void;
-  onOpenNotifications: () => void;
-}) {
-  const handleUtility = (route: string) => {
-    if (route === "notifications") { onOpenNotifications(); return; }
-    onNavigate(route);
-  };
-
-  return (
-    <div className="flex h-full flex-col bg-white">
-      {/* Brand */}
-      {/* <div className="border-b border-[#E2E8F0] p-4">
-        <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
-          <div className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-[0_10px_24px_rgba(37,99,235,0.24)]">
-            <FontAwesomeIcon icon={faHeart} className="h-5 w-5" />
-          </div>
-          {!collapsed ? (
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[#0F172A]">Patient Portal</p>
-              <p className="truncate text-xs text-[#64748B]">Jane Doe</p>
-            </div>
-          ) : null}
-        </div>
-        {!collapsed ? (
-          <button
-            type="button"
-            className="mt-4 flex w-full items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-left transition hover:bg-white"
-          >
-            <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-[#0F172A]">
-              <FontAwesomeIcon icon={faFileMedical} className="h-3.5 w-3.5 text-[#2563EB]" />
-              <span className="truncate">View Health Summary</span>
-            </span>
-            <FontAwesomeIcon icon={faChevronRight} className="h-3 w-3 text-[#64748B]" />
-          </button>
-        ) : null}
-      </div> */}
-
-       <motion.button
-          type="button"
-          onClick={onCollapse}
-          whileHover={{ y: -1 }}
-          whileTap={{ scale: 0.98 }}
-          transition={{ duration: 0.2 }}
-          className={cn(
-            "mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]",
-            collapsed && "px-0",
-          )}
-        >
-          <FontAwesomeIcon icon={collapsed ? faChevronRight : faChevronLeft} className="h-3.5 w-3.5" />
-          {!collapsed ? "Collapse" : null}
-        </motion.button>
-
-      {/* Nav */}
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
-        {navSections.map((section) => (
-          <SidebarSection
-            key={section.label}
-            section={section}
-            collapsed={collapsed}
-            currentPath={currentPath}
-            onNavigate={onNavigate}
-          />
-        ))}
-      </div>
-
-      {/* Bottom utility + collapse */}
-      <div className="border-t border-[#E2E8F0] p-3">
-        {/* <div className="space-y-1.5">
-          {utilityItems.map((item) => (
-            <SidebarItem
-              key={item.label}
-              item={item}
-              active={false}
-              collapsed={collapsed}
-              onNavigate={handleUtility}
-            />
-          ))}
-        </div> */}
-        {/* <motion.button
-          type="button"
-          onClick={onCollapse}
-          whileHover={{ y: -1 }}
-          whileTap={{ scale: 0.98 }}
-          transition={{ duration: 0.2 }}
-          className={cn(
-            "mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]",
-            collapsed && "px-0",
-          )}
-        >
-          <FontAwesomeIcon icon={collapsed ? faChevronRight : faChevronLeft} className="h-3.5 w-3.5" />
-          {!collapsed ? "Collapse" : null}
-        </motion.button> */}
-      </div>
-    </div>
-  );
-}
-
-// ─── Layout ───────────────────────────────────────────────────────────────────
-
 export default function PatientLayout({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const pathname = usePathname();
-
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const navigate = useCallback(
-    (route: string) => {
-      setMobileOpen(false);
-      router.push(route);
-    },
-    [router],
-  );
+  const handleSearchOpen = useCallback(() => setSearchOpen(true), []);
+  const handleSearchClose = useCallback(() => setSearchOpen(false), []);
+  const handleCommandOpen = useCallback(() => setCommandOpen(true), []);
+  const handleCommandClose = useCallback(() => setCommandOpen(false), []);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC] text-[#0F172A]">
+    <div className="flex h-screen overflow-auto bg-background">
       <SearchModal
         isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onOpen={() => setSearchOpen(true)}
+        onClose={handleSearchClose}
+        onOpen={handleSearchOpen}
         placeholder="Search doctors, records, reports..."
       />
       <CommandPalette
         isOpen={commandOpen}
-        onClose={() => setCommandOpen(false)}
-        onOpen={() => setCommandOpen(true)}
+        onClose={handleCommandClose}
+        onOpen={handleCommandOpen}
       />
 
-      {/* ── Desktop sidebar ── */}
-      <motion.aside
-        animate={{ width: collapsed ? 80 : 280 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        className="hidden h-screen flex-none border-r border-[#E2E8F0] bg-white shadow-[8px_0_30px_rgba(15,23,42,0.04)] lg:block"
-      >
-        <SidebarContent
-          collapsed={collapsed}
-          currentPath={pathname}
-          onCollapse={() => setCollapsed((c) => !c)}
-          onNavigate={navigate}
-          onOpenNotifications={() => setNotificationsOpen(true)}
+      {sidebarOpen && (
+        <button
+          className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm md:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close sidebar"
         />
-      </motion.aside>
+      )}
 
-      {/* ── Mobile sidebar ── */}
-      <AnimatePresence>
-        {mobileOpen ? (
-          <>
-            <motion.button
-              type="button"
-              aria-label="Close sidebar overlay"
-              className="fixed inset-0 z-40 bg-[#0F172A]/25 backdrop-blur-sm lg:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.aside
-              className="fixed left-0 top-0 z-50 h-full w-[280px] border-r border-[#E2E8F0] bg-white shadow-2xl lg:hidden"
-              initial={{ x: -280 }}
-              animate={{ x: 0 }}
-              exit={{ x: -280 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-            >
-              <SidebarContent
-                collapsed={false}
-                currentPath={pathname}
-                onCollapse={() => setCollapsed((c) => !c)}
-                onNavigate={navigate}
-                onOpenNotifications={() => setNotificationsOpen(true)}
-              />
-            </motion.aside>
-          </>
-        ) : null}
-      </AnimatePresence>
-
-      {/* ── Main ── */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top navbar */}
-        <header className="z-20 flex h-16 flex-none items-center gap-3 border-b border-[#E2E8F0] bg-white/92 px-3 shadow-[0_8px_28px_rgba(15,23,42,0.05)] backdrop-blur-xl sm:px-4 md:px-5">
-          {/* Mobile menu button */}
-          <motion.button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            whileTap={{ scale: 0.96 }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#0F172A] lg:hidden"
-          >
-            <FontAwesomeIcon icon={faBars} className="h-4 w-4" />
-          </motion.button>
-
-          {/* Search bar */}
-          <motion.button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.99 }}
-            transition={{ duration: 0.2 }}
-            className="hidden h-10 w-full max-w-xl items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-left text-sm text-[#64748B] transition hover:border-slate-300 hover:bg-white hover:shadow-sm md:flex"
-          >
-            <FontAwesomeIcon icon={faMagnifyingGlass} className="h-4 w-4 text-[#2563EB]" />
-            <span className="min-w-0 flex-1 truncate">Search doctors, records, reports...</span>
-            <span className="rounded-md border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[#64748B]">
-              Ctrl K
+      <aside
+        className={`stickey inset-y-0 left-0 z-50 flex w-[300px] flex-col bg-card border-r border-border shadow-level-2 transition-transform duration-300 ease-out md:w-64 md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+      >
+        <div className="flex px-3 h-[70px] items-center flex-col bg-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-on-primary text-sm font-bold shadow-level-1">
+            H
+          </div>
+          <div className="flex flex-col">
+            <span className="text-[1.0625rem] font-semibold tracking-tight text-primary leading-none">
+              HealthHub
             </span>
-          </motion.button>
+            <span className="text-[0.6875rem] font-medium uppercase tracking-widest text-text-muted">
+              Premium Care
+            </span>
+          </div>
+        </div>
 
+        <nav className="flex-1 overflow-y-auto px-3 py-4 patient-nav">
+          <p className="ds-label px-3 py-2">Main</p>
+          <div className="space-y-1">
+            {navItems.map((item) => {
+              const isActive =
+                pathname === item.href ||
+                pathname.startsWith(item.href + "/") ||
+                (item.href === "/patient/dashboard" &&
+                  pathname === "/patient/dashboard");
+              const Icon = (item as any).lucide;
+              return (
+                <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`group flex h-11 items-center gap-3 rounded-xl px-3.5 text-[0.875rem] font-medium transition-all motion-pressable ${
+                      isActive
+                        ? "bg-primary text-white shadow-level-1 hover:bg-primary"
+                        : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 items-center justify-center rounded-lg text-[0.9375rem] transition-colors ${
+                        isActive
+                          ? "bg-white/15"
+                          : "bg-surface-subtle group-hover:bg-surface-hover"
+                      }`}
+                    >
+                      {Icon ? (
+                        <Icon className="h-4 w-4" />
+                      ) : (
+                        <FontAwesomeIcon icon={item.icon} className="h-4 w-4" />
+                      )}
+                    </span>
+
+                    <span className="truncate">{item.label}</span>
+
+                    {isActive && (
+                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white/80" />
+                    )}
+                  </Link>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* <div className="border-t border-border p-4">
+          <div className="flex items-center gap-3 rounded-xl bg-surface-subtle p-3 ring-1 ring-border">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-hover text-primary text-sm font-semibold ring-1 ring-border">
+              JD
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold tracking-tight">
+                Jane Doe
+              </p>
+              <p className="truncate text-xs text-text-muted">Premium • A+</p>
+            </div>
+            <div className="h-2 w-2 rounded-full bg-success" />
+          </div>
+        </div> */}
+      </aside>
+
+      <div className="flex  min-w-0 flex-1 flex-col">
+      {/* <div className="md:pl-64"> */}
+        <header className="sticky top-0 z-30 hidden h-[64px] items-center gap-3 border-b border-border bg-card/80 px-6 backdrop-blur-xl md:flex">
+          <button
+            onClick={handleSearchOpen}
+            className="flex h-10 max-w-md flex-1 items-center gap-2 rounded-xl border border-border bg-card-muted px-4 text-sm text-text-muted transition-all hover:border-border-strong hover:text-text-primary"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <circle cx="7" cy="7" r="5" />
+              <path d="M11 11l3.5 3.5" />
+            </svg>
+            <span className="flex-1 text-left">
+              Search doctors, records, reports...
+            </span>
+            <kbd className="flex items-center gap-0.5 rounded-md border border-border-strong bg-card px-1.5 py-0.5 text-[10px] font-medium text-text-muted">
+              <span>⌘</span>K
+            </kbd>
+          </button>
           <div className="ml-auto flex items-center gap-2">
-            {/* Mobile search icon */}
             <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#2563EB] md:hidden"
+              onClick={handleCommandOpen}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-text-secondary transition-all hover:bg-surface-subtle hover:text-primary"
+              aria-label="Command palette"
             >
-              <FontAwesomeIcon icon={faMagnifyingGlass} className="h-4 w-4" />
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <path d="M13.5 13.5L17 17" />
+                <path d="M8 14A6 6 0 108 2a6 6 0 000 12z" />
+              </svg>
             </button>
-
-            {/* Notifications */}
-            <motion.button
-              type="button"
-              onClick={() => setNotificationsOpen(true)}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#64748B] shadow-sm transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+            <NotificationCenter />
+            <button
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-hover text-xs font-semibold text-primary ring-1 ring-border transition-colors hover:bg-border-soft-blue"
+              aria-label="Profile"
             >
-              <FontAwesomeIcon icon={faBell} className="h-4 w-4" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#EF4444] ring-2 ring-white" />
-            </motion.button>
-
-            {/* Profile */}
-            <motion.button
-              type="button"
-              onClick={() => navigate("/patient/profile")}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              className="flex h-10 items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-2 shadow-sm transition hover:bg-[#F8FAFC]"
-            >
-              <div className="flex h-7 w-7 flex-none items-center justify-center rounded-lg bg-[#EFF6FF] text-xs font-semibold text-[#2563EB] ring-1 ring-[#E2E8F0]">
-                JD
-              </div>
-              <span className="hidden text-left xl:block">
-                <span className="block text-xs font-semibold text-[#0F172A]">Jane Doe</span>
-                <span className="block text-[11px] text-[#64748B]">Patient</span>
-              </span>
-            </motion.button>
+              JD
+            </button>
           </div>
         </header>
 
-        {/* Page content */}
-        <main className="min-h-0 flex-1 overflow-y-auto bg-[#F8FAFC]">{children}</main>
+        <header className="sticky top-0 z-30 flex h-[64px] items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur-xl md:hidden">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-text-secondary"
+            aria-label="Open sidebar"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M3 5h14" />
+              <path d="M3 10h14" />
+              <path d="M3 15h14" />
+            </svg>
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-on-primary text-xs font-bold shadow-level-1">
+              H
+            </div>
+            <span className="text-[1.0625rem] font-semibold tracking-tight text-primary">
+              HealthHub
+            </span>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              onClick={handleSearchOpen}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-text-secondary"
+              aria-label="Search"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <circle cx="7" cy="7" r="5" />
+                <path d="M11 11l3.5 3.5" />
+              </svg>
+            </button>
+            <NotificationCenter />
+          </div>
+        </header>
+
+        <main className="min-h-0 flex-1 overflow-y-auto bg-[#F8FAFC]">
+          {children}
+        </main>
+
+        {/* Mobile bottom nav — thumb zone */}
+        <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[480px] items-center justify-around border-t border-border bg-card/95 px-2 py-2 backdrop-blur-xl md:hidden">
+          {bottomNav.map((item) => {
+            const isActive =
+              pathname === item.href || pathname.startsWith(item.href + "/");
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-[10px] font-medium transition-all ${isActive ? "text-primary" : "text-text-muted"}`}
+              >
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-xl ${isActive ? "bg-primary text-on-primary shadow-level-1 ring-2 ring-primary/20" : "bg-transparent"}`}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className={isActive ? "font-semibold" : ""}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

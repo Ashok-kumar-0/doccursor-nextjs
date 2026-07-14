@@ -1,7 +1,14 @@
 "use client";
 
-import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
+import { ProfileCard } from "@/components/ui/profile-card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { PageTransition } from "@/motion/components/PageTransition";
+import { ScrollReveal } from "@/motion/components/ScrollReveal";
+import { StaggerContainer, StaggerItem } from "@/motion/components/Stagger";
+import { ShieldCheck, Heart, Droplet, Activity } from "lucide-react";
 
 const conditions = [
   { name: "Hypertension", status: "Managed", since: "2019", icon: "❤️" },
@@ -9,9 +16,7 @@ const conditions = [
   { name: "Asthma", status: "Controlled", since: "2005", icon: "🫁" },
 ];
 
-const allergies = [
-  "Penicillin", "Sulfa Drugs", "Pollen", "Shellfish", "Latex",
-];
+const allergies = ["Penicillin", "Sulfa Drugs", "Pollen", "Shellfish", "Latex"];
 
 const vaccinations = [
   { name: "COVID-19 (Booster)", date: "Oct 2024", provider: "City Health Clinic" },
@@ -23,146 +28,164 @@ const vaccinations = [
 
 export default function HealthProfile() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Health Profile" description="Your complete health information at a glance" />
+    <PageTransition>
+      <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 py-5 pb-24 sm:max-w-4xl sm:px-6 lg:px-8 sm:pb-6">
+        {/* HERO — immediate identity */}
+        <div className="space-y-1">
+          <p className="ds-label">Health Profile</p>
+          <h1 className="ds-heading">Your complete health identity</h1>
+          <p className="text-[0.9375rem] leading-relaxed text-text-muted">Secure, verified and ready for your care team.</p>
+        </div>
 
-      <div className="space-y-6">
-        {/* Section 1: Personal Information */}
-        <SectionCard title="Personal Information">
-          <div className="flex flex-col sm:flex-row gap-6">
-            {/* Avatar */}
-            <div className="flex flex-col items-center gap-3 sm:items-start">
-              <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0b3b5c] to-[#2a7aaa] text-white text-3xl font-bold shadow-md">
-                JD
-              </div>
-              <button className="text-xs font-medium text-[#0b3b5c] hover:underline">Change photo</button>
-            </div>
-            {/* Details */}
-            <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <ScrollReveal>
+          <ProfileCard name="Jane Doe" subtitle="Patient • A+ • 36 years • Female" avatarSrc="" membershipTier="Premium" completionPercent={86} verified />
+        </ScrollReveal>
+
+        {/* QUICK INFO — scannable */}
+        <div className="grid grid-cols-3 gap-3">
+          <Card className="flex flex-col items-center gap-1 p-3 text-center">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 text-rose-600"><Droplet className="h-4 w-4" /></div>
+            <p className="text-sm font-bold">A+</p>
+            <p className="text-[10px] uppercase tracking-wider text-text-muted">Blood</p>
+          </Card>
+          <Card className="flex flex-col items-center gap-1 p-3 text-center">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-subtle text-primary"><Activity className="h-4 w-4" /></div>
+            <p className="text-sm font-bold">36 yrs</p>
+            <p className="text-[10px] uppercase tracking-wider text-text-muted">Age</p>
+          </Card>
+          <Card className="flex flex-col items-center gap-1 p-3 text-center">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><ShieldCheck className="h-4 w-4" /></div>
+            <p className="text-sm font-bold">Verified</p>
+            <p className="text-[10px] uppercase tracking-wider text-text-muted">Status</p>
+          </Card>
+        </div>
+
+        {/* PERSONAL INFORMATION — improved hierarchy */}
+        <ScrollReveal>
+          <SectionCard title="Personal Information" subtitle="Identity and contact details">
+            <div className="grid grid-cols-2 gap-4">
               {[
                 { label: "Full Name", value: "Jane Doe" },
                 { label: "Date of Birth", value: "May 14, 1989" },
-                { label: "Age", value: "36 years" },
                 { label: "Gender", value: "Female" },
-                { label: "Blood Group", value: "A+" },
-                { label: "Height", value: "5'6\" (168 cm)" },
                 { label: "Phone", value: "(555) 123-4567" },
                 { label: "Email", value: "jane.doe@email.com" },
-                { label: "Emergency Contact", value: "John Doe · (555) 987-6543" },
+                { label: "Height", value: "5'6\" (168 cm)" },
               ].map((item) => (
-                <div key={item.label}>
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">{item.label}</p>
-                  <p className="mt-0.5 text-sm font-medium text-[#1a2a3a]">{item.value}</p>
+                <div key={item.label} className="rounded-xl bg-surface-subtle p-3 ring-1 ring-border">
+                  <p className="ds-label text-[0.625rem]">{item.label}</p>
+                  <p className="mt-1 text-[0.9375rem] font-medium leading-tight text-text-primary">{item.value}</p>
                 </div>
               ))}
             </div>
-          </div>
-        </SectionCard>
+            <div className="mt-3 rounded-xl bg-card p-3 ring-1 ring-border">
+              <p className="ds-label text-[0.625rem]">Emergency Contact</p>
+              <p className="mt-1 text-sm font-medium">John Doe • (555) 987-6543</p>
+            </div>
+          </SectionCard>
+        </ScrollReveal>
 
-        {/* Section 2: Medical Conditions */}
-        <SectionCard title="Medical Conditions" subtitle="Chronic conditions and diagnoses">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {conditions.map((c) => (
-              <div key={c.name} className="rounded-xl border border-[#eef2f6] p-4 hover:shadow-md transition-shadow">
-                <span className="text-2xl">{c.icon}</span>
-                <p className="mt-2 text-sm font-semibold text-[#1a2a3a]">{c.name}</p>
-                <div className="mt-1 flex items-center gap-2">
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                    c.status === "Managed" ? "bg-emerald-100 text-emerald-700" :
-                    c.status === "Monitoring" ? "bg-amber-100 text-amber-700" :
-                    "bg-blue-100 text-blue-700"
-                  }`}>
-                    {c.status}
-                  </span>
-                  <span className="text-[10px] text-[#6b7f94]">Since {c.since}</span>
-                </div>
+        <ScrollReveal>
+          <SectionCard title="Medical Conditions" subtitle="Chronic conditions and diagnoses">
+            <StaggerContainer className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {conditions.map((c) => (
+                <StaggerItem key={c.name}>
+                  <Card className="group p-4 transition-all hover:shadow-level-2 hover:-translate-y-0.5 motion-gpu">
+                    <div className="flex items-start justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-subtle text-lg">{c.icon}</span>
+                      <Badge variant={c.status === "Managed" ? "success" : c.status === "Monitoring" ? "warning" : "info"} size="sm">{c.status}</Badge>
+                    </div>
+                    <p className="mt-3 text-[0.9375rem] font-semibold tracking-tight">{c.name}</p>
+                    <p className="mt-1 text-xs text-text-muted">Since {c.since}</p>
+                  </Card>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          </SectionCard>
+        </ScrollReveal>
+
+        <ScrollReveal>
+          <SectionCard title="Allergies" subtitle="Known allergies and reactions">
+            <div className="flex flex-wrap gap-2">
+              {allergies.map((a) => (
+                <Badge key={a} variant="warning" size="default" className="rounded-xl px-3 py-1.5">
+                  {a}
+                </Badge>
+              ))}
+            </div>
+          </SectionCard>
+        </ScrollReveal>
+
+        <ScrollReveal>
+          <SectionCard title="Lifestyle" subtitle="Health habits and activities">
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: "Activity", value: "Moderately Active", detail: "30 min walk daily" },
+                { label: "Sleep", value: "7.2 hours", detail: "Avg per night" },
+                { label: "Smoking", value: "Non-smoker", detail: "Never smoked" },
+                { label: "Exercise", value: "3-4x / week", detail: "Cardio & strength" },
+              ].map((item) => (
+                <Card key={item.label} className="p-3.5">
+                  <p className="ds-label text-[0.625rem]">{item.label}</p>
+                  <p className="mt-1 text-sm font-semibold">{item.value}</p>
+                  <p className="mt-0.5 text-xs text-text-muted">{item.detail}</p>
+                </Card>
+              ))}
+            </div>
+          </SectionCard>
+        </ScrollReveal>
+
+        <ScrollReveal>
+          <SectionCard title="Vaccination History" subtitle="Your immunization record">
+            <div className="relative">
+              <div className="absolute left-[18px] top-2 bottom-2 w-px bg-border" />
+              <div className="space-y-4">
+                {vaccinations.map((v) => (
+                  <div key={v.name} className="relative flex items-start gap-4 pl-1">
+                    <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-sm">
+                      <span className="text-sm">💉</span>
+                    </div>
+                    <div className="min-w-0 flex-1 rounded-xl bg-surface-subtle p-3 ring-1 ring-border">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-semibold tracking-tight">{v.name}</p>
+                          <p className="mt-0.5 text-xs text-text-muted">{v.date}</p>
+                        </div>
+                        <Badge variant="neutral" size="sm">{v.provider}</Badge>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </SectionCard>
+            </div>
+          </SectionCard>
+        </ScrollReveal>
 
-        {/* Section 3: Allergies */}
-        <SectionCard title="Allergies" subtitle="Known allergies and reactions">
-          <div className="flex flex-wrap gap-2">
-            {allergies.map((a) => (
-              <span
-                key={a}
-                className="inline-flex items-center rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-medium text-amber-800"
-              >
-                {a}
-              </span>
-            ))}
-          </div>
-        </SectionCard>
+        <ScrollReveal>
+          <SectionCard title="Emergency Contacts" subtitle="People to notify">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[
+                { name: "John Doe", relation: "Spouse", phone: "(555) 987-6543", email: "john.doe@email.com" },
+                { name: "Sarah Doe", relation: "Sister", phone: "(555) 456-7890", email: "sarah.doe@email.com" },
+              ].map((contact) => (
+                <Card key={contact.name} className="flex items-center gap-3 p-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-50 text-sm font-bold text-rose-600">{contact.name.split(" ").map((s) => s[0]).join("")}</div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{contact.name}</p>
+                    <p className="text-xs text-text-muted">{contact.relation} • {contact.phone}</p>
+                    <p className="truncate text-xs text-text-muted">{contact.email}</p>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </SectionCard>
+        </ScrollReveal>
 
-        {/* Section 4: Lifestyle */}
-        <SectionCard title="Lifestyle" subtitle="Health habits and activities">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { label: "Activity Level", value: "Moderately Active", detail: "30 min walk daily", color: "bg-emerald-500" },
-              { label: "Sleep", value: "7.2 hours", detail: "Average per night", color: "bg-blue-500" },
-              { label: "Smoking", value: "Non-smoker", detail: "Never smoked", color: "bg-emerald-500" },
-              { label: "Alcohol", value: "Occasional", detail: "1-2 drinks/week", color: "bg-amber-400" },
-              { label: "Exercise", value: "3-4x per week", detail: "Mixed cardio & strength", color: "bg-blue-500" },
-              { label: "Diet", value: "Balanced", detail: "Low sodium, high protein", color: "bg-emerald-500" },
-              { label: "Caffeine", value: "Moderate", detail: "2 cups coffee/day", color: "bg-amber-400" },
-              { label: "Stress Level", value: "Low-Moderate", detail: "Meditates 10 min/day", color: "bg-emerald-500" },
-            ].map((item) => (
-              <div key={item.label} className="rounded-xl border border-[#eef2f6] p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">{item.label}</span>
-                </div>
-                <p className="text-sm font-semibold text-[#1a2a3a]">{item.value}</p>
-                <p className="text-xs text-[#6b7f94] mt-0.5">{item.detail}</p>
-              </div>
-            ))}
-          </div>
-        </SectionCard>
-
-        {/* Section 5: Vaccination History */}
-        <SectionCard title="Vaccination History" subtitle="Your immunization record">
-          <div className="space-y-0">
-            {vaccinations.map((v, idx) => (
-              <div key={v.name} className="flex items-center gap-4 py-3 border-b border-[#f0f4f9] last:border-b-0 last:pb-0 first:pt-0">
-                <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#f0f4f9]">
-                  <span className="text-sm">💉</span>
-                  {idx < vaccinations.length - 1 && (
-                    <div className="absolute top-9 left-1/2 -translate-x-1/2 h-4 w-px bg-[#e2e8f0]" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#1a2a3a]">{v.name}</p>
-                  <p className="text-xs text-[#6b7f94]">{v.date}</p>
-                </div>
-                <span className="text-xs text-[#6b7f94]">{v.provider}</span>
-              </div>
-            ))}
-          </div>
-        </SectionCard>
-
-        {/* Section 6: Emergency Contacts */}
-        <SectionCard title="Emergency Contacts" subtitle="People to notify in an emergency">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {[
-              { name: "John Doe", relation: "Spouse", phone: "(555) 987-6543", email: "john.doe@email.com" },
-              { name: "Sarah Doe", relation: "Sister", phone: "(555) 456-7890", email: "sarah.doe@email.com" },
-            ].map((contact) => (
-              <div key={contact.name} className="rounded-xl border border-[#eef2f6] p-4 flex items-center gap-4">
-                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600 font-semibold text-sm">
-                  {contact.name.split(" ").map((s) => s[0]).join("")}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-[#1a2a3a]">{contact.name}</p>
-                  <p className="text-xs text-[#6b7f94]">{contact.relation}</p>
-                  <p className="text-xs text-[#6b7f94]">{contact.phone}</p>
-                  <p className="text-xs text-[#6b7f94]">{contact.email}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </SectionCard>
+        <div className="flex gap-2 pb-4">
+          <Button variant="secondary" className="flex-1 rounded-2xl">Edit Profile</Button>
+          <Button variant="primary" className="flex-1 rounded-2xl">Share Profile</Button>
+        </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
-import FinancialSummaryCard from "@/components/patient/FinancialSummaryCard";
+import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
 import BillingCard from "@/components/patient/BillingCard";
+import { CreditCard } from "lucide-react";
 
 const transactions = [
   { description: "Annual Physical Exam", category: "Consultation", date: "Jun 13, 2025", amount: "$150.00", status: "paid" as const, icon: "📅" },
@@ -33,13 +34,13 @@ const categories = [
 export default function BillingDashboard() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Billing" description="Manage your healthcare finances" />
+      <PageHeader title="Billing" description="Manage your healthcare finances" icon={<CreditCard />} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <FinancialSummaryCard label="Outstanding Balance" value="$450.00" icon="💳" color="text-rose-600" />
-        <FinancialSummaryCard label="Total Paid" value="$825.00" icon="✓" color="text-emerald-600" />
-        <FinancialSummaryCard label="Insurance Covered" value="$3,200.00" icon="🛡️" color="text-blue-600" />
-        <FinancialSummaryCard label="Pending Claims" value="2" icon="⏳" color="text-amber-600" />
+        <SummaryMetricCard label="Outstanding Balance" value="$450.00" icon="💳" color="text-rose-600" />
+        <SummaryMetricCard label="Total Paid" value="$825.00" icon="✓" color="text-emerald-600" />
+        <SummaryMetricCard label="Insurance Covered" value="$3,200.00" icon="🛡️" color="text-blue-600" />
+        <SummaryMetricCard label="Pending Claims" value="2" icon="⏳" color="text-amber-600" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -60,12 +61,12 @@ export default function BillingDashboard() {
                 <div key={u.description} className="rounded-xl border border-amber-200 bg-amber-50/30 p-4">
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <p className="text-sm font-semibold text-[#1a2a3a]">{u.description}</p>
-                      <p className="text-xs text-[#6b7f94]">{u.date}</p>
+                      <p className="text-sm font-semibold text-text-primary">{u.description}</p>
+                      <p className="text-xs text-text-muted">{u.date}</p>
                     </div>
-                    <span className="text-sm font-bold text-[#1a2a3a]">{u.amount}</span>
+                    <span className="text-sm font-bold text-text-primary">{u.amount}</span>
                   </div>
-                  <button className="w-full rounded-lg bg-[#0b3b5c] py-2 text-xs font-medium text-white hover:bg-[#0e4a6e] transition-colors">Pay Now</button>
+                  <button className="w-full rounded-lg bg-primary py-2 text-xs font-medium text-on-primary hover:bg-primary-hover transition-colors">Pay Now</button>
                 </div>
               ))}
             </div>
@@ -74,27 +75,27 @@ export default function BillingDashboard() {
           <SectionCard title="Billing Categories" subtitle="Spending breakdown">
             <div className="space-y-2">
               {categories.map((c) => (
-                <div key={c.label} className="flex items-center justify-between rounded-lg bg-[#fafcff] p-3">
+                <div key={c.label} className="flex items-center justify-between rounded-lg bg-card-muted p-3">
                   <div className="flex items-center gap-2">
                     <span className="text-base">{c.icon}</span>
                     <div>
-                      <p className="text-xs font-semibold text-[#1a2a3a]">{c.label}</p>
-                      <p className="text-[10px] text-[#6b7f94]">{c.count} transactions</p>
+                      <p className="text-xs font-semibold text-text-primary">{c.label}</p>
+                      <p className="text-[10px] text-text-muted">{c.count} transactions</p>
                     </div>
                   </div>
-                  <span className="text-xs font-bold text-[#1a2a3a]">{c.total}</span>
+                  <span className="text-xs font-bold text-text-primary">{c.total}</span>
                 </div>
               ))}
             </div>
           </SectionCard>
 
-          <Link href="/patient/insurance" className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#f0f7fc] to-[#e8f0fe] border border-[#d0e4f5] p-4 hover:shadow-md transition-all">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0b3b5c] text-white text-lg">🛡️</span>
+          <Link href="/patient/insurance" className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-surface-active to-surface-hover border border-border-soft-blue p-4 hover:shadow-md transition-all">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary text-lg">🛡️</span>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-[#1a2a3a]">View Insurance Details</p>
-              <p className="text-xs text-[#6b7f94]">Check coverage and claims</p>
+              <p className="text-sm font-semibold text-text-primary">View Insurance Details</p>
+              <p className="text-xs text-text-muted">Check coverage and claims</p>
             </div>
-            <span className="text-[#0b3b5c]">→</span>
+            <span className="text-primary">→</span>
           </Link>
         </div>
       </div>

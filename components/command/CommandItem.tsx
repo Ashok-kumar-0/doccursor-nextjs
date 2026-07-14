@@ -26,12 +26,12 @@ export default function CommandItem({ command, isActive, onSelect, index, isRece
       aria-selected={isActive}
       id={`command-${command.id}`}
       className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-        isActive ? "bg-[#f0f7fc]" : "hover:bg-[#fafcff]"
+        isActive ? "bg-surface-active" : "hover:bg-card-muted"
       }`}
     >
       {/* Icon */}
       <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-base transition-colors ${
-        isActive ? "bg-[#e8f0fe]" : "bg-[#f0f4f9]"
+        isActive ? "bg-surface-hover" : "bg-surface-subtle"
       }`}>
         {command.icon}
       </span>
@@ -39,7 +39,7 @@ export default function CommandItem({ command, isActive, onSelect, index, isRece
       {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className={`text-sm font-semibold truncate ${isActive ? "text-[#0b3b5c]" : "text-[#1a2a3a]"}`}>
+          <p className={`text-sm font-semibold truncate ${isActive ? "text-primary" : "text-text-primary"}`}>
             {command.label}
           </p>
           {/* Action type badge */}
@@ -53,15 +53,15 @@ export default function CommandItem({ command, isActive, onSelect, index, isRece
             {actionLabels[command.action] || command.action}
           </span>
           {isRecent && (
-            <span className="text-[9px] text-[#6b7f94] flex-shrink-0">Recent</span>
+            <span className="text-[9px] text-text-muted flex-shrink-0">Recent</span>
           )}
         </div>
-        <p className="text-xs text-[#6b7f94] truncate">{command.description}</p>
+        <p className="text-xs text-text-muted truncate">{command.description}</p>
       </div>
 
       {/* Shortcut */}
       {command.shortcut && (
-        <kbd className="hidden sm:inline-flex items-center rounded-md border border-[#d0dbe8] bg-[#f6f8fc] px-1.5 py-0.5 text-[10px] font-medium text-[#6b7f94] flex-shrink-0">
+        <kbd className="hidden sm:inline-flex items-center rounded-md border border-border-strong bg-background px-1.5 py-0.5 text-[10px] font-medium text-text-muted flex-shrink-0">
           {command.shortcut}
         </kbd>
       )}

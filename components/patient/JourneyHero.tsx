@@ -18,11 +18,11 @@ export default function JourneyHero({
   status,
 }: JourneyHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3b5c] via-[#145a7a] to-[#1f7a9a] p-6 sm:p-8 text-white shadow-xl">
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-secondary to-accent p-6 sm:p-8 text-on-primary shadow-xl">
       {/* Decorative blobs */}
-      <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-white/5 blur-xl" />
-      <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-white/5 blur-xl" />
-      <div className="absolute top-1/3 right-1/4 h-24 w-24 rounded-full bg-white/5 blur-lg" />
+      <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-card/5 blur-xl" />
+      <div className="absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-card/5 blur-xl" />
+      <div className="absolute top-1/3 right-1/4 h-24 w-24 rounded-full bg-card/5 blur-lg" />
 
       <div className="relative">
         {/* Top row */}
@@ -32,10 +32,10 @@ export default function JourneyHero({
               <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-xs font-medium text-emerald-300 uppercase tracking-wider">Active</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl text-light font-semibold tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
               Welcome back, {patientName}
             </h1>
-            <p className="mt-2 text-white/70 text-sm max-w-lg leading-relaxed">
+            <p className="mt-2 text-on-primary/70 text-sm max-w-lg leading-relaxed">
               Your care journey is progressing well. Here&apos;s your complete health overview and what&apos;s coming next.
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function JourneyHero({
               </svg>
               <div className="text-center">
                 <span className="text-2xl sm:text-3xl font-bold block leading-none">{healthScore}</span>
-                <span className="text-[9px] font-medium uppercase tracking-wider text-white/60">Score</span>
+                <span className="text-[9px] font-medium uppercase tracking-wider text-on-primary/60">Score</span>
               </div>
             </div>
           </div>
@@ -67,20 +67,20 @@ export default function JourneyHero({
 
         {/* Stats grid */}
         <div className="mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="rounded-xl bg-white/10 backdrop-blur-sm p-3 sm:p-4">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-white/60">Status</p>
+          <div className="rounded-xl bg-card/10 backdrop-blur-sm p-3 sm:p-4">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Status</p>
             <p className="mt-1 text-sm font-semibold">{status}</p>
           </div>
-          <div className="rounded-xl bg-white/10 backdrop-blur-sm p-3 sm:p-4">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-white/60">Active Programs</p>
+          <div className="rounded-xl bg-card/10 backdrop-blur-sm p-3 sm:p-4">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Active Programs</p>
             <p className="mt-1 text-sm font-semibold">{activePrograms} programs</p>
           </div>
-          <div className="rounded-xl bg-white/10 backdrop-blur-sm p-3 sm:p-4">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-white/60">Next Appointment</p>
+          <div className="rounded-xl bg-card/10 backdrop-blur-sm p-3 sm:p-4">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Next Appointment</p>
             <p className="mt-1 text-sm font-semibold truncate">{nextAppointment}</p>
           </div>
-          <div className="rounded-xl bg-white/10 backdrop-blur-sm p-3 sm:p-4">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-white/60">Primary Physician</p>
+          <div className="rounded-xl bg-card/10 backdrop-blur-sm p-3 sm:p-4">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Primary Physician</p>
             <p className="mt-1 text-sm font-semibold truncate">{primaryPhysician}</p>
           </div>
         </div>

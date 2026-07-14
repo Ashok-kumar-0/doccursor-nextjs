@@ -21,19 +21,19 @@ const urgencyColors: Record<string, string> = {
 
 export default function RefillAlertCard({ medication, daysRemaining, dosage, urgency }: RefillAlertCardProps) {
   return (
-    <div className={`flex items-start gap-3 border-l-4 rounded-r-xl border border-[#eef2f6] p-4 ${urgencyStyles[urgency]}`}>
-      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white text-base shadow-sm">
-        <span className={`text-lg fa-solid fa-alarm-clock`}></span>
+    <div className={`flex items-start gap-3 border-l-4 rounded-r-xl border border-border p-4 ${urgencyStyles[urgency]}`}>
+      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-card text-base shadow-sm">
+        ⏰
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-[#1a2a3a]">{medication}</p>
-        <p className="text-xs text-[#6b7f94]">{dosage}</p>
+        <p className="text-sm font-semibold text-text-primary">{medication}</p>
+        <p className="text-xs text-text-muted">{dosage}</p>
         <div className="mt-2 flex items-center gap-2">
           <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${urgencyColors[urgency]}`}>
             {daysRemaining} days remaining
           </span>
           {urgency === "high" && (
-            <button className="rounded-lg bg-[#0b3b5c] px-3 py-1 text-[10px] font-medium text-white hover:bg-[#0e4a6e] transition-colors">
+            <button className="rounded-lg bg-primary px-3 py-1 text-[10px] font-medium text-on-primary hover:bg-primary-hover transition-colors">
               Request Refill
             </button>
           )}

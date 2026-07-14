@@ -9,7 +9,7 @@ import {
   getQuickActionCommands,
   getContextualCommands,
   trackCommand,
-} from "@/lib/command/commandProvider";
+} from "@/demo";
 import CommandSearch from "./CommandSearch";
 import CommandGroup from "./CommandGroup";
 import CommandEmptyState from "./CommandEmptyState";
@@ -128,13 +128,13 @@ export default function CommandPalette({ isOpen, onClose, onOpen }: CommandPalet
       <div className="fixed inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative w-full max-w-lg mx-3 sm:mx-4 bg-white rounded-2xl shadow-2xl border border-[#eef2f6] overflow-hidden">
+      <div className="relative w-full max-w-lg mx-3 sm:mx-4 bg-card rounded-2xl shadow-2xl border border-border overflow-hidden">
         {/* Search input */}
         <CommandSearch value={query} onChange={setQuery} onClose={onClose} />
 
         {/* Results */}
         <div
-          className="max-h-[55vh] overflow-y-auto border-t border-[#eef2f6]"
+          className="max-h-[55vh] overflow-y-auto border-t border-border"
           onKeyDown={handleKeyDown}
           tabIndex={-1}
         >
@@ -163,20 +163,20 @@ export default function CommandPalette({ isOpen, onClose, onOpen }: CommandPalet
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-3 sm:gap-4 border-t border-[#eef2f6] px-4 py-2.5 text-[10px] text-[#6b7f94]">
+        <div className="flex items-center gap-3 sm:gap-4 border-t border-border px-4 py-2.5 text-[10px] text-text-muted">
           <span className="flex items-center gap-1">
-            <kbd className="rounded border border-[#d0dbe8] bg-white px-1 py-0.5 text-[9px] font-medium">↑↓</kbd>
+            <kbd className="rounded border border-border-strong bg-card px-1 py-0.5 text-[9px] font-medium">↑↓</kbd>
             <span className="hidden sm:inline">Navigate</span>
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="rounded border border-[#d0dbe8] bg-white px-1 py-0.5 text-[9px] font-medium">↵</kbd>
+            <kbd className="rounded border border-border-strong bg-card px-1 py-0.5 text-[9px] font-medium">↵</kbd>
             <span className="hidden sm:inline">Execute</span>
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="rounded border border-[#d0dbe8] bg-white px-1 py-0.5 text-[9px] font-medium">Esc</kbd>
+            <kbd className="rounded border border-border-strong bg-card px-1 py-0.5 text-[9px] font-medium">Esc</kbd>
             <span className="hidden sm:inline">Close</span>
           </span>
-          <span className="ml-auto text-[9px] text-[#d0dbe8]">
+          <span className="ml-auto text-[9px] text-border-strong">
             {query ? `${totalCommands} command${totalCommands !== 1 ? "s" : ""}` : `${totalCommands} available`}
           </span>
         </div>

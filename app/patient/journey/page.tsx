@@ -25,8 +25,7 @@ const carePrograms = [
     progress: 75,
     nextMilestone: "HbA1c check-up",
     doctor: "Dr. Sarah Chen",
-    icon: "fa-solid fa-droplet", // Blood / diabetes
-    color: "#dd0a0a", // Blood / diabetes
+    icon: "🩸",
   },
   {
     name: "Cardiac Monitoring",
@@ -35,7 +34,7 @@ const carePrograms = [
     progress: 45,
     nextMilestone: "24-hour Holter review",
     doctor: "Dr. Michael Park",
-    icon: "fa-solid fa-heart-pulse", // Heart monitoring
+    icon: "❤️",
   },
   {
     name: "Physical Therapy",
@@ -44,7 +43,7 @@ const carePrograms = [
     progress: 30,
     nextMilestone: "Range of motion assessment",
     doctor: "Dr. Anna Rivera",
-    icon: "fa-solid fa-person-walking", // Physical therapy / rehabilitation
+    icon: "🦵",
   },
   {
     name: "Nutrition Counseling",
@@ -53,7 +52,7 @@ const carePrograms = [
     progress: 0,
     nextMilestone: "Initial consultation",
     doctor: "Dr. Emily Torres",
-    icon: "fa-solid fa-apple-whole", // Nutrition / diet
+    icon: "🥗",
   },
 ];
 
@@ -65,12 +64,12 @@ const careTeam = [
 ];
 
 const recentEvents = [
-  { icon: "fa-solid fa-file-medical", title: "Blood Work Results Uploaded", description: "Lipid panel and CBC results are ready for review.", date: "2 days ago", doctor: "Dr. Sarah Chen" },
-  { icon: "fa-solid fa-pills", title: "New Prescription: Metformin", description: "500 mg twice daily with meals. 30-day supply.", date: "5 days ago", doctor: "Dr. Sarah Chen" },
-  { icon: "fa-solid fa-calendar-check", title: "Follow-up Appointment Completed", description: "Hypertension check-up — blood pressure controlled.", date: "1 week ago", doctor: "Dr. Michael Park" },
-  { icon: "fa-solid fa-arrows-rotate", title: "Treatment Plan Updated", description: "Added nutrition counseling to care program.", date: "2 weeks ago", doctor: "Dr. Sarah Chen" },
-  { icon: "fa-solid fa-flask-vial", title: "Lab Work Completed", description: "Fasting blood work at City General Lab.", date: "2 weeks ago", doctor: "City General Lab" },
-  { icon: "fa-solid fa-clipboard-check", title: "Physical Therapy Progress Note", description: "Improvement in knee mobility. Continuing exercises.", date: "3 weeks ago", doctor: "Dr. Anna Rivera" },
+  { icon: "📄", title: "Blood Work Results Uploaded", description: "Lipid panel and CBC results are ready for review.", date: "2 days ago", doctor: "Dr. Sarah Chen" },
+  { icon: "💊", title: "New Prescription: Metformin", description: "500 mg twice daily with meals. 30-day supply.", date: "5 days ago", doctor: "Dr. Sarah Chen" },
+  { icon: "📅", title: "Follow-up Appointment Completed", description: "Hypertension check-up — blood pressure controlled.", date: "1 week ago", doctor: "Dr. Michael Park" },
+  { icon: "🔄", title: "Treatment Plan Updated", description: "Added nutrition counseling to care program.", date: "2 weeks ago", doctor: "Dr. Sarah Chen" },
+  { icon: "🔬", title: "Lab Work Completed", description: "Fasting blood work at City General Lab.", date: "2 weeks ago", doctor: "City General Lab" },
+  { icon: "📋", title: "Physical Therapy Progress Note", description: "Improvement in knee mobility. Continuing exercises.", date: "3 weeks ago", doctor: "Dr. Anna Rivera" },
 ];
 
 export default function CareJourney() {
@@ -97,20 +96,20 @@ export default function CareJourney() {
         <SectionCard title="Upcoming Milestones" subtitle="What&apos;s next in your journey">
           <div className="space-y-4">
             {[
-              { icon: "fa-solid fa-calendar", label: "Annual Physical Exam", date: "Tomorrow, 10:00 AM", detail: "Dr. Sarah Chen · General Medicine" },
-              { icon: "fa-solid fa-microscope", label: "Blood Work — Lipid Panel", date: "Fri, Jun 14", detail: "Fast for 10-12 hours" },
-              { icon: "fa-solid fa-arrows-rotate", label: "Follow-up: Hypertension", date: "Mon, Jun 24", detail: "Dr. Michael Park · Cardiology" },
-              { icon: "fa-solid fa-star", label: "PT Session 6 — Milestone", date: "Jul 8", detail: "Knee rehabilitation checkpoint" },
-              { icon: "fa-solid fa-bowl-food", label: "Nutrition Consultation", date: "Jul 15", detail: "Dr. Emily Torres · Initial assessment" },
+              { icon: "📅", label: "Annual Physical Exam", date: "Tomorrow, 10:00 AM", detail: "Dr. Sarah Chen · General Medicine" },
+              { icon: "🔬", label: "Blood Work — Lipid Panel", date: "Fri, Jun 14", detail: "Fast for 10-12 hours" },
+              { icon: "🔄", label: "Follow-up: Hypertension", date: "Mon, Jun 24", detail: "Dr. Michael Park · Cardiology" },
+              { icon: "⭐", label: "PT Session 6 — Milestone", date: "Jul 8", detail: "Knee rehabilitation checkpoint" },
+              { icon: "🥗", label: "Nutrition Consultation", date: "Jul 15", detail: "Dr. Emily Torres · Initial assessment" },
             ].map((item) => (
               <div key={item.label} className="flex items-start gap-3">
-                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#f0f4f9] text-sm">
-                  <i className={`${item.icon} text-[18px]`}></i>
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-sm">
+                  {item.icon}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#1a2a3a]">{item.label}</p>
-                  <p className="text-xs text-[#6b7f94]">{item.date}</p>
-                  <p className="text-[10px] text-[#6b7f94] mt-0.5">{item.detail}</p>
+                  <p className="text-sm font-semibold text-text-primary">{item.label}</p>
+                  <p className="text-xs text-text-muted">{item.date}</p>
+                  <p className="text-[10px] text-text-muted mt-0.5">{item.detail}</p>
                 </div>
               </div>
             ))}

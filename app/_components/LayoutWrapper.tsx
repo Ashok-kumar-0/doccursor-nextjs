@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import { useEffect } from "react";
 import DoccureScripts from "@/components/DoccureScripts";
 import CallModals from "./CallModals";
+import "@/motion/motion.css";
 
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
@@ -20,7 +21,8 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
     const isChatPage = pathname.includes("/chat");
 
     return (
-        <body className={isChatPage ? "chat-page" : "min-h-full flex flex-col"}>
+        <body className="bg-slate-100 text-slate-900 antialiased min-h-full flex flex-col">
+        {/* <body className={isChatPage ? "chat-page" : "min-h-full flex flex-col"}> */}
             <div className="main-wrapper">
                 
                 {/* ❗ Hide header/footer on chat page (optional but recommended) */}

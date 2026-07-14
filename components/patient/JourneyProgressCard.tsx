@@ -15,21 +15,21 @@ export default function JourneyProgressCard({ stages }: JourneyProgressCardProps
   const progress = Math.round((completedCount / stages.length) * 100);
 
   return (
-    <div className="rounded-2xl bg-white border border-[#eef2f6] shadow-sm p-6">
+    <div className="rounded-2xl bg-card border border-border shadow-sm p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-base font-semibold text-[#1a2a3a]">Your Journey Progress</h3>
-          <p className="text-xs text-[#6b7f94] mt-0.5">
+          <h3 className="text-base font-semibold text-text-primary">Your Journey Progress</h3>
+          <p className="text-xs text-text-muted mt-0.5">
             {completedCount} of {stages.length} stages completed
           </p>
         </div>
-        <span className="text-lg font-bold text-[#0b3b5c]">{progress}%</span>
+        <span className="text-lg font-bold text-primary">{progress}%</span>
       </div>
 
       {/* Progress bar */}
-      <div className="h-2 rounded-full bg-[#eef2f6] overflow-hidden mb-6">
+      <div className="h-2 rounded-full bg-border overflow-hidden mb-6">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#0b3b5c] to-[#2a7aaa] transition-all duration-700"
+          className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-700"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -37,7 +37,7 @@ export default function JourneyProgressCard({ stages }: JourneyProgressCardProps
       {/* Journey stages */}
       <div className="relative">
         {/* Connecting line */}
-        <div className="absolute left-[13px] top-2 bottom-2 w-0.5 bg-[#eef2f6]" />
+        <div className="absolute left-[13px] top-2 bottom-2 w-0.5 bg-border" />
 
         <div className="space-y-5">
           {stages.map((stage, idx) => (
@@ -48,8 +48,8 @@ export default function JourneyProgressCard({ stages }: JourneyProgressCardProps
                   stage.status === "completed"
                     ? "bg-emerald-500 border-emerald-500"
                     : stage.status === "current"
-                    ? "bg-[#0b3b5c] border-[#0b3b5c] ring-4 ring-[#0b3b5c]/10"
-                    : "bg-white border-[#d0dbe8]"
+                    ? "bg-primary border-primary ring-4 ring-primary/10"
+                    : "bg-card border-border-strong"
                 }`}
               >
                 {stage.status === "completed" ? (
@@ -57,9 +57,9 @@ export default function JourneyProgressCard({ stages }: JourneyProgressCardProps
                     <path d="M2.5 6L5 8.5L9.5 3.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 ) : stage.status === "current" ? (
-                  <span className="h-2.5 w-2.5 rounded-full bg-white" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-card" />
                 ) : (
-                  <span className="h-2 w-2 rounded-full bg-[#d0dbe8]" />
+                  <span className="h-2 w-2 rounded-full bg-border-strong" />
                 )}
               </div>
 
@@ -71,20 +71,20 @@ export default function JourneyProgressCard({ stages }: JourneyProgressCardProps
                       stage.status === "completed"
                         ? "text-emerald-700"
                         : stage.status === "current"
-                        ? "text-[#1a2a3a]"
-                        : "text-[#6b7f94]"
+                        ? "text-text-primary"
+                        : "text-text-muted"
                     }`}
                   >
                     {stage.label}
                   </p>
                   {stage.status === "current" && (
-                    <span className="rounded-full bg-[#0b3b5c]/10 px-2 py-0.5 text-[10px] font-medium text-[#0b3b5c]">
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
                       Current
                     </span>
                   )}
                 </div>
                 {stage.date && (
-                  <p className="text-xs text-[#6b7f94] mt-0.5">{stage.date}</p>
+                  <p className="text-xs text-text-muted mt-0.5">{stage.date}</p>
                 )}
               </div>
             </div>

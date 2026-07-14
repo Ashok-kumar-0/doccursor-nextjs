@@ -14,16 +14,16 @@ export default function FindingsCard({ title, findings, status }: FindingsCardPr
   };
 
   return (
-    <div className={`rounded-xl border border-[#eef2f6] border-l-4 bg-white p-4 ${statusStyles[status]}`}>
+    <div className={`rounded-xl border border-border border-l-4 bg-card p-4 ${statusStyles[status]}`}>
       <div className="flex items-center justify-between mb-1">
-        <p className="text-sm font-semibold text-[#1a2a3a]">{title}</p>
+        <p className="text-sm font-semibold text-text-primary">{title}</p>
         <span className={`text-[10px] font-medium uppercase tracking-wider ${
           status === "normal" ? "text-emerald-600" : status === "abnormal" ? "text-amber-600" : "text-rose-600"
         }`}>
           {status}
         </span>
       </div>
-      <p className="text-sm text-[#4a5b6e] leading-relaxed">{findings}</p>
+      <p className="text-sm text-text-secondary leading-relaxed">{findings}</p>
     </div>
   );
 }

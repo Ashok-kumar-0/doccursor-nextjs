@@ -19,7 +19,7 @@ type ScheduleCalendarProps = {
   onSelectAppointment: (appointment: Appointment) => void;
   onDragStart: (appointmentId: string) => void;
   onDropAppointment: (time: string) => void;
-  onOpenWorkspace: () => void;
+  onOpenWorkspace: (appointmentId: string) => void;
 };
 
 export function ScheduleCalendar({ appointments, selectedAppointment, view, onViewChange, onSelectAppointment, onDragStart, onDropAppointment, onOpenWorkspace }: ScheduleCalendarProps) {

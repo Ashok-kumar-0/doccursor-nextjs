@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { FileText } from "lucide-react";
 
 interface DocumentCardProps {
   id: string;
@@ -9,39 +12,48 @@ interface DocumentCardProps {
   doctor: string;
   date: string;
   status: "ready" | "pending" | "reviewed";
-  icon?: string;
+  icon?: string | React.ReactNode;
+  loading?: boolean;
 }
 
-const statusStyles: Record<string, string> = {
-  ready: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  pending: "bg-amber-100 text-amber-700 border-amber-200",
-  reviewed: "bg-blue-100 text-blue-700 border-blue-200",
+const statusVariant: Record<string, "success" | "warning" | "info"> = {
+  ready: "success",
+  pending: "warning",
+  reviewed: "info",
 };
 
-export default function DocumentCard({ id, title, category, doctor, date, status, icon = "📄" }: DocumentCardProps) {
+export default function DocumentCard({ id, title, category, doctor, date, status, icon, loading }: DocumentCardProps) {
+  if (loading) {
+    return (
+      <Card className="p-5">
+        <div className="h-4 w-3/4 rounded bg-border animate-pulse" />
+        <div className="mt-2 h-3 w-1/2 rounded bg-border animate-pulse" />
+      </Card>
+    );
+  }
+
   return (
-    <Link
-      href={`/patient/records/${id}`}
-      className="group block rounded-2xl border border-[#eef2f6] bg-white p-5 hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
-    >
-      <div className="flex items-start gap-3 mb-3">
-        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#f0f4f9] text-lg group-hover:bg-[#e8f0fe] transition-colors">
-          {icon}
-        </span>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-[#1a2a3a] group-hover:text-[#0b3b5c] transition-colors line-clamp-1">
-            {title}
-          </p>
-          <p className="text-xs text-[#6b7f94] mt-0.5">{category}</p>
+    <Link href={`/patient/records/${id}`} className="group block">
+      <Card variant="interactive" className="p-5">
+        <div className="mb-3 flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-primary ring-1 ring-border transition-colors group-hover:bg-surface-hover motion-gpu">
+            {typeof icon === "string" ? <span className="text-lg">{icon}</span> : icon || <FileText className="h-5 w-5" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-1 text-[0.9375rem] font-semibold tracking-tight text-text-primary transition-colors group-hover:text-primary">
+              {title}
+            </p>
+            <p className="mt-0.5 text-xs text-text-muted">{category}</p>
+          </div>
+          <Badge variant={statusVariant[status]} size="sm">
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </Badge>
         </div>
-        <span className={`flex-shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${statusStyles[status]}`}>
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-      </div>
-      <div className="flex items-center justify-between pt-2 border-t border-[#f0f4f9]">
-        <p className="text-xs text-[#6b7f94] truncate">{doctor}</p>
-        <p className="text-[10px] text-[#6b7f94] flex-shrink-0">{date}</p>
-      </div>
+        <div className="flex items-center justify-between border-t border-border pt-3">
+          <p className="truncate text-xs text-text-muted">{doctor}</p>
+          <p className="shrink-0 text-[0.6875rem] font-medium tracking-wide text-text-muted">{date}</p>
+        </div>
+      </Card>
     </Link>
   );
 }

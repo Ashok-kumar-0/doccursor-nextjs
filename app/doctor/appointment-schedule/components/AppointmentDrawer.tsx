@@ -36,7 +36,7 @@ export function AppointmentDrawer({
 }: {
   appointment: Appointment | null;
   onStatusChange: (status: AppointmentStatus) => void;
-  onOpenWorkspace: () => void;
+  onOpenWorkspace: (appointmentId: string) => void;
 }) {
   return (
     <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
@@ -175,7 +175,7 @@ export function AppointmentDrawer({
               <ActionButton
                 icon={faStethoscope}
                 variant="primary"
-                onClick={onOpenWorkspace}
+                onClick={() => onOpenWorkspace(appointment.id)}
               >
                 Open Clinical Workspace
               </ActionButton>

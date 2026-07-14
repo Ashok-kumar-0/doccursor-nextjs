@@ -26,15 +26,15 @@ export default function CareProgramCard({
   icon,
 }: CareProgramCardProps) {
   return (
-    <div className="rounded-2xl border border-[#eef2f6] bg-white p-5 hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5">
+    <div className="rounded-2xl border border-border bg-card p-5 hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f0f4f9] text-lg">
-            <i className={`text-[18px] ${icon}`}></i>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-subtle text-lg">
+            {icon}
           </span>
           <div>
-            <p className="text-sm font-semibold text-[#1a2a3a]">{name}</p>
-            <p className="text-xs text-[#6b7f94]">{description}</p>
+            <p className="text-sm font-semibold text-text-primary">{name}</p>
+            <p className="text-xs text-text-muted">{description}</p>
           </div>
         </div>
         <span
@@ -49,25 +49,25 @@ export default function CareProgramCard({
       {/* Progress */}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-xs text-[#6b7f94]">Progress</span>
-          <span className="text-xs font-semibold text-[#0b3b5c]">{progress}%</span>
+          <span className="text-xs text-text-muted">Progress</span>
+          <span className="text-xs font-semibold text-primary">{progress}%</span>
         </div>
-        <div className="h-1.5 rounded-full bg-[#eef2f6] overflow-hidden">
+        <div className="h-1.5 rounded-full bg-border overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#0b3b5c] to-[#2a7aaa] transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-[#f0f4f9]">
+      <div className="flex items-center justify-between pt-2 border-t border-surface-subtle">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">Next Milestone</p>
-          <p className="text-xs font-medium text-[#1a2a3a] truncate">{nextMilestone}</p>
+          <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">Next Milestone</p>
+          <p className="text-xs font-medium text-text-primary truncate">{nextMilestone}</p>
         </div>
         <div className="flex-shrink-0 text-right ml-3">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">Doctor</p>
-          <p className="text-xs font-medium text-[#1a2a3a] truncate">{doctor}</p>
+          <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">Doctor</p>
+          <p className="text-xs font-medium text-text-primary truncate">{doctor}</p>
         </div>
       </div>
     </div>

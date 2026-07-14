@@ -29,16 +29,16 @@ export default function TreatmentCard({
   return (
     <Link
       href={`/patient/treatments/${id}`}
-      className="group block rounded-2xl border border-[#eef2f6] bg-white p-5 hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+      className="group block rounded-2xl border border-border bg-card p-5 hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-[#f0f4f9] text-xl group-hover:bg-[#e8f0fe] transition-colors">
-            <span className={`text-xl flex-shrink-0 ${icon}`}></span>
+          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-xl group-hover:bg-surface-hover transition-colors">
+            {icon}
           </span>
           <div>
-            <p className="text-sm font-semibold text-[#1a2a3a] group-hover:text-[#0b3b5c] transition-colors">{name}</p>
-            <p className="text-xs text-[#6b7f94]">{doctor}</p>
+            <p className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">{name}</p>
+            <p className="text-xs text-text-muted">{doctor}</p>
           </div>
         </div>
         <span className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider ${statusStyles[status]}`}>
@@ -48,36 +48,36 @@ export default function TreatmentCard({
 
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">Started</p>
-          <p className="text-xs font-medium text-[#1a2a3a]">{startDate}</p>
+          <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">Started</p>
+          <p className="text-xs font-medium text-text-primary">{startDate}</p>
         </div>
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">Stage</p>
-          <p className="text-xs font-medium text-[#1a2a3a]">{currentStage}</p>
+          <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">Stage</p>
+          <p className="text-xs font-medium text-text-primary">{currentStage}</p>
         </div>
       </div>
 
       {/* Progress ring + bar */}
-      <div className="flex items-center gap-3 pt-3 border-t border-[#f0f4f9]">
+      <div className="flex items-center gap-3 pt-3 border-t border-surface-subtle">
         <div className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center">
           <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 48 48">
-            <circle cx="24" cy="24" r="22" fill="none" stroke="#eef2f6" strokeWidth="3" />
+            <circle cx="24" cy="24" r="22" fill="none" stroke="var(--color-border)" strokeWidth="3" />
             <circle
               cx="24" cy="24" r="22"
-              fill="none" stroke="#0b3b5c" strokeWidth="3"
+              fill="none" stroke="var(--color-primary)" strokeWidth="3"
               strokeDasharray={circumference}
               strokeDashoffset={offset}
               strokeLinecap="round"
               className="transition-all duration-700"
             />
           </svg>
-          <span className="text-[10px] font-bold text-[#0b3b5c]">{progress}%</span>
+          <span className="text-[10px] font-bold text-primary">{progress}%</span>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium text-[#1a2a3a] truncate">{currentStage}</p>
-          <p className="text-[10px] text-[#6b7f94]">Current stage</p>
+          <p className="text-xs font-medium text-text-primary truncate">{currentStage}</p>
+          <p className="text-[10px] text-text-muted">Current stage</p>
         </div>
-        <span className="text-xs text-[#6b7f94] group-hover:text-[#0b3b5c] transition-colors">→</span>
+        <span className="text-xs text-text-muted group-hover:text-primary transition-colors">→</span>
       </div>
     </Link>
   );

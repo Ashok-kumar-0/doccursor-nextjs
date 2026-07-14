@@ -38,19 +38,19 @@ export default function InsuranceClaimDetail() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
-      <Link href="/patient/insurance" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"><span>←</span><span>Back to Insurance</span></Link>
+      <Link href="/patient/insurance" className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"><span>←</span><span>Back to Insurance</span></Link>
 
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3b5c] to-[#1a5a7a] p-6 sm:p-8 text-white shadow-xl mb-6">
-        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-6 sm:p-8 text-on-primary shadow-xl mb-6">
+        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-card/5" />
         <div className="relative">
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-white/60">Claim</span>
+                <span className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Claim</span>
                 <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300 border border-emerald-400/30">{claim.status}</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{claim.claimId}</h1>
-              <p className="text-white/70 text-sm mt-1">{claim.policy} · {claim.date}</p>
+              <p className="text-on-primary/70 text-sm mt-1">{claim.policy} · {claim.date}</p>
             </div>
             <span className="text-2xl sm:text-3xl font-bold">{claim.amount}</span>
           </div>
@@ -69,7 +69,7 @@ export default function InsuranceClaimDetail() {
                   </div>
                   <div className="flex-1 min-w-0 pt-0.5">
                     <p className="text-sm font-semibold text-emerald-700">{s.label}</p>
-                    <p className="text-xs text-[#6b7f94]">{s.date}</p>
+                    <p className="text-xs text-text-muted">{s.date}</p>
                   </div>
                 </div>
               ))}
@@ -79,12 +79,12 @@ export default function InsuranceClaimDetail() {
           <SectionCard title="Coverage Analysis" subtitle="Service breakdown">
             <div className="space-y-2">
               {claim.items.map((item) => (
-                <div key={item.service} className="rounded-xl border border-[#eef2f6] p-4">
-                  <p className="text-sm font-semibold text-[#1a2a3a] mb-2">{item.service}</p>
+                <div key={item.service} className="rounded-xl border border-border p-4">
+                  <p className="text-sm font-semibold text-text-primary mb-2">{item.service}</p>
                   <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div><span className="text-[10px] text-[#6b7f94] block">Charged</span><span className="font-medium">{item.charged}</span></div>
-                    <div><span className="text-[10px] text-[#6b7f94] block">Covered</span><span className="font-medium text-emerald-600">{item.covered}</span></div>
-                    <div><span className="text-[10px] text-[#6b7f94] block">Your Cost</span><span className="font-medium text-[#1a2a3a]">{item.yourCost}</span></div>
+                    <div><span className="text-[10px] text-text-muted block">Charged</span><span className="font-medium">{item.charged}</span></div>
+                    <div><span className="text-[10px] text-text-muted block">Covered</span><span className="font-medium text-emerald-600">{item.covered}</span></div>
+                    <div><span className="text-[10px] text-text-muted block">Your Cost</span><span className="font-medium text-text-primary">{item.yourCost}</span></div>
                   </div>
                 </div>
               ))}
@@ -95,26 +95,26 @@ export default function InsuranceClaimDetail() {
         <div className="space-y-6">
           <SectionCard title="Summary" subtitle="Claim details">
             <div className="space-y-3">
-              <div><p className="text-[10px] font-medium uppercase text-[#6b7f94]">Claim ID</p><p className="text-sm font-medium">{claim.claimId}</p></div>
-              <div><p className="text-[10px] font-medium uppercase text-[#6b7f94]">Policy</p><p className="text-sm font-medium">{claim.policy}</p></div>
-              <div><p className="text-[10px] font-medium uppercase text-[#6b7f94]">Date Filed</p><p className="text-sm font-medium">{claim.date}</p></div>
-              <div><p className="text-[10px] font-medium uppercase text-[#6b7f94]">Description</p><p className="text-sm text-[#4a5b6e]">{claim.description}</p></div>
+              <div><p className="text-[10px] font-medium uppercase text-text-muted">Claim ID</p><p className="text-sm font-medium">{claim.claimId}</p></div>
+              <div><p className="text-[10px] font-medium uppercase text-text-muted">Policy</p><p className="text-sm font-medium">{claim.policy}</p></div>
+              <div><p className="text-[10px] font-medium uppercase text-text-muted">Date Filed</p><p className="text-sm font-medium">{claim.date}</p></div>
+              <div><p className="text-[10px] font-medium uppercase text-text-muted">Description</p><p className="text-sm text-text-secondary">{claim.description}</p></div>
             </div>
           </SectionCard>
 
           <SectionCard title="Supporting Documents" subtitle={`${claim.documents.length} files`}>
             <div className="space-y-2">
               {claim.documents.map((d) => (
-                <div key={d.name} className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3 hover:shadow-md transition-all cursor-pointer">
+                <div key={d.name} className="flex items-center gap-3 rounded-xl border border-border p-3 hover:shadow-md transition-all cursor-pointer">
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-sm font-semibold text-rose-600">{d.type}</span>
-                  <div className="flex-1 min-w-0"><p className="text-xs font-medium text-[#1a2a3a] truncate">{d.name}</p></div>
-                  <button className="text-xs font-medium text-[#0b3b5c] hover:underline">↓</button>
+                  <div className="flex-1 min-w-0"><p className="text-xs font-medium text-text-primary truncate">{d.name}</p></div>
+                  <button className="text-xs font-medium text-primary hover:underline">↓</button>
                 </div>
               ))}
             </div>
           </SectionCard>
 
-          <button className="w-full rounded-xl bg-[#0b3b5c] px-5 py-3 text-sm font-medium text-white hover:bg-[#0e4a6e] transition-colors shadow-md">Download All</button>
+          <button className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-on-primary hover:bg-primary-hover transition-colors shadow-md">Download All</button>
         </div>
       </div>
     </div>

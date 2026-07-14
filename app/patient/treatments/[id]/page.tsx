@@ -89,31 +89,31 @@ export default function TreatmentDetail() {
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       <Link
         href="/patient/treatments"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"
       >
         <span>←</span>
         <span>Back to Treatments</span>
       </Link>
 
       {/* Treatment Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3b5c] to-[#1a5a7a] p-6 sm:p-8 text-white shadow-xl mb-6">
-        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5" />
-        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-white/5" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-6 sm:p-8 text-on-primary shadow-xl mb-6">
+        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-card/5" />
+        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-card/5" />
         <div className="relative">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             <div className="flex items-center gap-4">
-              <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl">
+              <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-card/15 text-2xl">
                 {tx.icon}
               </span>
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-white/60">{tx.department}</span>
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">{tx.department}</span>
                   <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300 border border-emerald-400/30">
                     {tx.status}
                   </span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{tx.name}</h1>
-                <p className="mt-1 text-white/70 text-sm">{tx.doctor}</p>
+                <p className="mt-1 text-on-primary/70 text-sm">{tx.doctor}</p>
               </div>
             </div>
             {/* Progress ring */}
@@ -131,12 +131,12 @@ export default function TreatmentDetail() {
                 </svg>
                 <div className="text-center">
                   <span className="text-lg sm:text-xl font-bold block leading-none">{tx.progress}%</span>
-                  <span className="text-[8px] font-medium uppercase tracking-wider text-white/60">Progress</span>
+                  <span className="text-[8px] font-medium uppercase tracking-wider text-on-primary/60">Progress</span>
                 </div>
               </div>
             </div>
           </div>
-          <p className="mt-3 text-white/60 text-xs">Started {tx.startDate}</p>
+          <p className="mt-3 text-on-primary/60 text-xs">Started {tx.startDate}</p>
         </div>
       </div>
 
@@ -147,21 +147,21 @@ export default function TreatmentDetail() {
           <SectionCard title="Treatment Overview" subtitle="Purpose, diagnosis, and expected outcomes">
             <div className="space-y-4">
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94] mb-1">Purpose</p>
-                <p className="text-sm text-[#4a5b6e] leading-relaxed">{tx.purpose}</p>
+                <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted mb-1">Purpose</p>
+                <p className="text-sm text-text-secondary leading-relaxed">{tx.purpose}</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-xl bg-[#fafcff] border border-[#eef2f6] p-3">
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">Diagnosis</p>
-                  <p className="text-xs text-[#4a5b6e] mt-1">{tx.diagnosis}</p>
+                <div className="rounded-xl bg-card-muted border border-border p-3">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">Diagnosis</p>
+                  <p className="text-xs text-text-secondary mt-1">{tx.diagnosis}</p>
                 </div>
-                <div className="rounded-xl bg-[#fafcff] border border-[#eef2f6] p-3">
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">Expected Outcome</p>
-                  <p className="text-xs text-[#4a5b6e] mt-1">{tx.expectedOutcome}</p>
+                <div className="rounded-xl bg-card-muted border border-border p-3">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">Expected Outcome</p>
+                  <p className="text-xs text-text-secondary mt-1">{tx.expectedOutcome}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-xs text-[#6b7f94]">
-                <span className="font-medium text-[#1a2a3a]">Estimated Duration:</span> {tx.estimatedDuration}
+              <div className="flex items-center gap-2 text-xs text-text-muted">
+                <span className="font-medium text-text-primary">Estimated Duration:</span> {tx.estimatedDuration}
               </div>
             </div>
           </SectionCard>
@@ -200,10 +200,10 @@ export default function TreatmentDetail() {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Next Actions — always visible */}
-          <div className="rounded-2xl bg-gradient-to-br from-[#f8faff] to-[#eef4fa] border border-[#d0e4f5] p-5">
+          <div className="rounded-2xl bg-gradient-to-br from-card-muted to-surface-active border border-border-soft-blue p-5">
             <div className="flex items-center gap-2 mb-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0b3b5c] text-white text-[10px] font-bold">!</span>
-              <span className="text-sm font-semibold text-[#1a2a3a]">Next Actions</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-on-primary text-[10px] font-bold">!</span>
+              <span className="text-sm font-semibold text-text-primary">Next Actions</span>
             </div>
             <div className="space-y-3">
               {tx.nextActions.map((action) => (

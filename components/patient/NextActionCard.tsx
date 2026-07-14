@@ -29,7 +29,7 @@ export default function NextActionCard({ title, description, action, urgency, on
           <p className="text-xs mt-0.5 opacity-80">{description}</p>
           <button
             onClick={onClick}
-            className="mt-2 rounded-lg bg-white/80 px-4 py-1.5 text-xs font-semibold shadow-sm hover:bg-white transition-colors"
+            className="mt-2 rounded-lg bg-card/80 px-4 py-1.5 text-xs font-semibold shadow-sm hover:bg-card transition-colors"
           >
             {action}
           </button>

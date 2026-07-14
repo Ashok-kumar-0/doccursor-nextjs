@@ -57,35 +57,35 @@ export default function RecordDetail() {
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
       <Link
         href="/patient/records"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"
       >
         <span>←</span>
         <span>Back to Medical Records</span>
       </Link>
 
       {/* Record Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3b5c] to-[#1a5a7a] p-6 sm:p-8 text-white shadow-xl mb-6">
-        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5" />
-        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-white/5" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-6 sm:p-8 text-on-primary shadow-xl mb-6">
+        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-card/5" />
+        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-card/5" />
         <div className="relative">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-4">
-              <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl">
+              <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-card/15 text-2xl">
                 {record.icon}
               </span>
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-white/60">{record.category}</span>
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">{record.category}</span>
                   <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300 border border-emerald-400/30">
                     {record.status}
                   </span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{record.title}</h1>
-                <p className="mt-1 text-white/70 text-sm">{record.doctor} · {record.hospital}</p>
+                <p className="mt-1 text-on-primary/70 text-sm">{record.doctor} · {record.hospital}</p>
               </div>
             </div>
           </div>
-          <p className="mt-3 text-white/60 text-xs">{record.date}</p>
+          <p className="mt-3 text-on-primary/60 text-xs">{record.date}</p>
         </div>
       </div>
 
@@ -94,14 +94,14 @@ export default function RecordDetail() {
         <div className="lg:col-span-2 space-y-6">
           {/* Record Summary */}
           <SectionCard title="Record Summary">
-            <div className="rounded-xl bg-[#fafcff] border border-[#eef2f6] p-4">
-              <p className="text-sm text-[#4a5b6e] leading-relaxed">{record.summary}</p>
+            <div className="rounded-xl bg-card-muted border border-border p-4">
+              <p className="text-sm text-text-secondary leading-relaxed">{record.summary}</p>
             </div>
           </SectionCard>
 
           {/* Full Content */}
           <SectionCard title="Full Notes">
-            <div className="text-sm text-[#4a5b6e] leading-relaxed space-y-3">
+            <div className="text-sm text-text-secondary leading-relaxed space-y-3">
               {record.content.split("\n\n").map((para, idx) => (
                 <p key={idx}>{para}</p>
               ))}
@@ -114,19 +114,19 @@ export default function RecordDetail() {
               {record.attachments.map((att) => (
                 <div
                   key={att.name}
-                  className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3 hover:shadow-md transition-shadow cursor-pointer"
+                  className="flex items-center gap-3 rounded-xl border border-border p-3 hover:shadow-md transition-shadow cursor-pointer"
                 >
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-rose-50 text-sm text-rose-600 font-semibold">
                     {att.type}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[#1a2a3a] truncate">{att.name}</p>
-                    <p className="text-xs text-[#6b7f94]">{att.size}</p>
+                    <p className="text-sm font-medium text-text-primary truncate">{att.name}</p>
+                    <p className="text-xs text-text-muted">{att.size}</p>
                   </div>
-                  <button className="flex-shrink-0 rounded-lg bg-[#f0f4f9] px-3 py-1.5 text-xs font-medium text-[#0b3b5c] hover:bg-[#e8f0fe] transition-colors">
+                  <button className="flex-shrink-0 rounded-lg bg-surface-subtle px-3 py-1.5 text-xs font-medium text-primary hover:bg-surface-hover transition-colors">
                     Preview
                   </button>
-                  <button className="flex-shrink-0 rounded-lg bg-[#f0f4f9] px-3 py-1.5 text-xs font-medium text-[#0b3b5c] hover:bg-[#e8f0fe] transition-colors">
+                  <button className="flex-shrink-0 rounded-lg bg-surface-subtle px-3 py-1.5 text-xs font-medium text-primary hover:bg-surface-hover transition-colors">
                     ↓
                   </button>
                 </div>
@@ -136,16 +136,16 @@ export default function RecordDetail() {
 
           {/* Timeline Context */}
           <SectionCard title="Timeline Context" subtitle="Where this record fits in your journey">
-            <div className="flex items-center gap-2 text-xs text-[#6b7f94] mb-3">
+            <div className="flex items-center gap-2 text-xs text-text-muted mb-3">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓</span>
               <span>First Consultation (Mar 2025)</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-[#6b7f94] mb-3">
+            <div className="flex items-center gap-2 text-xs text-text-muted mb-3">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">✓</span>
               <span>Diagnosis & Testing (Feb-Apr 2025)</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-[#1a2a3a] font-medium">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0b3b5c] text-white text-[10px] font-bold">●</span>
+            <div className="flex items-center gap-2 text-xs text-text-primary font-medium">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-on-primary text-[10px] font-bold">●</span>
               <span>Annual Physical & Current Record (Jun 2025)</span>
             </div>
           </SectionCard>
@@ -164,8 +164,8 @@ export default function RecordDetail() {
                 { label: "Created", value: record.date },
               ].map((item) => (
                 <div key={item.label}>
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">{item.label}</p>
-                  <p className="text-sm font-medium text-[#1a2a3a] mt-0.5">{item.value}</p>
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">{item.label}</p>
+                  <p className="text-sm font-medium text-text-primary mt-0.5">{item.value}</p>
                 </div>
               ))}
             </div>
@@ -173,13 +173,13 @@ export default function RecordDetail() {
 
           {/* Actions */}
           <div className="space-y-2">
-            <button className="w-full rounded-xl bg-[#0b3b5c] px-5 py-3 text-sm font-medium text-white hover:bg-[#0e4a6e] transition-colors shadow-md">
+            <button className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-on-primary hover:bg-primary-hover transition-colors shadow-md">
               Download Record
             </button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">
               Print
             </button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">
               Share with Provider
             </button>
           </div>

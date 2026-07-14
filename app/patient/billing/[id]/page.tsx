@@ -30,20 +30,20 @@ export default function InvoiceDetail() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
-      <Link href="/patient/billing" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"><span>←</span><span>Back to Billing</span></Link>
+      <Link href="/patient/billing" className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"><span>←</span><span>Back to Billing</span></Link>
 
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3b5c] to-[#1a5a7a] p-6 sm:p-8 text-white shadow-xl mb-6">
-        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5" />
-        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-white/5" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-6 sm:p-8 text-on-primary shadow-xl mb-6">
+        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-card/5" />
+        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-card/5" />
         <div className="relative">
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-white/60">Invoice</span>
+                <span className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Invoice</span>
                 <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300 border border-emerald-400/30">{inv.status}</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{inv.id}</h1>
-              <p className="text-white/70 text-sm mt-1">{inv.date}</p>
+              <p className="text-on-primary/70 text-sm mt-1">{inv.date}</p>
             </div>
             <span className="text-2xl sm:text-3xl font-bold">{inv.amount}</span>
           </div>
@@ -55,14 +55,14 @@ export default function InvoiceDetail() {
           <SectionCard title="Billing Breakdown" subtitle="Items and charges">
             <div className="space-y-2">
               {inv.items.map((item) => (
-                <div key={item.description} className="flex items-center justify-between rounded-xl border border-[#eef2f6] p-4">
-                  <p className="text-sm font-medium text-[#1a2a3a]">{item.description}</p>
-                  <span className="text-sm font-bold text-[#1a2a3a]">{item.amount}</span>
+                <div key={item.description} className="flex items-center justify-between rounded-xl border border-border p-4">
+                  <p className="text-sm font-medium text-text-primary">{item.description}</p>
+                  <span className="text-sm font-bold text-text-primary">{item.amount}</span>
                 </div>
               ))}
-              <div className="flex items-center justify-between rounded-xl bg-[#fafcff] p-4 border border-[#eef2f6]">
-                <p className="text-sm font-semibold text-[#1a2a3a]">Total</p>
-                <span className="text-lg font-bold text-[#1a2a3a]">{inv.amount}</span>
+              <div className="flex items-center justify-between rounded-xl bg-card-muted p-4 border border-border">
+                <p className="text-sm font-semibold text-text-primary">Total</p>
+                <span className="text-lg font-bold text-text-primary">{inv.amount}</span>
               </div>
             </div>
           </SectionCard>
@@ -70,13 +70,13 @@ export default function InvoiceDetail() {
           <SectionCard title="Payment History" subtitle="Transaction records">
             <div className="space-y-2">
               {inv.payments.map((p) => (
-                <div key={p.date + p.method} className="flex items-center justify-between rounded-xl border border-[#eef2f6] p-4">
+                <div key={p.date + p.method} className="flex items-center justify-between rounded-xl border border-border p-4">
                   <div>
-                    <p className="text-sm font-medium text-[#1a2a3a]">{p.method}</p>
-                    <p className="text-xs text-[#6b7f94]">{p.date}</p>
+                    <p className="text-sm font-medium text-text-primary">{p.method}</p>
+                    <p className="text-xs text-text-muted">{p.date}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-bold text-[#1a2a3a]">{p.amount}</p>
+                    <p className="text-sm font-bold text-text-primary">{p.amount}</p>
                     <span className="text-[10px] font-medium text-emerald-600">{p.status}</span>
                   </div>
                 </div>
@@ -88,25 +88,25 @@ export default function InvoiceDetail() {
         <div className="space-y-6">
           <SectionCard title="Insurance Coverage" subtitle="Cost breakdown">
             <div className="space-y-3">
-              <div className="rounded-xl bg-[#f0f7fc] border border-[#d0e4f5] p-4">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">Covered by Insurance</p>
+              <div className="rounded-xl bg-surface-active border border-border-soft-blue p-4">
+                <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">Covered by Insurance</p>
                 <p className="text-xl font-bold text-emerald-600">{inv.insuranceCovered}</p>
               </div>
-              <div className="rounded-xl bg-[#fafcff] border border-[#eef2f6] p-4">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[#6b7f94]">Your Responsibility</p>
-                <p className="text-xl font-bold text-[#1a2a3a]">{inv.patientResponsibility}</p>
+              <div className="rounded-xl bg-card-muted border border-border p-4">
+                <p className="text-[10px] font-medium uppercase tracking-wider text-text-muted">Your Responsibility</p>
+                <p className="text-xl font-bold text-text-primary">{inv.patientResponsibility}</p>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-[#fafcff] p-3">
-                <span className="text-xs text-[#6b7f94]">Claim Status</span>
+              <div className="flex items-center justify-between rounded-lg bg-card-muted p-3">
+                <span className="text-xs text-text-muted">Claim Status</span>
                 <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-medium text-emerald-700">{inv.claimStatus}</span>
               </div>
             </div>
           </SectionCard>
 
           <div className="space-y-2">
-            <button className="w-full rounded-xl bg-[#0b3b5c] px-5 py-3 text-sm font-medium text-white hover:bg-[#0e4a6e] transition-colors shadow-md">Download Invoice</button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">Print</button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">Submit to Insurance</button>
+            <button className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-on-primary hover:bg-primary-hover transition-colors shadow-md">Download Invoice</button>
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">Print</button>
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">Submit to Insurance</button>
           </div>
         </div>
       </div>

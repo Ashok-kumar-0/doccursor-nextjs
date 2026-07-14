@@ -3,7 +3,7 @@ import BootstrapClient from "@/components/BootstrapClient";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import "@/public/assets/css/style.css";
+// import "@/public/assets/css/style.css";
 import "@/public/assets/plugins/fontawesome/css/all.min.css";
 import "@/public/assets/css/style.css";
 import "@/public/assets/plugins/fontawesome/css/fontawesome.min.css";

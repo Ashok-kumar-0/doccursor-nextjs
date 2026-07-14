@@ -5,7 +5,7 @@ import Link from "next/link";
 import SectionCard from "@/components/patient/SectionCard";
 import DoctorProfileCard from "@/components/patient/DoctorProfileCard";
 import SpecialtyBadge from "@/components/patient/SpecialtyBadge";
-import DoctorStatsCard from "@/components/patient/DoctorStatsCard";
+import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
 import RelatedRecordCard from "@/components/patient/RelatedRecordCard";
 
 const doctorData: Record<string, {
@@ -56,7 +56,7 @@ export default function DoctorDetail() {
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       <Link
         href="/patient/doctors"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"
       >
         <span>←</span>
         <span>Back to My Doctors</span>
@@ -74,16 +74,16 @@ export default function DoctorDetail() {
 
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-3 mt-6 mb-6">
-        <button className="rounded-xl bg-[#0b3b5c] px-6 py-3 text-sm font-medium text-white hover:bg-[#0e4a6e] transition-colors shadow-md">
+        <button className="rounded-xl bg-primary px-6 py-3 text-sm font-medium text-on-primary hover:bg-primary-hover transition-colors shadow-md">
           Book Appointment
         </button>
-        <Link href="/patient/messages/doc-001" className="rounded-xl border border-white/50 bg-white/80 backdrop-blur-sm px-6 py-3 text-sm font-medium text-[#0b3b5c] hover:bg-white transition-colors shadow-sm">
+        <Link href="/patient/messages/doc-001" className="rounded-xl border border-card/50 bg-card/80 backdrop-blur-sm px-6 py-3 text-sm font-medium text-primary hover:bg-card transition-colors shadow-sm">
           Send Message
         </Link>
-        <button className="rounded-xl border border-[#d0dbe8] px-6 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">
+        <button className="rounded-xl border border-border-strong px-6 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">
           View Reports
         </button>
-        <button className="rounded-xl border border-[#d0dbe8] px-6 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">
+        <button className="rounded-xl border border-border-strong px-6 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">
           View Treatment Plan
         </button>
       </div>
@@ -93,7 +93,7 @@ export default function DoctorDetail() {
         <div className="lg:col-span-2 space-y-6">
           {/* About */}
           <SectionCard title="About" subtitle="Professional background">
-            <p className="text-sm text-[#4a5b6e] leading-relaxed">{doc.about}</p>
+            <p className="text-sm text-text-secondary leading-relaxed">{doc.about}</p>
           </SectionCard>
 
           {/* Expertise & Specializations */}
@@ -109,7 +109,7 @@ export default function DoctorDetail() {
           <SectionCard title="Consultation Statistics" subtitle="Practice overview">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {doc.stats.map((s) => (
-                <DoctorStatsCard key={s.label} {...s} />
+                <SummaryMetricCard key={s.label} label={s.label} value={s.value} icon={s.icon} valueSize="lg" iconBg="bg-surface-subtle" />
               ))}
             </div>
           </SectionCard>
@@ -118,24 +118,24 @@ export default function DoctorDetail() {
           <SectionCard title="Patient Reviews" subtitle={`${doc.reviews.length} reviews`}>
             <div className="space-y-3">
               {doc.reviews.map((rev, idx) => (
-                <div key={idx} className="rounded-xl border border-[#eef2f6] p-4">
+                <div key={idx} className="rounded-xl border border-border p-4">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f0f4f9] text-xs font-semibold text-[#0b3b5c]">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-subtle text-xs font-semibold text-primary">
                         {rev.name.split(" ").map((s) => s[0]).join("")}
                       </div>
-                      <p className="text-sm font-semibold text-[#1a2a3a]">{rev.name}</p>
+                      <p className="text-sm font-semibold text-text-primary">{rev.name}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="flex gap-0.5">
                         {Array.from({ length: 5 }).map((_, i) => (
-                          <span key={i} className={`text-[10px] ${i < rev.rating ? "text-amber-400" : "text-[#d0dbe8]"}`}>★</span>
+                          <span key={i} className={`text-[10px] ${i < rev.rating ? "text-amber-400" : "text-border-strong"}`}>★</span>
                         ))}
                       </div>
-                      <span className="text-[10px] text-[#6b7f94]">{rev.date}</span>
+                      <span className="text-[10px] text-text-muted">{rev.date}</span>
                     </div>
                   </div>
-                  <p className="text-sm text-[#4a5b6e] leading-relaxed">{rev.comment}</p>
+                  <p className="text-sm text-text-secondary leading-relaxed">{rev.comment}</p>
                 </div>
               ))}
             </div>
@@ -148,8 +148,8 @@ export default function DoctorDetail() {
           <SectionCard title="Availability" subtitle="Next available slots">
             <div className="space-y-2">
               {["Mon, Jun 16", "Tue, Jun 17", "Wed, Jun 18", "Thu, Jun 19"].map((day) => (
-                <div key={day} className="flex items-center justify-between rounded-lg border border-[#eef2f6] p-3 hover:shadow-sm transition-shadow cursor-pointer">
-                  <span className="text-xs font-medium text-[#1a2a3a]">{day}</span>
+                <div key={day} className="flex items-center justify-between rounded-lg border border-border p-3 hover:shadow-sm transition-shadow cursor-pointer">
+                  <span className="text-xs font-medium text-text-primary">{day}</span>
                   <span className="text-[10px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">3 slots</span>
                 </div>
               ))}

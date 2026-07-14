@@ -1,0 +1,216 @@
+/* Motion Engine — Keyframes, GPU-only animations */
+
+@keyframes motion-shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+@keyframes motion-bounce {
+  0% { transform: translate3d(0, -8px, 0) scale(0.98); }
+  50% { transform: translate3d(0, 0, 0) scale(1.02); }
+  70% { transform: translate3d(0, -2px, 0) scale(1.01); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes motion-pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.02); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes motion-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(11, 59, 92, 0.12); }
+  50% { box-shadow: 0 0 20px 4px rgba(11, 59, 92, 0.12); }
+}
+
+@keyframes motion-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+@keyframes motion-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes motion-ripple {
+  from { transform: scale(0); opacity: 0.35; }
+  to { transform: scale(2.5); opacity: 0; }
+}
+
+@keyframes motion-shimmer {
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
+}
+
+@keyframes motion-progress-indeterminate {
+  0% { transform: translate3d(-100%, 0, 0) scaleX(0.3); }
+  50% { transform: translate3d(30%, 0, 0) scaleX(0.6); }
+  100% { transform: translate3d(100%, 0, 0) scaleX(0.3); }
+}
+
+@keyframes motion-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes motion-slide-up {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes motion-slide-down {
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes motion-scale-in {
+  from { opacity: 0; transform: scale(0.96) translate3d(0, 4px, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes motion-reveal {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.98); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); clip-path: inset(0 0 0% 0); }
+}
+
+@keyframes visual-float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  33% { transform: translate3d(6px, -10px, 0) rotate(1deg); }
+  66% { transform: translate3d(-4px, -6px, 0) rotate(-1deg); }
+}
+@keyframes visual-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+@keyframes visual-float-reverse {
+  0%, 100% { transform: translate3d(0, -4px, 0); }
+  50% { transform: translate3d(0, 4px, 0); }
+}
+@keyframes visual-pulse-soft {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.04); opacity: 0.92; }
+}
+@keyframes visual-shine {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  40% { transform: translateX(220%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+@keyframes visual-gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes visual-heart-beat {
+  0% { transform: scale(1); }
+  14% { transform: scale(1.14); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.14); }
+  70% { transform: scale(1); }
+}
+@keyframes visual-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(11, 59, 92, 0.10), 0 0 12px rgba(42, 122, 170, 0.08); }
+  50% { box-shadow: 0 0 0 8px rgba(11, 59, 92, 0.04), 0 0 24px rgba(42, 122, 170, 0.12); }
+}
+@keyframes visual-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@keyframes visual-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes visual-scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes visual-bounce {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes visual-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Utility classes for motion primitives */
+.motion-will-change {
+  will-change: transform, opacity;
+}
+
+.motion-gpu {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.motion-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Skeleton shimmer base */
+.motion-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-border);
+}
+
+.motion-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+  animation: motion-shimmer 1.6s var(--motion-ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-skeleton::after {
+    animation: none;
+  }
+  .motion-will-change {
+    will-change: auto;
+  }
+}
+
+/* Interaction states */
+.motion-pressable {
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out), opacity var(--motion-duration-fast) var(--motion-ease-standard);
+  transform: translateZ(0);
+}
+
+.motion-pressable:active {
+  transform: scale(0.985) translateZ(0);
+}
+
+.motion-card-interactive {
+  transition: transform var(--motion-duration-normal) var(--motion-ease-out), box-shadow var(--motion-duration-normal) var(--motion-ease-out), border-color var(--motion-duration-normal) var(--motion-ease-standard);
+}
+
+.motion-card-interactive:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Focus ring — accessible, premium */
+.motion-focus-ring:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(11, 59, 92, 0.08);
+}
+
+/* Ripple container */
+.motion-ripple-container {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.motion-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  animation: motion-ripple 600ms var(--motion-ease-out) forwards;
+  opacity: 0.12;
+}

@@ -60,7 +60,7 @@ export default function Conversation() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <Link
         href="/patient/messages"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"
       >
         <span>←</span>
         <span>Back to Messages</span>
@@ -70,33 +70,33 @@ export default function Conversation() {
         {/* Conversation */}
         <div className="lg:col-span-3">
           {/* Header */}
-          <div className="rounded-2xl bg-white border border-[#eef2f6] shadow-sm mb-4">
+          <div className="rounded-2xl bg-card border border-border shadow-sm mb-4">
             <div className="flex items-center gap-4 px-6 py-4">
               <div className="relative flex-shrink-0">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#0b3b5c] to-[#2a7aaa] text-white text-sm font-bold">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-on-primary text-sm font-bold">
                   {conv.doctorName.split(" ").map((s) => s[0]).join("")}
                 </div>
-                <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-400" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-card bg-emerald-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base font-semibold text-[#1a2a3a]">{conv.doctorName}</h2>
+                  <h2 className="text-base font-semibold text-text-primary">{conv.doctorName}</h2>
                   <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700">{conv.status}</span>
                 </div>
-                <p className="text-xs text-[#6b7f94]">{conv.specialty}</p>
+                <p className="text-xs text-text-muted">{conv.specialty}</p>
                 <p className="text-[10px] text-emerald-600 mt-0.5">{conv.lastActive}</p>
               </div>
             </div>
           </div>
 
           {/* Messages */}
-          <div className="rounded-2xl bg-white border border-[#eef2f6] shadow-sm p-4 sm:p-6 mb-4">
+          <div className="rounded-2xl bg-card border border-border shadow-sm p-4 sm:p-6 mb-4">
             <div className="space-y-4">
               {/* Date separator */}
               <div className="flex items-center gap-3 mb-2">
-                <div className="flex-1 h-px bg-[#eef2f6]" />
-                <span className="text-[10px] font-medium text-[#6b7f94]">Today</span>
-                <div className="flex-1 h-px bg-[#eef2f6]" />
+                <div className="flex-1 h-px bg-border" />
+                <span className="text-[10px] font-medium text-text-muted">Today</span>
+                <div className="flex-1 h-px bg-border" />
               </div>
               {conv.messages.map((msg, idx) => (
                 <ChatMessage key={idx} {...msg} />
@@ -119,11 +119,11 @@ export default function Conversation() {
                 { title: "Complete Blood Count", type: "Report", date: "Jun 2, 2025", href: "/patient/reports/rpt-001", icon: "🔬" },
                 { title: "Metformin Prescription", type: "Prescription", date: "May 8, 2025", href: "/patient/prescriptions/rx-001", icon: "💊" },
               ].map((item) => (
-                <Link key={item.title} href={item.href} className="flex items-center gap-3 rounded-xl border border-[#eef2f6] p-3 hover:shadow-md transition-all group">
-                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#f0f4f9] text-sm group-hover:bg-[#e8f0fe] transition-colors">{item.icon}</span>
+                <Link key={item.title} href={item.href} className="flex items-center gap-3 rounded-xl border border-border p-3 hover:shadow-md transition-all group">
+                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-sm group-hover:bg-surface-hover transition-colors">{item.icon}</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-[#1a2a3a] group-hover:text-[#0b3b5c] transition-colors line-clamp-1">{item.title}</p>
-                    <p className="text-[10px] text-[#6b7f94]">{item.type} · {item.date}</p>
+                    <p className="text-xs font-semibold text-text-primary group-hover:text-primary transition-colors line-clamp-1">{item.title}</p>
+                    <p className="text-[10px] text-text-muted">{item.type} · {item.date}</p>
                   </div>
                 </Link>
               ))}

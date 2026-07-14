@@ -20,7 +20,7 @@ type AppointmentCardProps = {
   compact?: boolean;
   onSelect: (appointment: Appointment) => void;
   onDragStart: (appointmentId: string) => void;
-  onOpenWorkspace: () => void;
+  onOpenWorkspace: (appointmentId: string) => void;
 };
 
 export function AppointmentCard({
@@ -109,7 +109,7 @@ export function AppointmentCard({
                   icon={faStethoscope}
                   variant="ghost"
                   className="px-2 py-1.5"
-                  onClick={onOpenWorkspace}
+                  onClick={() => onOpenWorkspace(appointment.id)}
                 >
                   Workspace
                 </ActionButton>

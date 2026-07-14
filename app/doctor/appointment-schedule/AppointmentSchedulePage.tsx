@@ -218,8 +218,14 @@ export default function AppointmentSchedulePage() {
     setDraggedId(null);
   };
 
-  const openWorkspace = () => {
-    window.history.pushState({}, "", "/doctor/workspace");
+  const openWorkspace = (appointmentId?: string) => {
+    const id = appointmentId ?? selectedAppointment?.id;
+    if (!id) return;
+    // Appointment ids from this list are formatted display ids (e.g. "APT-00003"),
+    // but the workspace route expects the raw numeric appointments.id primary key.
+    const numericId = Number(id.replace(/\D/g, ""));
+    if (!numericId) return;
+    window.history.pushState({}, "", `/doctor/workspace?appointmentId=${numericId}`);
     window.dispatchEvent(new Event("doctor:navigate"));
   };
 
@@ -248,7 +254,7 @@ export default function AppointmentSchedulePage() {
               <ActionButton
                 icon={faStethoscope}
                 variant="primary"
-                onClick={openWorkspace}
+                onClick={() => openWorkspace()}
               >
                 Open Clinical Workspace
               </ActionButton>

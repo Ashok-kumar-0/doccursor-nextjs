@@ -117,47 +117,47 @@ export default function PrescriptionDetail() {
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
       <Link
         href="/patient/prescriptions"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7f94] hover:text-[#0b3b5c] transition-colors mb-4"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"
       >
         <span>←</span>
         <span>Back to Prescriptions</span>
       </Link>
 
       {/* Prescription Summary Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3b5c] to-[#1a5a7a] p-6 sm:p-8 text-white shadow-xl mb-6">
-        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/5" />
-        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-white/5" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-6 sm:p-8 text-on-primary shadow-xl mb-6">
+        <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-card/5" />
+        <div className="absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-card/5" />
         <div className="relative">
           <div className="flex items-start gap-4">
-            <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl">
+            <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-card/15 text-2xl">
               💊
             </span>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-white/60">Prescription</span>
+                <span className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Prescription</span>
                 <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300 border border-emerald-400/30">
                   {rx.status}
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{rx.purpose}</h1>
-              <p className="mt-1 text-white/70 text-sm">{rx.doctor} · Issued {rx.issueDate}</p>
+              <p className="mt-1 text-on-primary/70 text-sm">{rx.doctor} · Issued {rx.issueDate}</p>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-white/60">Prescription ID</p>
+              <p className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Prescription ID</p>
               <p className="text-sm font-semibold mt-0.5">{rx.id}</p>
             </div>
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-white/60">Issued</p>
+              <p className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Issued</p>
               <p className="text-sm font-semibold mt-0.5">{rx.issueDate}</p>
             </div>
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-white/60">Duration</p>
+              <p className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Duration</p>
               <p className="text-sm font-semibold mt-0.5">{rx.duration}</p>
             </div>
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-white/60">Medications</p>
+              <p className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Medications</p>
               <p className="text-sm font-semibold mt-0.5">{rx.medications.length}</p>
             </div>
           </div>
@@ -178,12 +178,12 @@ export default function PrescriptionDetail() {
 
           {/* Treatment Instructions */}
           <SectionCard title="Treatment Instructions" subtitle="How to take your medication">
-            <div className="rounded-xl bg-[#fafcff] border border-[#eef2f6] p-4">
+            <div className="rounded-xl bg-card-muted border border-border p-4">
               <div className="flex items-start gap-2 mb-3">
-                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#0b3b5c] text-white text-[10px]">!</span>
-                <p className="text-xs font-semibold text-[#1a2a3a]">Follow these guidelines carefully</p>
+                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary text-on-primary text-[10px]">!</span>
+                <p className="text-xs font-semibold text-text-primary">Follow these guidelines carefully</p>
               </div>
-              <p className="text-sm text-[#4a5b6e] leading-relaxed">{rx.treatmentInstructions}</p>
+              <p className="text-sm text-text-secondary leading-relaxed">{rx.treatmentInstructions}</p>
             </div>
           </SectionCard>
         </div>
@@ -192,13 +192,13 @@ export default function PrescriptionDetail() {
         <div className="space-y-6">
           {/* Actions */}
           <div className="space-y-2">
-            <button className="w-full rounded-xl bg-[#0b3b5c] px-5 py-3 text-sm font-medium text-white hover:bg-[#0e4a6e] transition-colors shadow-md">
+            <button className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-medium text-on-primary hover:bg-primary-hover transition-colors shadow-md">
               Download Prescription
             </button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">
               Request Refill
             </button>
-            <button className="w-full rounded-xl border border-[#d0dbe8] px-5 py-3 text-sm font-medium text-[#4a5b6e] hover:bg-[#f0f4f9] transition-colors">
+            <button className="w-full rounded-xl border border-border-strong px-5 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle transition-colors">
               Set Reminder
             </button>
           </div>
