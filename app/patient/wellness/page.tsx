@@ -1,5 +1,6 @@
 "use client";
 
+import { ReactNode, useEffect, useState } from "react";
 import SectionCard from "@/components/patient/SectionCard";
 import WellnessMetricCard from "@/components/patient/WellnessMetricCard";
 import { BenefitCard } from "@/components/ui/benefit-card";
@@ -9,41 +10,68 @@ import { Badge } from "@/components/ui/badge";
 import { PageTransition } from "@/motion/components/PageTransition";
 import { ScrollReveal } from "@/motion/components/ScrollReveal";
 import { StaggerContainer, StaggerItem } from "@/motion/components/Stagger";
-import { Droplets, Footprints, Leaf, Brain, Trophy, Apple, Dumbbell, Moon, Target } from "lucide-react";
+import PageSkeleton from "@/components/loading/PageSkeleton";
+import { Footprints, Leaf, Apple, Dumbbell, Moon, Target } from "lucide-react";
 import { PremiumBackdrop } from "@/components/visuals/PremiumBackdrop";
-import { ActivityRings, HealthRings } from "@/components/visuals/ActivityRings";
+import { HealthRings } from "@/components/visuals/ActivityRings";
+import { fetchWellness } from "../api";
+import { usePatientId } from "../usePatientId";
 
-const scores = [
-  { label: "Health Score", value: "Very Good", score: 87, icon: "❤️", color: "var(--color-primary)" },
-  { label: "Wellness Score", value: "Good", score: 78, icon: "🌿", color: "var(--color-accent)" },
-  { label: "Activity Score", value: "Moderate", score: 72, icon: "🏃", color: "var(--color-warning)" },
-  { label: "Sleep Score", value: "Fair", score: 65, icon: "😴", color: "var(--color-info)" },
-];
+type ScoreEntry = { score: number; value: string } | null;
 
-const dailyRecs = [
-  { icon: <Droplets className="h-5 w-5" />, title: "Drink More Water", desc: "You've had 4 cups today. Aim for 8.", badge: "Hydration" },
-  { icon: <Footprints className="h-5 w-5" />, title: "Take a Walk", desc: "6,200 steps so far. Target: 10,000.", badge: "5 day streak" },
-  { icon: <Leaf className="h-5 w-5" />, title: "Eat Greens", desc: "Add a serving of leafy greens to dinner.", badge: "Nutrition" },
-  { icon: <Brain className="h-5 w-5" />, title: "5 Min Meditation", desc: "Stress level is slightly elevated today.", badge: "Mindfulness" },
-];
+type WellnessData = {
+  scores: { health: ScoreEntry; wellness: ScoreEntry; activity: ScoreEntry; sleep: ScoreEntry };
+  weekly_activity: Array<{ day: string; value: number; label: string }>;
+  weekly_activity_avg: number;
+  challenges: Array<{ icon: string; title: string; progress: number; status: string }>;
+  daily_recommendations: Array<{ title: string; desc: string; badge: string }>;
+};
 
-const challenges = [
-  { icon: "🚶", title: "Walk 10,000 Steps", progress: 62, days: "5 day streak", color: "bg-emerald-100 text-emerald-700" },
-  { icon: "💧", title: "Hydration Goal", progress: 50, days: "3 day streak", color: "bg-blue-100 text-blue-700" },
-  { icon: "😴", title: "Sleep 8 Hours", progress: 75, days: "4 day streak", color: "bg-purple-100 text-purple-700" },
-];
-
-const weeklyActivity = [
-  { day: "Mon", value: 45, label: "45 min" },
-  { day: "Tue", value: 60, label: "60 min" },
-  { day: "Wed", value: 30, label: "30 min" },
-  { day: "Thu", value: 55, label: "55 min" },
-  { day: "Fri", value: 40, label: "40 min" },
-  { day: "Sat", value: 70, label: "70 min" },
-  { day: "Sun", value: 20, label: "20 min" },
-];
+const recIcon: Record<string, ReactNode> = {
+  Activity: <Footprints className="h-5 w-5" />,
+  Sleep: <Moon className="h-5 w-5" />,
+  Nutrition: <Leaf className="h-5 w-5" />,
+};
 
 export default function WellnessDashboard() {
+  const patientId = usePatientId();
+  const [data, setData] = useState<WellnessData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!patientId) return;
+    let isCancelled = false;
+    setIsLoading(true);
+    fetchWellness(patientId)
+      .then((result) => {
+        if (!isCancelled) setData(result as WellnessData);
+      })
+      .finally(() => {
+        if (!isCancelled) setIsLoading(false);
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, [patientId]);
+
+  if (isLoading || !data) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageSkeleton />
+      </div>
+    );
+  }
+
+  const scores = [
+    data.scores.health && { label: "Health Score", ...data.scores.health, icon: "❤️", color: "var(--color-primary)" },
+    data.scores.wellness && { label: "Wellness Score", ...data.scores.wellness, icon: "🌿", color: "var(--color-accent)" },
+    data.scores.activity && { label: "Activity Score", ...data.scores.activity, icon: "🏃", color: "var(--color-warning)" },
+    // no sleep_logs yet for this patient -> omitted rather than faked
+    data.scores.sleep && { label: "Sleep Score", ...data.scores.sleep, icon: "😴", color: "var(--color-info)" },
+  ].filter(Boolean) as Array<{ label: string; score: number; value: string; icon: string; color: string }>;
+
+  const maxActivity = Math.max(...data.weekly_activity.map((d) => d.value), 1);
+
   return (
     <PageTransition>
       <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 py-5 pb-24 sm:max-w-6xl sm:px-6 lg:px-8 sm:gap-6 sm:pb-6">
@@ -56,7 +84,7 @@ export default function WellnessDashboard() {
                 <p className="text-[0.9375rem] leading-relaxed text-text-muted">Daily insights, streaks and gentle nudges for a healthier you.</p>
               </div>
               <div className="hidden sm:block">
-                <HealthRings score={84} />
+                <HealthRings score={data.scores.wellness?.score ?? data.scores.health?.score ?? 0} />
               </div>
             </div>
           </div>
@@ -71,10 +99,16 @@ export default function WellnessDashboard() {
         </StaggerContainer>
 
         <ScrollReveal>
-          <SectionCard title="Daily Recommendations" subtitle="Personalized for you today">
+          <SectionCard title="Daily Recommendations" subtitle="Based on today's activity">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {dailyRecs.map((r) => (
-                <BenefitCard key={r.title} icon={r.icon} title={r.title} description={r.desc} badge={r.badge} />
+              {data.daily_recommendations.map((r) => (
+                <BenefitCard
+                  key={r.title}
+                  icon={recIcon[r.badge] ?? <Apple className="h-5 w-5" />}
+                  title={r.title}
+                  description={r.desc}
+                  badge={r.badge}
+                />
               ))}
             </div>
           </SectionCard>
@@ -85,38 +119,44 @@ export default function WellnessDashboard() {
             <ScrollReveal>
               <SectionCard title="Weekly Activity Trend" subtitle="Your physical activity this week">
                 <div className="flex h-32 items-end justify-between gap-2 pt-4">
-                  {weeklyActivity.map((d) => (
+                  {data.weekly_activity.map((d) => (
                     <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
-                      <div className="w-full rounded-t-lg bg-gradient-to-t from-primary to-accent" style={{ height: `${d.value}%`, minHeight: "12px" }} />
+                      <div
+                        className="w-full rounded-t-lg bg-gradient-to-t from-primary to-accent"
+                        style={{ height: `${Math.max((d.value / maxActivity) * 100, d.value > 0 ? 8 : 0)}%`, minHeight: d.value > 0 ? "12px" : "0" }}
+                      />
                       <span className="text-[10px] font-medium text-text-muted">{d.day}</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-3 flex gap-2">
-                  <Badge variant="neutral" size="sm">Avg 46 min</Badge>
-                  <Badge variant="success" size="sm">+12% vs last week</Badge>
+                  <Badge variant="neutral" size="sm">Avg {Math.round(data.weekly_activity_avg)} min</Badge>
                 </div>
               </SectionCard>
             </ScrollReveal>
 
             <ScrollReveal>
-              <SectionCard title="Wellness Challenges" subtitle="Health goals & streaks">
+              <SectionCard title="Wellness Challenges" subtitle="Your active health goals">
                 <div className="space-y-3">
-                  {challenges.map((c) => (
-                    <Card key={c.title} className="p-4">
-                      <div className="mb-2 flex items-center gap-3">
-                        <span className="text-lg">{c.icon}</span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold tracking-tight">{c.title}</p>
-                          <Badge variant="premium" size="sm" className="mt-0.5">{c.days}</Badge>
+                  {data.challenges.length === 0 ? (
+                    <p className="text-xs text-text-muted px-1">No active goals yet — set one from Health Goals.</p>
+                  ) : (
+                    data.challenges.map((c) => (
+                      <Card key={c.title} className="p-4">
+                        <div className="mb-2 flex items-center gap-3">
+                          <span className="text-lg">{c.icon}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold tracking-tight">{c.title}</p>
+                            <Badge variant="premium" size="sm" className="mt-0.5">{c.status}</Badge>
+                          </div>
+                          <span className="text-sm font-bold text-primary">{c.progress}%</span>
                         </div>
-                        <span className="text-sm font-bold text-primary">{c.progress}%</span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-border">
-                        <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${c.progress}%` }} />
-                      </div>
-                    </Card>
-                  ))}
+                        <div className="h-2 overflow-hidden rounded-full bg-border">
+                          <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${c.progress}%` }} />
+                        </div>
+                      </Card>
+                    ))
+                  )}
                 </div>
               </SectionCard>
             </ScrollReveal>
@@ -140,13 +180,13 @@ export default function WellnessDashboard() {
               </div>
             </SectionCard>
 
+            {/* No reward/achievement system exists yet on the backend -- kept as a static teaser */}
             <Card className="p-5">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 text-amber-600"><Trophy className="h-4 w-4" /></div>
-                <p className="text-sm font-semibold">5 day streak!</p>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-text-muted">You have maintained your walking goal for 5 days. Keep going to unlock a reward.</p>
-              <Button variant="secondary" size="sm" className="mt-3 w-full rounded-xl">View Rewards</Button>
+              <p className="text-sm font-semibold">Keep it up!</p>
+              <p className="mt-2 text-xs leading-relaxed text-text-muted">Stay consistent with your goals above to build toward future rewards.</p>
+              <Button variant="secondary" size="sm" className="mt-3 w-full rounded-xl" disabled>
+                Rewards coming soon
+              </Button>
             </Card>
           </div>
         </div>

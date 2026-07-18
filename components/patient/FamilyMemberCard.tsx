@@ -6,7 +6,7 @@ interface FamilyMemberCardProps {
   id: string;
   name: string;
   relationship: string;
-  age: number;
+  age?: number;
   bloodGroup: string;
   healthSummary: string;
 }
@@ -28,7 +28,7 @@ export default function FamilyMemberCard({ id, name, relationship, age, bloodGro
               <p className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">{name}</p>
               <p className="text-xs text-primary font-medium">{relationship}</p>
             </div>
-            <span className="text-[10px] font-medium text-text-muted">{age} yrs · {bloodGroup}</span>
+            <span className="text-[10px] font-medium text-text-muted">{age ?? "-"} yrs · {bloodGroup || "-"}</span>
           </div>
           <p className="text-xs text-text-muted mt-2 line-clamp-2">{healthSummary}</p>
         </div>

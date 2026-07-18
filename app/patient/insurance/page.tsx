@@ -1,19 +1,30 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
 import InsuranceCard from "@/components/patient/InsuranceCard";
 import ClaimStatusCard from "@/components/patient/ClaimStatusCard";
 import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
+import InsuranceSkeleton from "@/components/loading/InsuranceSkeleton";
 import { ShieldCheck } from "lucide-react";
+import { fetchInsurance } from "../api";
+import { usePatientId } from "../usePatientId";
 
-const policies = [
-  { provider: "Aetna Health", policyType: "Gold Plus PPO", coverage: "$500,000", expiry: "Dec 31, 2025", status: "active" as const },
-  { provider: "DentalCare", policyType: "Dental Premium", coverage: "$50,000", expiry: "Dec 31, 2025", status: "active" as const },
-  { provider: "VisionGuard", policyType: "Vision Basic", coverage: "$10,000", expiry: "Mar 15, 2025", status: "expiring" as const },
-];
+type RawPolicy = {
+  id: number;
+  provider_name: string;
+  policy_number: string;
+  group_number: string | null;
+  coverage_type: string | null;
+  plan_type: "primary" | "secondary";
+  valid_to: string | null;
+  status: "active" | "expired" | "inactive";
+};
 
+// No claims / coverage-percentage / deductible-usage endpoint exists yet --
+// those three sections stay illustrative until a claims controller is added.
 const claims = [
   { claimId: "CLM-2025-001", policy: "Gold Plus PPO", amount: "$150.00", status: "approved" as const, date: "Jun 13, 2025" },
   { claimId: "CLM-2025-002", policy: "Gold Plus PPO", amount: "$85.00", status: "approved" as const, date: "Jun 2, 2025" },
@@ -30,17 +41,55 @@ const coverageItems = [
   { label: "Mental Health", covered: "90%", icon: "🧠" },
 ];
 
+const formatDate = (value?: string | null) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+};
+
 export default function InsuranceCenter() {
+  const patientId = usePatientId();
+  const [rawPolicies, setRawPolicies] = useState<RawPolicy[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!patientId) return;
+    let isCancelled = false;
+    setIsLoading(true);
+    fetchInsurance(patientId)
+      .then((rows) => {
+        if (!isCancelled) setRawPolicies(rows as RawPolicy[]);
+      })
+      .finally(() => {
+        if (!isCancelled) setIsLoading(false);
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, [patientId]);
+
+  const policies = rawPolicies.map((p) => ({
+    id: p.id,
+    provider: p.provider_name,
+    policyType: p.coverage_type ?? (p.plan_type === "primary" ? "Primary Plan" : "Secondary Plan"),
+    coverage: `Policy #${p.policy_number}`,
+    expiry: formatDate(p.valid_to),
+    status: (p.status === "active" ? "active" : "expiring") as "active" | "expiring",
+  }));
+
+  if (isLoading) return <InsuranceSkeleton />;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader title="Insurance Center" description="Manage your policies, claims, and coverage" icon={<ShieldCheck />} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {[
-          { label: "Active Policies", value: 2, icon: "🛡️" },
-          { label: "Claims Submitted", value: 4, icon: "📄" },
-          { label: "Approved", value: 2, icon: "✓", color: "text-emerald-600" },
-          { label: "Pending Review", value: 2, icon: "⏳", color: "text-amber-600" },
+          { label: "Active Policies", value: policies.filter((p) => p.status === "active").length, icon: "🛡️" },
+          { label: "Claims Submitted", value: claims.length, icon: "📄" },
+          { label: "Approved", value: claims.filter((c) => c.status === "approved").length, icon: "✓", color: "text-emerald-600" },
+          { label: "Pending Review", value: claims.filter((c) => c.status !== "approved").length, icon: "⏳", color: "text-amber-600" },
         ].map((m) => (
           <SummaryMetricCard key={m.label} label={m.label} value={m.value} icon={m.icon} color={m.color} />
         ))}
@@ -50,7 +99,7 @@ export default function InsuranceCenter() {
         <div className="lg:col-span-2 space-y-6">
           <SectionCard title="Insurance Policies" subtitle="Your active plans">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {policies.map((p) => <InsuranceCard key={p.provider} {...p} />)}
+              {policies.map((p) => <InsuranceCard key={p.id} {...p} />)}
             </div>
           </SectionCard>
 

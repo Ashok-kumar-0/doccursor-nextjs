@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import api from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import SectionCard from "@/components/patient/SectionCard";
@@ -18,37 +19,81 @@ const tabs = [
   { label: "Rescheduled", value: "rescheduled" },
 ];
 
-const appointmentsData = [
-  { id: "apt-001", doctor: "Dr. Sarah Chen", specialty: "Internal Medicine", date: "Jun 13, 2025", time: "10:00 AM", location: "City Medical Center · Suite 210", type: "Annual Physical", status: "confirmed" as const },
-  { id: "apt-002", doctor: "Dr. Michael Park", specialty: "Cardiology", date: "Jun 24, 2025", time: "2:30 PM", location: "Heart & Vascular Institute · Floor 3", type: "Hypertension Follow-up", status: "confirmed" as const },
-  { id: "apt-003", doctor: "Dr. Anna Rivera", specialty: "Physical Therapy", date: "Jul 8, 2025", time: "11:15 AM", location: "Rehab Center · Room 108", type: "PT Session 6", status: "confirmed" as const },
-  { id: "apt-004", doctor: "Dr. Emily Torres", specialty: "Nutrition", date: "Jul 15, 2025", time: "9:00 AM", location: "Wellness Center · Suite 50", type: "Initial Consultation", status: "confirmed" as const },
-  { id: "apt-005", doctor: "Dr. Sarah Chen", specialty: "Internal Medicine", date: "Jun 2, 2025", time: "9:30 AM", location: "City Medical Center · Suite 210", type: "Follow-up: Lab Results", status: "completed" as const },
-  { id: "apt-006", doctor: "Dr. Michael Park", specialty: "Cardiology", date: "May 20, 2025", time: "1:00 PM", location: "Heart & Vascular Institute · Floor 3", type: "Cardiology Check-up", status: "completed" as const },
-  { id: "apt-007", doctor: "Dr. Anna Rivera", specialty: "Physical Therapy", date: "May 12, 2025", time: "11:00 AM", location: "Rehab Center · Room 108", type: "PT Session 4", status: "completed" as const },
-  { id: "apt-008", doctor: "Dr. Sarah Chen", specialty: "Internal Medicine", date: "Apr 28, 2025", time: "10:30 AM", location: "City Medical Center · Suite 210", type: "Diabetes Care Follow-up", status: "completed" as const },
-  { id: "apt-009", doctor: "Dr. Sarah Chen", specialty: "Internal Medicine", date: "May 5, 2025", time: "3:00 PM", location: "City Medical Center · Suite 210", type: "Follow-up: Lab Results", status: "cancelled" as const },
-  { id: "apt-010", doctor: "Dr. Michael Park", specialty: "Cardiology", date: "Jun 10, 2025", time: "11:00 AM", location: "Heart & Vascular Institute · Floor 3", type: "ECG Follow-up", status: "rescheduled" as const },
-];
-
-const daysInMonth = Array.from({ length: 30 }, (_, i) => i + 1);
-const today = 13;
-const eventsOnDate: Record<number, { color: string }> = {
-  13: { color: "bg-primary" },
-  14: { color: "bg-primary" },
-  24: { color: "bg-accent" },
-};
-
 export default function Appointments() {
   const [activeTab, setActiveTab] = useState("upcoming");
-  const filtered = appointmentsData.filter((a) => a.status === activeTab);
+  const [appointments, setAppointments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) {
+      setLoading(false);
+      return;
+    }
+    const user = JSON.parse(storedUser);
+    const patientId = user.patient_id;
+    if (!patientId) {
+      setLoading(false);
+      return;
+    }
+
+    const fetchAppointments = async () => {
+      try {
+        const res = await api.get(`/api/patients/${patientId}/appointments`);
+        if (res.data && res.data.success) {
+          setAppointments(res.data.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch appointments:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAppointments();
+  }, []);
+
+  const filtered = appointments.filter((a) => {
+    if (activeTab === "upcoming") {
+      return a.status === "confirmed" || a.status === "pending" || a.status === "upcoming";
+    }
+    return a.status === activeTab;
+  });
+
+  const upcomingCount = appointments.filter(
+    (a) => a.status === "confirmed" || a.status === "pending" || a.status === "upcoming"
+  ).length;
+  const completedCount = appointments.filter((a) => a.status === "completed").length;
+  const cancelledCount = appointments.filter((a) => a.status === "cancelled").length;
+  const rescheduledCount = appointments.filter((a) => a.status === "rescheduled").length;
 
   const metrics = [
-    { label: "Upcoming", value: 4, icon: "📅", accent: true },
-    { label: "Completed", value: 4, icon: "✓" },
-    { label: "Cancelled", value: 1, icon: "✕" },
-    { label: "Rescheduled", value: 1, icon: "🔄" },
+    { label: "Upcoming", value: upcomingCount, icon: "📅", accent: true },
+    { label: "Completed", value: completedCount, icon: "✓" },
+    { label: "Cancelled", value: cancelledCount, icon: "✕" },
+    { label: "Rescheduled", value: rescheduledCount, icon: "🔄" },
   ];
+
+  const todayDate = new Date();
+  const year = todayDate.getFullYear();
+  const month = todayDate.getMonth();
+  const daysInCurrentMonth = new Date(year, month + 1, 0).getDate();
+  const daysInMonth = Array.from({ length: daysInCurrentMonth }, (_, i) => i + 1);
+  const today = todayDate.getDate();
+  const currentMonthName = todayDate.toLocaleString("default", { month: "long", year: "numeric" });
+
+  const eventsOnDate: Record<number, { color: string }> = {};
+  appointments.forEach((apt) => {
+    const dateObj = new Date(apt.date);
+    if (!isNaN(dateObj.getTime())) {
+      const day = dateObj.getDate();
+      if (apt.status === "confirmed" || apt.status === "upcoming" || apt.status === "pending") {
+        eventsOnDate[day] = { color: "bg-primary" };
+      } else {
+        eventsOnDate[day] = { color: "bg-accent" };
+      }
+    }
+  });
 
   return (
     <PageTransition>
@@ -93,7 +138,15 @@ export default function Appointments() {
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div className="flex flex-col gap-4 lg:col-span-2">
-            {filtered.length === 0 ? (
+            {loading ? (
+              <StaggerContainer className="space-y-4">
+                {[1, 2, 3].map((n) => (
+                  <StaggerItem key={n}>
+                    <AppointmentCard id="" doctor="" specialty="" date="" time="" location="" type="" status="confirmed" loading={true} />
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+            ) : filtered.length === 0 ? (
               <EmptyState icon={<Calendar className="h-8 w-8" />} title={`No ${activeTab} appointments`} description={activeTab === "upcoming" ? "Book your next appointment to get started." : "No records found."} primaryActionLabel="Book Appointment" />
             ) : (
               <StaggerContainer className="space-y-4">
@@ -108,7 +161,7 @@ export default function Appointments() {
 
           <div className="space-y-4">
             <ScrollReveal>
-              <SectionCard title="June 2025" subtitle="Your appointment calendar">
+              <SectionCard title={currentMonthName} subtitle="Your appointment calendar">
                 <div className="grid grid-cols-7 gap-1">
                   {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
                     <div key={d} className="py-1 text-center text-[10px] font-medium text-text-muted">{d}</div>

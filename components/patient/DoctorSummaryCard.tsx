@@ -19,8 +19,8 @@ export default function DoctorSummaryCard({
 }: DoctorSummaryCardProps) {
   const initials = name.split(" ").map((s) => s[0]).join("");
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 hover:shadow-lg transition-all duration-200">
-      <div className="flex items-start gap-4">
+    <div className="rounded-2xl border border-border bg-card p-3 hover:shadow-lg transition-all duration-200">
+      <div className="flex flex-column items-start gap-4">
         <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-on-primary text-xl font-bold shadow-md">
           {initials}
         </div>

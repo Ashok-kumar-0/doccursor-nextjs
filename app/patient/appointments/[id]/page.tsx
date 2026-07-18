@@ -1,11 +1,14 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import api from "@/lib/api";
 import SectionCard from "@/components/patient/SectionCard";
 import DoctorSummaryCard from "@/components/patient/DoctorSummaryCard";
 import FollowUpCard from "@/components/patient/FollowUpCard";
 import AppointmentStatusBadge from "@/components/patient/AppointmentStatusBadge";
+import DetailPageSkeleton from "@/components/loading/DetailPageSkeleton";
 
 const appointmentData: Record<string, {
   doctor: string;
@@ -73,7 +76,64 @@ const followUps = [
 export default function AppointmentDetail() {
   const params = useParams();
   const id = params.id as string;
-  const apt = appointmentData[id] || appointmentData["apt-001"];
+  const [apt, setApt] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) {
+      setLoading(false);
+      return;
+    }
+    const user = JSON.parse(storedUser);
+    const patientId = user.patient_id;
+    if (!patientId || !id) {
+      setLoading(false);
+      return;
+    }
+
+    const fetchAppointmentDetail = async () => {
+      try {
+        const res = await api.get(`/api/patients/${patientId}/appointments/${id}`);
+        if (res.data && res.data.success) {
+          setApt(res.data.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch appointment details:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAppointmentDetail();
+  }, [id]);
+
+  const appointmentTimeline = [
+    { label: "Booked", date: apt?.date ? new Date(new Date(apt.date).setDate(new Date(apt.date).getDate() - 15)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "TBD", completed: true },
+    { label: "Confirmed", date: apt?.date ? new Date(new Date(apt.date).setDate(new Date(apt.date).getDate() - 14)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "TBD", completed: true },
+    { label: "Consultation", date: apt?.date || "TBD", completed: false, current: true },
+    { label: "Follow-Up", date: "TBD", completed: false },
+  ];
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+        <DetailPageSkeleton />
+      </div>
+    );
+  }
+
+  if (!apt) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8 text-center py-20">
+        <h1 className="text-xl font-semibold">Appointment not found</h1>
+        <p className="mt-2 text-text-muted">The appointment you are looking for does not exist or has been removed.</p>
+        <Link href="/patient/appointments" className="mt-4 inline-block text-primary hover:underline">
+          Go back to Appointments
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
@@ -98,7 +158,7 @@ export default function AppointmentDetail() {
                 <span className="text-[10px] font-medium uppercase tracking-wider text-on-primary/60">Appointment</span>
                 <AppointmentStatusBadge status={apt.status} className="bg-emerald-400/20 text-emerald-300 border-emerald-400/30" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{apt.type}</h1>
+              <h1 className="text-xl sm:text-2xl font-semibold text-light tracking-tight">{apt.type}</h1>
               <p className="mt-1 text-on-primary/70 text-sm">{apt.doctor} · {apt.specialty}</p>
             </div>
           </div>
@@ -182,7 +242,7 @@ export default function AppointmentDetail() {
           </SectionCard>
 
           {/* Consultation Notes */}
-          <SectionCard title="Consultation Notes" subtitle="Details for this visit">
+          {/* <SectionCard title="Consultation Notes" subtitle="Details for this visit">
             <div className="rounded-xl bg-card-muted border border-border p-4">
               {apt.notes.split("\n\n").map((para, idx) => (
                 <p key={idx} className="text-sm text-text-secondary leading-relaxed mb-3 last:mb-0">
@@ -190,10 +250,10 @@ export default function AppointmentDetail() {
                 </p>
               ))}
             </div>
-          </SectionCard>
+          </SectionCard> */}
 
           {/* Related Reports */}
-          <SectionCard title="Related Reports" subtitle="Reports connected to this appointment">
+          {/* <SectionCard title="Related Reports" subtitle="Reports connected to this appointment">
             <div className="space-y-3">
               {relatedReports.map((report) => (
                 <div
@@ -221,7 +281,7 @@ export default function AppointmentDetail() {
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </SectionCard> */}
         </div>
 
         {/* Right column — Doctor + Prescriptions + Follow-ups */}
@@ -232,12 +292,12 @@ export default function AppointmentDetail() {
             specialty={apt.specialty}
             experience="12 years"
             education="Johns Hopkins University"
-            phone="(555) 234-5678"
-            email="sarah.chen@healthhub.com"
+            // phone="(555) 234-5678"
+            // email="sarah.chen@healthhub.com"
           />
 
           {/* Prescriptions */}
-          <SectionCard title="Prescriptions" subtitle="Active medications">
+          {/* <SectionCard title="Prescriptions" subtitle="Active medications">
             <div className="space-y-3">
               {prescriptions.map((rx) => (
                 <div
@@ -255,16 +315,16 @@ export default function AppointmentDetail() {
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </SectionCard> */}
 
           {/* Follow-Up Actions */}
-          <SectionCard title="Follow-Up Actions" subtitle="What to do next">
+          {/* <SectionCard title="Follow-Up Actions" subtitle="What to do next">
             <div className="space-y-3">
               {followUps.map((item) => (
                 <FollowUpCard key={item.title} {...item} />
               ))}
             </div>
-          </SectionCard>
+          </SectionCard> */}
         </div>
       </div>
     </div>

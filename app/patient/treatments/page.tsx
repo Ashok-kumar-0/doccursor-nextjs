@@ -1,40 +1,143 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
 import TreatmentCard from "@/components/patient/TreatmentCardV2";
 import TreatmentMilestoneCard from "@/components/patient/TreatmentMilestoneCard";
 import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
+import TreatmentsSkeleton from "@/components/loading/TreatmentsSkeleton";
 import { HeartPulse } from "lucide-react";
+import { fetchTreatments, fetchTreatmentMilestones } from "../api";
+import { usePatientId } from "../usePatientId";
 
-const treatments = [
-  { id: "trt-001", name: "Diabetes Management", doctor: "Dr. Sarah Chen", startDate: "Apr 1, 2025", currentStage: "Medication Optimization", progress: 75, status: "active" as const, icon: "🩸" },
-  { id: "trt-002", name: "Cardiac Rehabilitation", doctor: "Dr. Michael Park", startDate: "Apr 15, 2025", currentStage: "Monitoring Phase", progress: 45, status: "active" as const, icon: "❤️" },
-  { id: "trt-003", name: "Knee Physiotherapy", doctor: "Dr. Anna Rivera", startDate: "May 1, 2025", currentStage: "Strength Building", progress: 30, status: "active" as const, icon: "🦵" },
-  { id: "trt-004", name: "Nutrition Counseling", doctor: "Dr. Emily Torres", startDate: "Jul 15, 2025", currentStage: "Initial Assessment", progress: 0, status: "scheduled" as const, icon: "🥗" },
-  { id: "trt-005", name: "Post-Surgery Recovery", doctor: "Dr. Lisa Wong", startDate: "Jan 10, 2025", currentStage: "Full Recovery", progress: 100, status: "completed" as const, icon: "🩹" },
-  { id: "trt-006", name: "Antibiotic Therapy", doctor: "Dr. Sarah Chen", startDate: "Mar 1, 2025", currentStage: "Course Completed", progress: 100, status: "completed" as const, icon: "💊" },
-];
+type RawTreatment = {
+  id: number;
+  title: string;
+  description: string | null;
+  progress_percent: number;
+  status: "active" | "completed" | "paused" | "cancelled";
+  start_date: string;
+  target_end_date: string | null;
+  doctor_id: number;
+  doctor_name: string;
+};
 
-const allMilestones = [
-  { title: "Follow-up: Diabetes Review", date: "Jun 24, 2025", status: "in-progress" as const, description: "Review HbA1c results and adjust medication plan with Dr. Chen." },
-  { title: "Cardiac Stress Test", date: "Jul 5, 2025", status: "upcoming" as const, description: "Evaluate heart function under physical stress." },
-  { title: "PT Session 6 — Milestone", date: "Jul 8, 2025", status: "upcoming" as const, description: "Target: increase knee range of motion to 120 degrees." },
-  { title: "Nutrition Initial Consult", date: "Jul 15, 2025", status: "upcoming" as const, description: "First session with Dr. Torres for dietary planning." },
-];
+type RawMilestone = {
+  id: number;
+  treatment_id: number;
+  title: string;
+  description: string | null;
+  due_date: string | null;
+  status: "pending" | "in_progress" | "completed";
+};
 
-const recentEvents = [
-  { title: "Diabetes Treatment Started", date: "Apr 1, 2025", status: "completed" as const, description: "Initiated Metformin and lifestyle modification plan." },
-  { title: "New Medication Added", date: "May 8, 2025", status: "completed" as const, description: "Metformin 500mg added to diabetes management protocol." },
-  { title: "Cardiac Rehab Phase 2 Started", date: "May 20, 2025", status: "completed" as const, description: "Transitioned from monitoring to active rehabilitation." },
-  { title: "PT Mobility Assessment", date: "Jun 8, 2025", status: "completed" as const, description: "Knee range of motion improved to 95 degrees. Exercises updated." },
-];
+const milestoneStatus = (status: RawMilestone["status"]) =>
+  status === "completed" ? "completed" : status === "in_progress" ? "in-progress" : "upcoming";
+
+const formatDate = (value?: string | null) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+};
 
 export default function Treatments() {
-  const active = treatments.filter((t) => t.status === "active");
-  const completed = treatments.filter((t) => t.status === "completed");
-  const scheduled = treatments.filter((t) => t.status === "scheduled");
+  const patientId = usePatientId();
+  const [treatments, setTreatments] = useState<RawTreatment[]>([]);
+  const [milestonesByTreatment, setMilestonesByTreatment] = useState<Record<number, RawMilestone[]>>({});
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!patientId) return;
+    let isCancelled = false;
+    setIsLoading(true);
+
+    fetchTreatments(patientId)
+      .then(async (rows: RawTreatment[]) => {
+        if (isCancelled) return;
+        setTreatments(rows);
+        const entries = await Promise.all(
+          rows.map(async (t) => [t.id, await fetchTreatmentMilestones(t.id).catch(() => [])] as const),
+        );
+        if (!isCancelled) setMilestonesByTreatment(Object.fromEntries(entries));
+      })
+      .finally(() => {
+        if (!isCancelled) setIsLoading(false);
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [patientId]);
+
+  const allMilestonesFlat = useMemo(
+    () => Object.values(milestonesByTreatment).flat() as RawMilestone[],
+    [milestonesByTreatment],
+  );
+
+  const treatmentById = useMemo(() => new Map(treatments.map((t) => [t.id, t])), [treatments]);
+
+  const upcomingMilestones = useMemo(
+    () =>
+      allMilestonesFlat
+        .filter((m) => m.status !== "completed")
+        .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""))
+        .slice(0, 6)
+        .map((m) => ({
+          title: m.title,
+          date: formatDate(m.due_date),
+          status: milestoneStatus(m.status) as "in-progress" | "upcoming" | "completed",
+          description: m.description ?? "",
+        })),
+    [allMilestonesFlat],
+  );
+
+  const recentEvents = useMemo(
+    () =>
+      allMilestonesFlat
+        .filter((m) => m.status === "completed")
+        .sort((a, b) => (b.due_date ?? "").localeCompare(a.due_date ?? ""))
+        .slice(0, 4)
+        .map((m) => ({
+          title: m.title,
+          date: formatDate(m.due_date),
+          status: "completed" as const,
+          description: m.description ?? "",
+        })),
+    [allMilestonesFlat],
+  );
+
+  const careTeam = useMemo(() => {
+    const seen = new Map<number, { name: string; role: string; icon: string }>();
+    treatments.forEach((t) => {
+      if (!seen.has(t.doctor_id)) {
+        seen.set(t.doctor_id, { name: t.doctor_name, role: "Care provider", icon: "🩺" });
+      }
+    });
+    return Array.from(seen.values());
+  }, [treatments]);
+
+  const cards = treatments.map((t) => {
+    const nextMilestone = (milestonesByTreatment[t.id] ?? []).find((m) => m.status !== "completed");
+    return {
+      id: String(t.id),
+      name: t.title,
+      doctor: t.doctor_name,
+      startDate: formatDate(t.start_date),
+      currentStage: nextMilestone?.title ?? (t.status === "completed" ? "Treatment complete" : "In progress"),
+      progress: t.progress_percent,
+      status: t.status,
+      icon: "🩺",
+    };
+  });
+
+  const active = cards.filter((t) => t.status === "active");
+  const completed = cards.filter((t) => t.status === "completed");
+  const other = cards.filter((t) => t.status !== "active" && t.status !== "completed");
+
+  if (isLoading) return <TreatmentsSkeleton />;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
@@ -45,8 +148,8 @@ export default function Treatments() {
         {[
           { label: "Active Treatments", value: active.length, icon: "⊚", color: "text-primary" },
           { label: "Completed", value: completed.length, icon: "✓", color: "text-emerald-600" },
-          { label: "Scheduled", value: scheduled.length, icon: "📅", color: "text-amber-600" },
-          { label: "Upcoming Milestones", value: allMilestones.length, icon: "⭐", color: "text-blue-600" },
+          { label: "Other", value: other.length, icon: "📅", color: "text-amber-600" },
+          { label: "Upcoming Milestones", value: upcomingMilestones.length, icon: "⭐", color: "text-blue-600" },
         ].map((m) => (
           <SummaryMetricCard key={m.label} label={m.label} value={m.value} icon={m.icon} color={m.color} />
         ))}
@@ -59,7 +162,7 @@ export default function Treatments() {
           <SectionCard title="Active Treatments" subtitle={`${active.length} programs in progress`}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {active.map((t) => (
-                <TreatmentCard key={t.id} {...t} />
+                <TreatmentCard key={t.id} {...(t as any)} />
               ))}
             </div>
           </SectionCard>
@@ -67,7 +170,7 @@ export default function Treatments() {
           {/* Other Treatments (scheduled + completed) */}
           <SectionCard title="All Treatments" subtitle="Complete treatment history">
             <div className="space-y-3">
-              {treatments.map((t) => (
+              {cards.map((t) => (
                 <Link
                   key={t.id}
                   href={`/patient/treatments/${t.id}`}
@@ -110,8 +213,8 @@ export default function Treatments() {
           {/* Upcoming Milestones */}
           <SectionCard title="Upcoming Milestones" subtitle="What's next in your care">
             <div className="space-y-3">
-              {allMilestones.map((m) => (
-                <TreatmentMilestoneCard key={m.title} {...m} />
+              {upcomingMilestones.map((m, idx) => (
+                <TreatmentMilestoneCard key={`${m.title}-${idx}`} {...m} />
               ))}
             </div>
           </SectionCard>
@@ -119,12 +222,7 @@ export default function Treatments() {
           {/* Care Team Snapshot */}
           <SectionCard title="Your Care Team" subtitle="Providers involved">
             <div className="space-y-2">
-              {[
-                { name: "Dr. Sarah Chen", role: "Primary Care", icon: "👩‍⚕️" },
-                { name: "Dr. Michael Park", role: "Cardiologist", icon: "👨‍⚕️" },
-                { name: "Dr. Anna Rivera", role: "Physical Therapist", icon: "👩‍⚕️" },
-                { name: "Dr. Emily Torres", role: "Nutritionist", icon: "👩‍⚕️" },
-              ].map((p) => (
+              {careTeam.map((p) => (
                 <div key={p.name} className="flex items-center gap-3 rounded-xl border border-border p-3">
                   <span className="text-lg">{p.icon}</span>
                   <div>

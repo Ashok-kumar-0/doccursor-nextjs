@@ -1,6 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { fetchPatientDetail } from "../../api";
 import Link from "next/link";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
@@ -44,10 +46,21 @@ const defaultFam = familyData["fam-001"];
 export default function FamilyProfile() {
   const params = useParams();
   const id = params.id as string;
-  const member = familyData[id] || defaultFam;
+  const [member, setMember] = useState(defaultFam);
+
+  useEffect(() => {
+    let active = true;
+    fetchPatientDetail<typeof defaultFam>("family", id)
+      .then((data) => {
+        if (active && data) setMember((current) => ({ ...current, ...data }));
+      })
+      .catch((error) => console.error("Failed to load family detail", error));
+    return () => { active = false; };
+  }, [id]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+      
       <Link href="/patient/family" className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-primary transition-colors mb-4"><span>←</span><span>Back to Family</span></Link>
 
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-secondary p-6 sm:p-8 text-on-primary shadow-xl mb-6">

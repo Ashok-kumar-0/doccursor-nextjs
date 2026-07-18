@@ -1,18 +1,26 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
 import FamilyMemberCard from "@/components/patient/FamilyMemberCard";
 import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
+import FamilySkeleton from "@/components/loading/FamilySkeleton";
 import { Users } from "lucide-react";
+import { fetchFamily } from "../api";
+import { usePatientId } from "../usePatientId";
 
-const familyMembers = [
-  { id: "fam-001", name: "John Doe", relationship: "Father", age: 62, bloodGroup: "O+", healthSummary: "Hypertension, Diabetes Type 2. Regular check-ups. Currently on medication for blood pressure management." },
-  { id: "fam-002", name: "Mary Doe", relationship: "Mother", age: 58, bloodGroup: "A+", healthSummary: "No chronic conditions. Annual check-ups completed. Healthy and active lifestyle." },
-  { id: "fam-003", name: "Emma Doe", relationship: "Daughter", age: 8, bloodGroup: "B+", healthSummary: "Up-to-date on vaccinations. Mild asthma — well controlled with inhaler. No allergies." },
-  { id: "fam-004", name: "Noah Doe", relationship: "Son", age: 5, bloodGroup: "AB+", healthSummary: "Healthy child. All vaccinations current. No known medical conditions or allergies." },
-];
+type RawFamilyMember = {
+  id: number;
+  name: string;
+  relation: string;
+  dob: string | null;
+  gender: "male" | "female" | "other" | null;
+  phone: string | null;
+};
 
+// No family-activity-feed or shared-record-permissions endpoint exists yet --
+// those two sections stay illustrative until a controller backs them.
 const familyActivity = [
   { name: "John Doe", action: "Blood work completed", date: "2 days ago", icon: "🩸" },
   { name: "Emma Doe", action: "Asthma follow-up scheduled", date: "4 days ago", icon: "📅" },
@@ -25,7 +33,44 @@ const sharedAccess = [
   { name: "Mary Doe", records: "Consultations, Reports", permission: "View Only" },
 ];
 
+const ageFromDob = (dob: string | null) => {
+  if (!dob) return undefined;
+  const diff = Date.now() - new Date(dob).getTime();
+  return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
+};
+
 export default function FamilyMembers() {
+  const patientId = usePatientId();
+  const [rawMembers, setRawMembers] = useState<RawFamilyMember[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!patientId) return;
+    let isCancelled = false;
+    setIsLoading(true);
+    fetchFamily(patientId)
+      .then((rows) => {
+        if (!isCancelled) setRawMembers(rows as RawFamilyMember[]);
+      })
+      .finally(() => {
+        if (!isCancelled) setIsLoading(false);
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, [patientId]);
+
+  const familyMembers = rawMembers.map((m) => ({
+    id: String(m.id),
+    name: m.name,
+    relationship: m.relation,
+    age: ageFromDob(m.dob),
+    bloodGroup: "",
+    healthSummary: "",
+  }));
+
+  if (isLoading) return <FamilySkeleton />;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader title="Family" description="Manage healthcare for your loved ones" icon={<Users />} />
@@ -33,9 +78,9 @@ export default function FamilyMembers() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {[
           { label: "Family Members", value: familyMembers.length, icon: "👨‍👩‍👧‍👧" },
-          { label: "Active Dependents", value: 3, icon: "✓", color: "text-emerald-600" },
-          { label: "Upcoming Appointments", value: 2, icon: "📅", color: "text-blue-600" },
-          { label: "Shared Records", value: 4, icon: "📁" },
+          { label: "Active Dependents", value: familyMembers.length, icon: "✓", color: "text-emerald-600" },
+          { label: "Upcoming Appointments", value: 0, icon: "📅", color: "text-blue-600" },
+          { label: "Shared Records", value: sharedAccess.length, icon: "📁" },
         ].map((m) => (
           <SummaryMetricCard key={m.label} label={m.label} value={m.value} icon={m.icon} color={m.color} />
         ))}
@@ -49,7 +94,7 @@ export default function FamilyMembers() {
             </div>
           </SectionCard>
 
-          <SectionCard title="Family Activity" subtitle="Recent healthcare activity">
+          {/* <SectionCard title="Family Activity" subtitle="Recent healthcare activity">
             <div className="space-y-2">
               {familyActivity.map((a, idx) => (
                 <div key={idx} className="flex items-center gap-3 rounded-xl border border-border p-3">
@@ -61,7 +106,7 @@ export default function FamilyMembers() {
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </SectionCard> */}
         </div>
 
         <div className="space-y-6">
@@ -80,7 +125,7 @@ export default function FamilyMembers() {
             </div>
           </SectionCard>
 
-          <SectionCard title="Shared Healthcare Access" subtitle="Record permissions">
+          {/* <SectionCard title="Shared Healthcare Access" subtitle="Record permissions">
             <div className="space-y-2">
               {sharedAccess.map((s) => (
                 <div key={s.name} className="rounded-xl border border-border p-3">
@@ -92,7 +137,7 @@ export default function FamilyMembers() {
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </SectionCard> */}
         </div>
       </div>
     </div>

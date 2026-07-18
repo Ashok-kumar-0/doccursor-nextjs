@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
+
 interface BillingCardProps {
+  id:number;
   description: string;
   category: string;
   date: string;
@@ -16,8 +19,9 @@ const statusStyles: Record<string, string> = {
   partial: "bg-blue-100 text-blue-700",
 };
 
-export default function BillingCard({ description, category, date, amount, status, icon = "💳" }: BillingCardProps) {
+export default function BillingCard({ description, category, date, amount, status,id, icon = "💳" }: BillingCardProps) {
   return (
+    <Link href={`/patient/billing/${id}`}>
     <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 hover:shadow-md transition-all">
       <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-lg">{icon}</span>
       <div className="flex-1 min-w-0">
@@ -35,5 +39,6 @@ export default function BillingCard({ description, category, date, amount, statu
         </span>
       </div>
     </div>
+    </Link>
   );
 }

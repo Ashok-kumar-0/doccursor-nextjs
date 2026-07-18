@@ -1,35 +1,113 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
 import GoalProgressCard from "@/components/patient/GoalProgressCard";
+import PageSkeleton from "@/components/loading/PageSkeleton";
 import { Target } from "lucide-react";
+import { fetchGoals } from "../api";
+import { usePatientId } from "../usePatientId";
 
-const goals = [
-  { label: "Weight Goal", current: "154", target: "145", progress: 40, unit: "lbs", icon: "⚖️", deadline: "Sep 2025" },
-  { label: "HbA1c Target", current: "7.2", target: "6.5", progress: 45, unit: "%", icon: "🩸", deadline: "Oct 2025" },
-  { label: "Daily Steps", current: "6,200", target: "10,000", progress: 62, unit: "steps", icon: "👣", deadline: "Daily" },
-  { label: "Sleep Duration", current: "7.2", target: "8", progress: 72, unit: "hours", icon: "😴", deadline: "Daily" },
-  { label: "Water Intake", current: "4", target: "8", progress: 50, unit: "cups", icon: "💧", deadline: "Daily" },
-  { label: "Exercise Minutes", current: "175", target: "250", progress: 70, unit: "min/wk", icon: "🏃", deadline: "Weekly" },
-];
+type RawGoal = {
+  id: number;
+  goal_type: string;
+  target_value: number | null;
+  current_value: number | null;
+  unit: string | null;
+  start_date: string;
+  target_date: string | null;
+  status: "in_progress" | "achieved" | "missed" | "abandoned";
+};
 
+// No achievements/badges endpoint exists yet -- kept illustrative.
 const achievements = [
   { title: "First Week Complete", desc: "Completed your first week of health tracking", date: "Jan 2025", achieved: true, icon: "🌟" },
   { title: "10,000 Steps", desc: "Reached 10,000 steps in a single day", date: "Feb 2025", achieved: true, icon: "👟" },
   { title: "Perfect Hydration Week", desc: "8 cups of water every day for a week", date: "Mar 2025", achieved: true, icon: "💧" },
   { title: "Sleep Goal Streak", desc: "7+ hours sleep for 5 consecutive nights", date: "Apr 2025", achieved: true, icon: "😴" },
   { title: "30-Day Tracking", desc: "Consistent health tracking for 30 days", date: "—", achieved: false, icon: "🏆" },
-  { title: "Weight Milestone", desc: "Reach 150 lbs weight goal", date: "—", achieved: false, icon: "⚖️" },
+  { title: "Weight Milestone", desc: "Reach your target weight goal", date: "—", achieved: false, icon: "⚖️" },
 ];
 
+const iconFor = (goalType: string) => {
+  const v = goalType.toLowerCase();
+  if (v.includes("weight")) return "⚖️";
+  if (v.includes("a1c") || v.includes("sugar") || v.includes("glucose")) return "🩸";
+  if (v.includes("step")) return "👣";
+  if (v.includes("sleep")) return "😴";
+  if (v.includes("water") || v.includes("hydration")) return "💧";
+  if (v.includes("exercise") || v.includes("activity") || v.includes("minute")) return "🏃";
+  return "🎯";
+};
+
+const formatDate = (value?: string | null) => {
+  if (!value) return "Ongoing";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+};
+
 export default function HealthGoals() {
+  const patientId = usePatientId();
+  const [rawGoals, setRawGoals] = useState<RawGoal[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!patientId) return;
+    let isCancelled = false;
+    setIsLoading(true);
+    fetchGoals(patientId)
+      .then((rows) => {
+        if (!isCancelled) setRawGoals(rows as RawGoal[]);
+      })
+      .finally(() => {
+        if (!isCancelled) setIsLoading(false);
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, [patientId]);
+
+  const goals = rawGoals.map((g) => {
+    const target = Number(g.target_value ?? 0);
+    const current = Number(g.current_value ?? 0);
+    // Handles both "reach at least X" goals (steps, sleep) and "reduce to X" goals (weight, HbA1c)
+    const progress =
+      target === 0
+        ? 0
+        : target >= current
+          ? Math.min(100, Math.round((current / target) * 100))
+          : Math.min(100, Math.round((target / (current || target)) * 100));
+    return {
+      label: g.goal_type,
+      current: String(g.current_value ?? "—"),
+      target: String(g.target_value ?? "—"),
+      progress,
+      unit: g.unit ?? "",
+      icon: iconFor(g.goal_type),
+      deadline: formatDate(g.target_date),
+    };
+  });
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageSkeleton />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 py-5 pb-24 sm:max-w-6xl sm:px-6 lg:px-8 sm:pb-6">
       <PageHeader title="Health Goals" description="Track your health objectives and achievements" icon={<Target />} accent="success" />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        {goals.map((g) => <GoalProgressCard key={g.label} {...g} />)}
+        {goals.length === 0 ? (
+          <p className="text-xs text-text-muted px-1">No goals set yet.</p>
+        ) : (
+          goals.map((g) => <GoalProgressCard key={g.label} {...g} />)
+        )}
       </div>
 
       <SectionCard title="Achievement Milestones" subtitle="Your health journey accomplishments">

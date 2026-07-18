@@ -1,61 +1,136 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/patient/PageHeader";
 import SectionCard from "@/components/patient/SectionCard";
-import MedicationScheduleCard from "@/components/patient/MedicationScheduleCard";
 import AdherenceCard from "@/components/patient/AdherenceCard";
 import RefillAlertCard from "@/components/patient/RefillAlertCard";
 import MedicationTimeline from "@/components/patient/MedicationTimeline";
+import MedicationsSkeleton from "@/components/loading/MedicationsSkeleton";
 import { Pill } from "lucide-react";
+import { fetchMedications, fetchMedicationsToday } from "../api";
+import { usePatientId } from "../usePatientId";
 
-const dailySchedule = [
-  { time: "08", label: "Morning (8:00 AM)", medications: [
-    { name: "Lisinopril", dosage: "10 mg", time: "8:00 AM", taken: true, purpose: "Blood pressure" },
-    { name: "Vitamin D", dosage: "2000 IU", time: "8:00 AM", taken: true, purpose: "Bone health" },
-  ]},
-  { time: "12", label: "Afternoon (12:00 PM)", medications: [
-    { name: "Metformin", dosage: "500 mg", time: "12:00 PM", taken: false, purpose: "Blood sugar" },
-  ]},
-  { time: "20", label: "Evening (8:00 PM)", medications: [
-    { name: "Metformin", dosage: "500 mg", time: "8:00 PM", taken: false, purpose: "Blood sugar" },
-  ]},
-  { time: "21", label: "Night (9:00 PM)", medications: [
-    { name: "Atorvastatin", dosage: "20 mg", time: "9:00 PM", taken: false, purpose: "Cholesterol" },
-  ]},
-];
+type RawMedication = {
+  id: number;
+  medicine_name: string;
+  dosage: string;
+  frequency: string;
+  start_date: string;
+  end_date: string | null;
+  status: string;
+};
 
-const activeMedications = [
-  { id: "med-001", name: "Metformin", dosage: "500 mg", frequency: "Twice daily", purpose: "Type 2 Diabetes", remainingDays: 75, taken: false, time: "12:00 PM & 8:00 PM" },
-  { id: "med-002", name: "Lisinopril", dosage: "10 mg", frequency: "Once daily", purpose: "Hypertension", remainingDays: 60, taken: true, time: "8:00 AM" },
-  { id: "med-003", name: "Atorvastatin", dosage: "20 mg", frequency: "Once daily", purpose: "Cholesterol", remainingDays: 45, taken: false, time: "9:00 PM" },
-  { id: "med-004", name: "Vitamin D", dosage: "2000 IU", frequency: "Once daily", purpose: "Supplement", remainingDays: 90, taken: true, time: "8:00 AM" },
-];
+type RawTodayLog = {
+  id: number;
+  medicine_name: string;
+  dosage: string;
+  scheduled_time: string;
+  status: string;
+  taken_at: string | null;
+};
 
-const adherenceData = [
-  { label: "This Week", percentage: 92, taken: 32, total: 35, color: "var(--color-primary)" },
-  { label: "This Month", percentage: 88, taken: 132, total: 150, color: "var(--color-accent)" },
-  { label: "Last Month", percentage: 85, taken: 128, total: 150, color: "var(--color-text-muted)" },
-];
-
-const reminders = [
-  { time: "8:00 AM", med: "Lisinopril + Vitamin D", status: "completed" as const },
-  { time: "12:00 PM", med: "Metformin (with lunch)", status: "pending" as const },
-  { time: "8:00 PM", med: "Metformin (with dinner)", status: "pending" as const },
-  { time: "9:00 PM", med: "Atorvastatin (bedtime)", status: "pending" as const },
-];
-
-const refillAlerts = [
-  { medication: "Atorvastatin 20 mg", daysRemaining: 12, dosage: "20 mg daily", urgency: "high" as const },
-  { medication: "Lisinopril 10 mg", daysRemaining: 25, dosage: "10 mg daily", urgency: "medium" as const },
-  { medication: "Metformin 500 mg", daysRemaining: 40, dosage: "500 mg twice daily", urgency: "low" as const },
-];
+const hourLabel = (time: string) => {
+  const [h] = time.split(":").map(Number);
+  const period = h >= 12 ? "PM" : "AM";
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return { bucket: String(h).padStart(2, "0"), label: `${hour12}:00 ${period}` };
+};
 
 export default function MedicationCenter() {
+  const patientId = usePatientId();
   const [activeTab, setActiveTab] = useState<"schedule" | "all">("schedule");
-  const dosesToday = dailySchedule.reduce((sum, block) => sum + block.medications.length, 0);
-  const dosesTaken = dailySchedule.reduce((sum, block) => sum + block.medications.filter((m) => m.taken).length, 0);
+  const [todayLogs, setTodayLogs] = useState<RawTodayLog[]>([]);
+  const [activeMedications, setActiveMedications] = useState<RawMedication[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!patientId) return;
+    let isCancelled = false;
+    setIsLoading(true);
+    Promise.all([fetchMedicationsToday(patientId), fetchMedications(patientId, "active")])
+      .then(([today, meds]) => {
+        if (isCancelled) return;
+        setTodayLogs(today as RawTodayLog[]);
+        setActiveMedications(meds as RawMedication[]);
+      })
+      .finally(() => {
+        if (!isCancelled) setIsLoading(false);
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, [patientId]);
+
+  const dosesToday = todayLogs.length;
+  const dosesTaken = todayLogs.filter((l) => l.status === "taken").length;
+
+  const dailySchedule = useMemo(() => {
+    const buckets = new Map<string, { time: string; label: string; medications: RawTodayLog[] }>();
+    todayLogs.forEach((log) => {
+      const { bucket, label } = hourLabel(log.scheduled_time);
+      if (!buckets.has(bucket)) buckets.set(bucket, { time: bucket, label, medications: [] });
+      buckets.get(bucket)!.medications.push(log);
+    });
+    return Array.from(buckets.values()).sort((a, b) => a.time.localeCompare(b.time));
+  }, [todayLogs]);
+
+  const reminders = useMemo(
+    () =>
+      [...todayLogs]
+        .sort((a, b) => a.scheduled_time.localeCompare(b.scheduled_time))
+        .map((log) => ({
+          time: hourLabel(log.scheduled_time).label,
+          med: `${log.medicine_name} (${log.dosage})`,
+          status: log.status === "taken" ? ("completed" as const) : ("pending" as const),
+        })),
+    [todayLogs],
+  );
+
+  const medicationRows = useMemo(
+    () =>
+      activeMedications.map((med) => {
+        const remainingDays = med.end_date
+          ? Math.max(0, Math.ceil((new Date(med.end_date).getTime() - Date.now()) / 86400000))
+          : null;
+        const takenToday = todayLogs.some((l) => l.medicine_name === med.medicine_name && l.status === "taken");
+        return {
+          id: String(med.id),
+          name: med.medicine_name,
+          dosage: med.dosage,
+          frequency: med.frequency,
+          purpose: "",
+          remainingDays,
+          taken: takenToday,
+          time: todayLogs.find((l) => l.medicine_name === med.medicine_name)?.scheduled_time ?? "",
+        };
+      }),
+    [activeMedications, todayLogs],
+  );
+
+  const adherenceData = dosesToday
+    ? [
+        {
+          label: "Today",
+          percentage: Math.round((dosesTaken / dosesToday) * 100),
+          taken: dosesTaken,
+          total: dosesToday,
+          color: "var(--color-primary)",
+        },
+      ]
+    : [];
+
+  const refillAlerts = medicationRows
+    .filter((m) => m.remainingDays !== null && m.remainingDays < 45)
+    .map((m) => ({
+      medication: `${m.name} ${m.dosage}`,
+      daysRemaining: m.remainingDays as number,
+      dosage: `${m.dosage} · ${m.frequency}`,
+      urgency: (m.remainingDays as number) < 14 ? ("high" as const) : (m.remainingDays as number) < 30 ? ("medium" as const) : ("low" as const),
+    }));
+
+  if (isLoading) return <MedicationsSkeleton />;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
@@ -65,8 +140,8 @@ export default function MedicationCenter() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {[
           { label: "Active Medications", value: activeMedications.length, icon: "💊", color: "text-primary" },
-          { label: "Taken Today", value: `${dosesTaken}/${dosesToday}`, icon: "✓", color: dosesTaken === dosesToday ? "text-emerald-600" : "text-amber-600" },
-          { label: "Adherence (Week)", value: "92%", icon: "📊", color: "text-emerald-600" },
+          { label: "Taken Today", value: `${dosesTaken}/${dosesToday}`, icon: "✓", color: dosesTaken === dosesToday && dosesToday > 0 ? "text-emerald-600" : "text-amber-600" },
+          { label: "Adherence (Today)", value: dosesToday ? `${Math.round((dosesTaken / dosesToday) * 100)}%` : "—", icon: "📊", color: "text-emerald-600" },
           { label: "Refills Needed", value: refillAlerts.filter((r) => r.urgency === "high").length, icon: "⏰", color: "text-rose-600" },
         ].map((m) => (
           <div key={m.label} className="rounded-xl border border-border bg-card p-4">
@@ -115,7 +190,7 @@ export default function MedicationCenter() {
                 <MedicationTimeline schedule={dailySchedule.map((block) => ({
                   time: block.time,
                   label: block.label,
-                  medications: block.medications.map((m) => ({ name: m.name, dosage: m.dosage, taken: m.taken })),
+                  medications: block.medications.map((m) => ({ name: m.medicine_name, dosage: m.dosage, taken: m.status === "taken" })),
                 }))} />
               </SectionCard>
 
@@ -148,9 +223,9 @@ export default function MedicationCenter() {
           ) : (
             <>
               {/* Active Medications */}
-              <SectionCard title="All Medications" subtitle={`${activeMedications.length} active medications`}>
+              <SectionCard title="All Medications" subtitle={`${medicationRows.length} active medications`}>
                 <div className="space-y-3">
-                  {activeMedications.map((med) => (
+                  {medicationRows.map((med) => (
                     <Link
                       key={med.id}
                       href={`/patient/medications/${med.id}`}
@@ -164,11 +239,11 @@ export default function MedicationCenter() {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">{med.name}</p>
                         <p className="text-xs text-text-muted">{med.dosage} · {med.frequency}</p>
-                        <p className="text-[10px] text-primary mt-0.5">{med.purpose}</p>
+                        {med.purpose ? <p className="text-[10px] text-primary mt-0.5">{med.purpose}</p> : null}
                       </div>
                       <div className="text-right flex-shrink-0">
                         <p className="text-xs font-medium text-text-primary">{med.time}</p>
-                        <p className="text-[10px] text-text-muted">{med.remainingDays} days left</p>
+                        <p className="text-[10px] text-text-muted">{med.remainingDays !== null ? `${med.remainingDays} days left` : ""}</p>
                       </div>
                       <span className="text-xs text-text-muted group-hover:text-primary transition-colors">→</span>
                     </Link>

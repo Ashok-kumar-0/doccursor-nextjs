@@ -152,17 +152,17 @@ const navItems = [
     icon: faTriangleExclamation,
     lucide: ShieldAlert,
   },
-  {
-    label: "Health Profile",
-    href: "/patient/profile",
-    icon: faUser,
-    lucide: User,
-  },
-  {
-    label: "Settings",
-    href: "/patient/settings",
-    icon: faGear,
-  },
+  // {
+  //   label: "Health Profile",
+  //   href: "/patient/profile",
+  //   icon: faUser,
+  //   lucide: User,
+  // },
+  // {
+  //   label: "Settings",
+  //   href: "/patient/settings",
+  //   icon: faGear,
+  // },
 ];
 
 const bottomNav = [
@@ -335,12 +335,12 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
               </svg>
             </button>
             <NotificationCenter />
-            <button
+            {/* <button
               className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-hover text-xs font-semibold text-primary ring-1 ring-border transition-colors hover:bg-border-soft-blue"
               aria-label="Profile"
             >
               JD
-            </button>
+            </button> */}
           </div>
         </header>
 

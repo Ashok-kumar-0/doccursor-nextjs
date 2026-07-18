@@ -43,19 +43,19 @@ export  const navSections: ShellNavSection[] = [
     label: "Insights",
     items: [{ label: "Analytics", route: "/doctor/analytics", icon: faChartColumn }],
   },
-  {
-    label: "Account",
-    items: [
-      // { label: "Profile", route: "/doctor/profile", icon: faUserDoctor },
-      { label: "Profile & Settings", route: "/doctor/settings", icon: faGear },
-    ],
-  },
+  // {
+  //   label: "Account",
+  //   items: [
+  //     // { label: "Profile", route: "/doctor/profile", icon: faUserDoctor },
+  //     { label: "Profile & Settings", route: "/doctor/settings", icon: faGear },
+  //   ],
+  // },
 ];
 
 export const utilityItems = [
   // { label: "Help Center", route: "/doctor/help", icon: faCircleQuestion },
   { label: "Notifications", route: "notifications", icon: faBell },
-  { label: "Logout", route: "/logout", icon: faRightFromBracket },
+  // { label: "Logout", route: "/logout", icon: faRightFromBracket },
 ];
 
 export const shellSearchResults: ShellSearchResult[] = [

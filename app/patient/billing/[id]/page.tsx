@@ -1,6 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { fetchPatientDetail } from "../../api";
 import Link from "next/link";
 import SectionCard from "@/components/patient/SectionCard";
 
@@ -26,7 +28,17 @@ const invoiceData: Record<string, {
 export default function InvoiceDetail() {
   const params = useParams();
   const id = params.id as string;
-  const inv = invoiceData[id] || invoiceData["inv-001"];
+  const [inv, setInv] = useState(invoiceData["inv-001"]);
+
+  useEffect(() => {
+    let active = true;
+    fetchPatientDetail<typeof invoiceData["inv-001"]>("billing", id)
+      .then((data) => {
+        if (active && data) setInv((current) => ({ ...current, ...data }));
+      })
+      .catch((error) => console.error("Failed to load billing detail", error));
+    return () => { active = false; };
+  }, [id]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
