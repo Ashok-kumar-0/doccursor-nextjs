@@ -90,12 +90,12 @@ const navItems = [
     icon: faComments,
     lucide: MessageCircle,
   },
-  {
-    label: "Medical Records",
-    href: "/patient/records",
-    icon: faFolderOpen,
-    lucide: FileText,
-  },
+  // {
+  //   label: "Medical Records",
+  //   href: "/patient/records",
+  //   icon: faFolderOpen,
+  //   lucide: FileText,
+  // },
   {
     label: "Reports",
     href: "/patient/reports",
