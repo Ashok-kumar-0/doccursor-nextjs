@@ -42,7 +42,7 @@ export default function RootLayout({
     return (
         <html
             lang="en"
-            className={`${geistSans.variable} ${geistMono.variable} ${poppins.className} h-full antialiased`}
+            className={`${geistSans.variable} ${geistMono.variable} ${poppins.className} h-full antialiased scroll-smooth`}
         >
             <LayoutWrapper>{children}</LayoutWrapper>
         </html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="100%" height="100%" aria-label="SBI General Insurance Logo">
+  <rect x="0" y="0" width="200" height="60" rx="12" fill="#1C3D8E"/>
+  <circle cx="34" cy="30" r="11" fill="#fff"/>
+  <circle cx="34" cy="30" r="4" fill="#1C3D8E"/>
+  <text x="118" y="34" text-anchor="middle" fill="#fff" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="15" letter-spacing="0.5">SBI GENERAL</text>
+  <text x="118" y="49" text-anchor="middle" fill="#BFD3FF" font-family="system-ui,-apple-system,sans-serif" font-weight="500" font-size="7" letter-spacing="3">INSURANCE</text>
+</svg>
