@@ -1995,6 +1995,25 @@ button.bg-danger:hover {
   -ms-transform: rotate(-135deg);
   transform: rotate(-135deg);
 }
+
+.main-nav .submenu {
+  display: none;
+}
+
+.main-nav .submenu-open > .submenu {
+  display: block;
+}
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 99;
+}
+
+.main-menu-wrapper {
+  z-index: 100;
+}
 .user-menu {
   float: right;
   margin: 0;

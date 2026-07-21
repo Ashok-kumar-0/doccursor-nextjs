@@ -8,6 +8,13 @@ export default function Header() {
   const [user, setUser] = useState<any>(null);
   const [showDropdown, setShowDropdown] = useState(false);
 
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const toggleMenu = (menu: string) => {
+    setOpenMenu((prev) => (prev === menu ? null : menu));
+  };
+
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
 
@@ -24,9 +31,9 @@ export default function Header() {
         {/* Logo */}
         <div className="navbar-header">
           <button
-            id="mobile_btn"
-            type="button"
-            className="border-0 bg-transparent"
+            type="button" id="mobile_btn"
+            className="border-0 bg-transparent mobile-btn"
+            onClick={() => setMobileMenuOpen(true)}
           >
             <span className="bar-icon">
               <span></span>
@@ -47,7 +54,19 @@ export default function Header() {
         </div>
 
         {/* Main Menu */}
-        <div className="main-menu-wrapper">
+        <div
+          className="main-menu-wrapper"
+          style={{
+            left: mobileMenuOpen ? 0 : "-280px",
+            transition: "0.3s",
+          }}
+        >
+          {/* {mobileMenuOpen && (
+            <div
+              className="sidebar-overlay opened"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+          )} */}
           <div className="menu-header">
             <Link href="/" className="menu-logo">
               <img
@@ -60,8 +79,8 @@ export default function Header() {
             </Link>
 
             <button
-              id="menu_close"
-              type="button"
+              type="button" 
+              onClick={() => setMobileMenuOpen(false)}
               className="menu-close border-0 bg-transparent"
             >
               <i className="fas fa-times"></i>
@@ -75,12 +94,27 @@ export default function Header() {
             </li>
             {/* Doctor Menu */}
             {(!user || userType === "doctor") && (
-              <li className="has-submenu">
-                <Link href="#">
+              <li
+                className={`has-submenu ${
+                  openMenu === "doctor" ? "submenu-open" : ""
+                }`}
+              >
+                <a
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    toggleMenu("doctor");
+                  }}
+                >
                   Doctor <i className="fas fa-chevron-down"></i>
-                </Link>
+                </a>
 
-                <ul className="submenu">
+                <ul
+                  className="submenu"
+                  style={{
+                    display: openMenu === "doctor" ? "block" : "none",
+                  }}
+                >
                   {!user && (
                     <>
                       <li>
@@ -133,12 +167,27 @@ export default function Header() {
             )}
             {/* Patient Menu */}
             {(!user || userType === "patient") && (
-              <li className="has-submenu">
-                <Link href="#">
+              <li
+                className={`has-submenu ${
+                  openMenu === "patient" ? "submenu-open" : ""
+                }`}
+              >
+                <a
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    toggleMenu("patient");
+                  }}
+                >
                   Patient <i className="fas fa-chevron-down"></i>
-                </Link>
+                </a>
 
-                <ul className="submenu">
+                <ul
+                  className="submenu"
+                  style={{
+                    display: openMenu === "patient" ? "block" : "none",
+                  }}
+                >
                   {!user && (
                     <>
                       <li>
@@ -162,11 +211,11 @@ export default function Header() {
                       </li>
 
                       <li>
-                        <Link href="/patient-dashboard">Patient Dashboard</Link>
+                        <Link href="/patient/dashboard">Patient Dashboard</Link>
                       </li>
 
                       <li>
-                        <Link href="/favourites">Favourites</Link>
+                        <Link href="/patients/doctors">Favourites</Link>
                       </li>
 
                       <li>
@@ -174,7 +223,10 @@ export default function Header() {
                       </li>
 
                       <li>
-                        <Link href="/chat">Chat</Link>
+                        <Link href="/patient/message">Chat</Link>
+                      </li>
+                      <li>
+                        <Link href="/healthcare-wallet">Wallet</Link>
                       </li>
                     </>
                   )}
@@ -182,10 +234,52 @@ export default function Header() {
               </li>
             )}
 
-            <li >
+            {/* <li
+              className={`has-submenu ${
+                openMenu === "patient" ? "submenu-open" : ""
+              }`}
+            >
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  toggleMenu("patient");
+                }}
+              >
+                Services <i className="fas fa-chevron-down"></i>
+              </a>
+
+              <ul
+                className="submenu"
+                style={{
+                  display: openMenu === "patient" ? "block" : "none",
+                }}
+              > */}
+            {/* <li>
+                  <Link href="/insurance">Insurance</Link>
+                </li>
+                <li>
+                  <Link href="/lab-tests">Lab Tests</Link>
+                </li>
+                <li>
+                  <Link href="/staff-booking">Home Cares</Link>
+                </li> */}
+            {/* </ul>
+            </li> */}
+
+            <li>
               <Link href="/register-organization">Register Organization</Link>
             </li>
-            
+
+            <li>
+              <Link href="/insurance">Insurance</Link>
+            </li>
+            <li>
+              <Link href="/insurance">Lab Tests</Link>
+            </li>
+            <li>
+              <Link href="/staff-booking">Staff Booking</Link>
+            </li>
           </ul>
         </div>
 
@@ -195,30 +289,36 @@ export default function Header() {
 
           {((user && userType !== "patient") || !user) && (
             <>
-          <li className="nav-item">
-            <Link
-              className="nav-link header-login"
-              target="_blank"
-              href="https://www.laxmayatechnologies.com/doccursor-admin"
-            >
-              Admin Login
-            </Link>
-          </li>
+              <li className="nav-item">
+                <Link
+                  className="nav-link header-login"
+                  target="_blank"
+                  href="https://www.laxmayatechnologies.com/doccursor-admin"
+                >
+                  Admin Login
+                </Link>
+              </li>
 
-          {/* Hospital Login */}
-          <li className="nav-item">
-            <Link className="nav-link header-login" href="https://www.laxmayatechnologies.com/doccursor-admin">
-              Hospital Login
-            </Link>
-          </li>
+              {/* Hospital Login */}
+              <li className="nav-item">
+                <Link
+                  className="nav-link header-login"
+                  href="https://www.laxmayatechnologies.com/doccursor-admin"
+                >
+                  Hospital Login
+                </Link>
+              </li>
 
-          {/* Pathlab Login */}
-          <li className="nav-item">
-            <Link className="nav-link header-login" href="https://www.laxmayatechnologies.com/doccursor-admin">
-              Path Lab Login
-            </Link>
-          </li>
-          </>
+              {/* Pathlab Login */}
+              <li className="nav-item">
+                <Link
+                  className="nav-link header-login"
+                  href="https://www.laxmayatechnologies.com/doccursor-admin"
+                >
+                  Path Lab Login
+                </Link>
+              </li>
+            </>
           )}
 
           {/* updated */}
