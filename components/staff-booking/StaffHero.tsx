@@ -33,7 +33,7 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
 
     return (
         <>
-            <section className="relative min-h-[760px] overflow-hidden bg-slate-950 pt-24 lg:min-h-[820px]">
+            <section className="relative pt-0 min-h-[760px] overflow-hidden bg-slate-950 pt-24 lg:min-h-[820px]">
                 <Image
                     src="/assets/images/staff-booking-hero.png"
                     alt="Indian doctors and healthcare professionals available for appointment booking"

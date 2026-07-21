@@ -650,7 +650,7 @@ export function HealthcareWalletPage() {
   const [action, setAction] = useState<WalletAction | null>(null);
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
+    <div className="min-h-screen pt-0 bg-slate-50 font-sans text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
       {/* <WalletNavbar /> */}
       <main
         id="overview"

@@ -53,7 +53,7 @@ export function InsurancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white">
+    <div className="min-h-screen pt-0 bg-white text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white">
       {/* <Navbar onOpenVerifyModal={() => setIsVerifyModalOpen(true)} /> */}
 
       <main>
