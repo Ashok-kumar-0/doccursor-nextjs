@@ -35,7 +35,7 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
         <>
             <section className="relative pt-0 min-h-[760px] overflow-hidden bg-slate-950 pt-24 lg:min-h-[820px]">
                 <Image
-                    src="/assets/images/staff-booking-hero.png"
+                    src="/assets/img/staff-booking-hero.png"
                     alt="Indian doctors and healthcare professionals available for appointment booking"
                     fill
                     priority

@@ -172,7 +172,7 @@ export function HeroSection({ onVerifySubmit, isLoading }: HeroSectionProps) {
               {/* Main healthcare image */}
               <div className="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-brand-900/10 border border-white">
                 <img
-                  src="/assets/images/hero-healthcare.jpg"
+                  src="/assets/img/hero-healthcare.jpg"
                   alt="Indian doctor coordinating cashless insurance approval at a partner hospital"
                   className="w-full h-[420px] sm:h-[480px] object-cover"
                 />
