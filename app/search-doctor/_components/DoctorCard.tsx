@@ -1,157 +1,279 @@
 "use client";
-import React, { useState, useEffect } from "react";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { DoctorData } from "./DoctorData";
-import api from "@/lib/api";
 import DoctorScheduleDrawer from "./DoctorScheduleDrawer";
-``;
+import type { Doctor } from "./types";
 
-type Doctor = {
-  doctor_id: number;
-  name: string;
-  email: string;
-  phone: string;
-  gender: string | null;
-  specialization: string;
-  qualification: string;
-  experience: number;
-  online_consultation_fee: string;
-  physical_consultation_fee: string;
-  bio: string;
-  profile_image: string | null;
-
-  facility: {
-    facility_code: number | null;
-    subscriber_code: number;
-    facility_name: string | null;
-    phone: string | null;
-    city: string | null;
-    address: string | null;
-  };
-
-  professional_info: {
-    designation: string | null;
-    availability_type: string;
-  };
+type DoctorCardProps = {
+  doctors: Doctor[];
+  loading?: boolean;
+  error?: string | null;
+  total?: number;
 };
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-export default function DoctorCard() {
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [visibleCount, setVisibleCount] = useState(12);
 
-  const [showSchedule, setShowSchedule] = useState(false);
-  const [selectedDoctor, setSelectedDoctor] =useState<Doctor | null>(null);
-  const [consultationType, setConsultationType] = useState<"online" | "physical">("physical");
+const BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "";
+
+export default function DoctorCard({
+  doctors,
+  loading = false,
+  error = null,
+  total = 0,
+}: DoctorCardProps) {
+  const [showSchedule, setShowSchedule] =
+    useState(false);
+
+  const [selectedDoctor, setSelectedDoctor] =
+    useState<Doctor | null>(null);
+
+  const [consultationType, setConsultationType] =
+    useState<"online" | "physical">("physical");
+
+  /*
+   * Close the drawer if filters replace the selected
+   * doctor and that doctor is no longer in the results.
+   */
+  useEffect(() => {
+    if (
+      selectedDoctor &&
+      !doctors.some(
+        (doctor) =>
+          doctor.doctor_id ===
+          selectedDoctor.doctor_id,
+      )
+    ) {
+      setShowSchedule(false);
+      setSelectedDoctor(null);
+    }
+  }, [doctors, selectedDoctor]);
 
   const openSchedule = (
     doctor: Doctor,
-    consultation_type: "online" | "physical",
+    consultationTypeValue:
+      | "online"
+      | "physical",
   ) => {
     setSelectedDoctor(doctor);
-    setConsultationType(consultation_type);
+    setConsultationType(
+      consultationTypeValue,
+    );
     setShowSchedule(true);
   };
 
-  useEffect(() => {
-    const getDoctors = async () => {
-      try {
-        const response = await api.get("/api/doctors");
+  const getProfileImage = (
+    profileImage: string | null,
+  ) => {
+    if (!profileImage) {
+      return "/assets/img/doctors/doctor-thumb-01.jpg";
+    }
 
-        if (response.data.status) {
-          setDoctors(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching doctors:", error);
-      }
-    };
+    if (
+      profileImage.startsWith("http://") ||
+      profileImage.startsWith("https://")
+    ) {
+      return profileImage;
+    }
 
-    getDoctors();
-  }, []);
+    const normalizedPath =
+      profileImage.startsWith("/")
+        ? profileImage
+        : `/${profileImage}`;
 
-  const loadMore = () => {
-    setVisibleCount((prev) => prev + 12);
+    return `${BASE_URL}${normalizedPath}`;
   };
+
+  const getOnlineFee = (doctor: Doctor) => {
+    return Number(
+      doctor.consultation_fees?.online ??
+        doctor.online_consultation_fee ??
+        0,
+    );
+  };
+
+  const getPhysicalFee = (
+    doctor: Doctor,
+  ) => {
+    return Number(
+      doctor.consultation_fees?.physical ??
+        doctor.physical_consultation_fee ??
+        0,
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="card">
+        <div className="card-body text-center py-5">
+          <div
+            className="spinner-border text-primary"
+            role="status"
+          >
+            <span className="visually-hidden">
+              Loading doctors...
+            </span>
+          </div>
+
+          <p className="mt-3 mb-0">
+            Searching doctors...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="alert alert-danger">
+        {error}
+      </div>
+    );
+  }
+
+  if (doctors.length === 0) {
+    return (
+      <div className="card">
+        <div className="card-body text-center py-5">
+          <h4>No doctors found</h4>
+
+          <p className="text-muted mb-0">
+            Try changing the speciality, date,
+            consultation type, facility or fee range.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
-      {doctors.slice(0, visibleCount).map((doc) => (
-        <div className="doctor-card" key={doc.doctor_id}>
-            <Link href={`/booking?doctor_id=${doc.doctor_id}`}>
-          <div className="doctor-card-left">
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h4 className="mb-0">
+          {total}{" "}
+          {total === 1 ? "Doctor" : "Doctors"} found
+        </h4>
+      </div>
+
+      {doctors.map((doctor) => {
+        const onlineFee =
+          getOnlineFee(doctor);
+
+        const physicalFee =
+          getPhysicalFee(doctor);
+
+        return (
+          <div
+            className="doctor-card"
+            key={doctor.doctor_id}
+          >
+            <Link
+              href={`/booking?doctor_id=${doctor.doctor_id}`}
+              className="doctor-card-left"
+            >
               <div className="doctor-img">
                 <img
-                  src={
-                    doc.profile_image
-                      ? `${BASE_URL}/${doc.profile_image}`
-                      : "/assets/img/doctors/doctor-thumb-01.jpg"
-                  }
-                  alt={doc.name}
+                  src={getProfileImage(
+                    doctor.profile_image,
+                  )}
+                  alt={doctor.name}
                 />
               </div>
 
               <div className="doctor-details">
-                <h4>{doc.name}</h4>
+                <h4>{doctor.name}</h4>
 
-                <p className="specialization">{doc.specialization}</p>
+                <p className="specialization">
+                  {doctor.specialization}
+                </p>
 
                 <p className="experience">
-                  <strong>{doc.experience} YEARS</strong> • {doc.qualification}
+                  <strong>
+                    {doctor.experience} YEARS
+                  </strong>
+                  {" • "}
+                  {doctor.qualification}
                 </p>
 
-                <p className="city">{doc.facility?.city || "Location"}</p>
+                <p className="city">
+                  {doctor.facility?.city ??
+                    doctor.facility?.address ??
+                    "Location not available"}
+                </p>
 
                 <p className="hospital">
-                  {doc.facility?.facility_name || "Independent Practice"}
+                  {doctor.facility
+                    ?.facility_name ??
+                    "Independent Practice"}
                 </p>
               </div>
-          </div>
             </Link>
 
-          <div className="doctor-card-right">
-            <div className="price-btn">
-              <div className="doctor-card-middle">
-                <p className="fees"> ₹{doc.online_consultation_fee}</p>
-              </div>
-              <Link
-                href={`#`}
-                onClick={() => openSchedule(doc, "online")}
-                className="consult-btn"
-              >
-                Online Consult
-                <span>Available in 1 minute</span>
-              </Link>
-            </div>
+            <div className="doctor-card-right">
+              {onlineFee > 0 && (
+                <div className="price-btn">
+                  <div className="doctor-card-middle">
+                    <p className="fees">
+                      ₹{onlineFee}
+                    </p>
+                  </div>
 
-            <div className="price-btn">
-              <div className="doctor-card-middle">
-                <p className="fees">₹{doc.physical_consultation_fee}</p>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openSchedule(
+                        doctor,
+                        "online",
+                      )
+                    }
+                    className="consult-btn"
+                  >
+                    Online Consult
+                    <span>
+                      Check available slots
+                    </span>
+                  </button>
+                </div>
+              )}
 
-              <Link
-                href={`#`}
-                onClick={() => openSchedule(doc, "physical")}
-                className="visit-btn"
-              >
-                Visit Doctor
-                <span>View Profile</span>
-              </Link>
+              {physicalFee > 0 && (
+                <div className="price-btn">
+                  <div className="doctor-card-middle">
+                    <p className="fees">
+                      ₹{physicalFee}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openSchedule(
+                        doctor,
+                        "physical",
+                      )
+                    }
+                    className="visit-btn"
+                  >
+                    Visit Doctor
+                    <span>
+                      Check clinic slots
+                    </span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
 
-      {visibleCount < doctors.length && (
-        <div className="text-center mt-4">
-          <button className="btn btn-primary" onClick={loadMore}>
-            Load More
-          </button>
-        </div>
-      )}
       <DoctorScheduleDrawer
         show={showSchedule}
         doctor={selectedDoctor}
-        consultation_type={consultationType}
-        onClose={() => setShowSchedule(false)}
+        consultation_type={
+          consultationType
+        }
+        onClose={() =>
+          setShowSchedule(false)
+        }
       />
     </>
   );
