@@ -164,6 +164,7 @@ body {
 .visit-btn {
   background: #0b7285;
   color: #fff;
+  border: solid 1px #0b7285;
 }
 
 .consult-btn span,

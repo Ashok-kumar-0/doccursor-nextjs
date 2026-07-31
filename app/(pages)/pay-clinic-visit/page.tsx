@@ -1,8 +1,10 @@
 "use client";
-import React, { Suspense } from "react";
+import React from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import api from "@/lib/api";
+import { createAppointmentHold, createAppointmentPayment, releaseAppointmentHold, verifyAppointmentPayment } from "@/lib/appointmentPayment";
 import Swal from "sweetalert2";
 import { isPatientLoggedIn } from "@/helpers/auth";
 import LoginRegisterPopUp from "@/components/LoginRegisterPopUp";
@@ -21,6 +23,7 @@ export default function Page() {
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [paymentLoading, setPaymentLoading] = useState(false);
   const openSchedule = () => {
     setShowSchedule(true);
   };
@@ -78,57 +81,109 @@ export default function Page() {
   }, [bookingData]);
 
   const bookAppointment = async () => {
-    console.log(userData);
-    // return console.log(
-    //   bookingData.doctor_id,
-    //   userData?.id,
-    //   bookingData.appointment_date,
-    //   bookingData.appointment_time,
-    //   bookingData.consultation_type,
-    //   consultationFee,
-    // );
-    try {
-      const response = await api.post("/api/patient/book-appointment", {
-        doctor_id: bookingData.doctor_id,
-        user_id: userData?.id,
-        appointment_date: bookingData.appointment_date,
-        start_time: bookingData.appointment_time,
-        consultation_type: bookingData.consultation_type,
-        appointment_fee: consultationFee,
-      });
-
-      const data = response.data;
-
-      if (data.status) {
-        Swal.fire({
-          icon: "success",
-          title: "Appointment Booked",
-          text: data.message,
-        });
-
-        // Optional
-        openSchedule();
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Error",
-          text: data.message,
-        });
-      }
-    } catch (error: any) {
-      Swal.fire({
+    if (!bookingData?.slot_id) {
+      await Swal.fire({
         icon: "error",
-        title: "Error",
-        text: error?.response?.data?.message || "Something went wrong",
+        title: "Slot unavailable",
+        text: "Please return and select an available slot again.",
       });
+      return;
+    }
+
+    if (!localStorage.getItem("token")) {
+      openSchedule();
+      return;
+    }
+
+    setPaymentLoading(true);
+    let holdToken: string | null = null;
+
+    try {
+      const hold = await createAppointmentHold(bookingData.slot_id);
+      holdToken = hold.hold_token;
+      const payment = await createAppointmentPayment(hold.hold_token);
+
+      if (!window.Razorpay) {
+        throw new Error("Payment checkout did not load. Refresh and try again.");
+      }
+
+      const checkout = new window.Razorpay({
+        key: payment.key_id,
+        order_id: payment.gateway_order_id,
+        amount: payment.amount,
+        currency: payment.currency,
+        name: payment.name,
+        description: payment.description,
+        prefill: payment.prefill,
+        handler: async (gatewayResult) => {
+          try {
+            const verified = await verifyAppointmentPayment(
+              payment.payment_reference,
+              gatewayResult,
+            );
+            sessionStorage.removeItem("appointment_booking");
+            await Swal.fire({
+              icon: "success",
+              title: "Appointment Confirmed",
+              text: verified.message,
+            });
+            window.location.href = "/patient/appointments";
+          } catch (error: any) {
+            await Swal.fire({
+              icon: "warning",
+              title: "Payment is being verified",
+              text:
+                error?.response?.data?.message ||
+                "Do not pay again. Check your appointments shortly.",
+            });
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            if (holdToken) void releaseAppointmentHold(holdToken);
+          },
+        },
+        theme: { color: "#2563EB" },
+      });
+
+      checkout.on("payment.failed", (payload: any) => {
+        void Swal.fire({
+          icon: "error",
+          title: "Payment Failed",
+          text:
+            payload?.error?.description ||
+            "The payment could not be completed.",
+        });
+      });
+
+      checkout.open();
+    } catch (error: any) {
+      if (holdToken) {
+        try {
+          await releaseAppointmentHold(holdToken);
+        } catch {
+          // Hold expires automatically; no further action is required.
+        }
+      }
+      await Swal.fire({
+        icon: "error",
+        title: "Unable to Continue",
+        text:
+          error?.response?.data?.message ||
+          error?.message ||
+          "Something went wrong.",
+      });
+    } finally {
+      setPaymentLoading(false);
     }
   };
 
-  console.log(bookingData);
-  console.log(userData);
+  
+  
 
   return (
     <>
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
       <div className="breadcrumb-bar">
         <div className="container-fluid">
           <div className="row align-items-center">
@@ -288,7 +343,7 @@ export default function Page() {
 
                 <div className="payment-box">
                   <div>
-                    <span>Pay at Hospital</span>
+                    <span>Secure Online Payment</span>
 
                     <h3>
                       ₹
@@ -300,18 +355,20 @@ export default function Page() {
 
                   <button
                     className="confirm-btn"
+                    disabled={paymentLoading}
                     onClick={() => {
                       if (!isLoggedIn) {
                         openSchedule(); // opens login drawer
                         return;
                       }
-
                       bookAppointment(); // calls API
                     }}
                   >
                     {mounted
                       ? isLoggedIn
-                        ? "Confirm Appointment"
+                        ? paymentLoading
+                          ? "Preparing Payment..."
+                          : "Pay & Confirm"
                         : "Login to Continue"
                       : "Loading..."}
                   </button>
