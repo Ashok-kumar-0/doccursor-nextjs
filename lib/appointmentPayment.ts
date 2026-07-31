@@ -2,7 +2,8 @@ import api from "@/lib/api";
 
 export type BookingData = {
   doctor_id: number;
-  slot_id: number;
+  slot_id: number | null;
+  slot_key?: string;
   consultation_type: "online" | "physical";
   appointment_date: string;
   appointment_time: string;
@@ -40,13 +41,23 @@ declare global {
   }
 }
 
-export async function createAppointmentHold(slotId: number) {
-  const response = await api.post("/api/patient/appointment-holds", {
-    slot_id: slotId,
-  });
+export async function createAppointmentHold(booking: BookingData) {
+  const payload = booking.slot_id
+    ? { slot_id: booking.slot_id }
+    : {
+        slot_key: booking.slot_key,
+        doctor_id: booking.doctor_id,
+        appointment_date: booking.appointment_date,
+        start_time: booking.appointment_time,
+        end_time: booking.appointment_end_time,
+        consultation_type: booking.consultation_type,
+      };
+
+  const response = await api.post("/api/patient/appointment-holds", payload);
   return response.data.data as {
     hold_token: string;
-    slot_id: number;
+    slot_id: number | null;
+  slot_key?: string;
     amount: string;
     currency: string;
     expires_at: string;

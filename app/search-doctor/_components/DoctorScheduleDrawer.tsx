@@ -21,6 +21,8 @@ interface SlotCount {
 
 interface AvailableSlot {
   slot_id: number | null;
+  slot_key?: string;
+  doctor_id?: number;
   date: string;
   start_time: string;
   end_time: string;
@@ -110,6 +112,8 @@ function normalizeSlot(
 
   return {
     slot_id: typeof slot.slot_id === "number" ? slot.slot_id : null,
+    slot_key: slot.slot_key,
+    doctor_id: slot.doctor_id,
     date,
     start_time: startTime,
     end_time: endTime,
@@ -146,6 +150,8 @@ function normalizeLegacySlots(
 
     normalizedSlots.push({
       slot_id: null,
+      slot_key: undefined,
+      doctor_id: undefined,
       date,
       start_time: formatIstTime(startsAt),
       end_time: "",
@@ -281,6 +287,7 @@ export default function DoctorScheduleDrawer({
       appointment_time: selectedSlot.start_time,
       appointment_end_time: selectedSlot.end_time,
       slot_id: selectedSlot.slot_id,
+      slot_key: selectedSlot.slot_key,
       starts_at: selectedSlot.starts_at,
       ends_at: selectedSlot.ends_at,
       timezone: selectedSlot.timezone,
@@ -331,12 +338,22 @@ export default function DoctorScheduleDrawer({
 
         <div className="slot-grid">
           {sectionSlots.map((slot) => {
-            const isSelected = selectedSlot?.slot_id === slot.slot_id;
+            const slotIdentity =
+              slot.slot_key ??
+              String(slot.slot_id ?? `${slot.date}-${slot.start_time}-${slot.end_time}`);
+            const selectedIdentity = selectedSlot
+              ? selectedSlot.slot_key ??
+                String(
+                  selectedSlot.slot_id ??
+                    `${selectedSlot.date}-${selectedSlot.start_time}-${selectedSlot.end_time}`,
+                )
+              : null;
+            const isSelected = selectedIdentity === slotIdentity;
 
             return (
               <button
                 type="button"
-                key={slot.slot_id}
+                key={slotIdentity}
                 className={isSelected ? "slot active" : "slot"}
                 onClick={() => setSelectedSlot(slot)}
                 title={`${formatTime12Hour(

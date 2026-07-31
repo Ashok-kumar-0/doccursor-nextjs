@@ -98,7 +98,7 @@ export default function Page() {
   
 
   const bookAppointment = async () => {
-    if (!bookingData?.slot_id) {
+    if (!bookingData?.slot_id && !bookingData?.slot_key) {
       await Swal.fire({
         icon: "error",
         title: "Slot unavailable",
@@ -116,7 +116,7 @@ export default function Page() {
     let holdToken: string | null = null;
 
     try {
-      const hold = await createAppointmentHold(bookingData.slot_id);
+      const hold = await createAppointmentHold(bookingData);
       holdToken = hold.hold_token;
       const payment = await createAppointmentPayment(hold.hold_token);
 
