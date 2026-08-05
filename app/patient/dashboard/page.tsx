@@ -419,8 +419,8 @@ export default function PatientDashboard() {
               subtitle="Today's schedule"
             >
               <div className="space-y-3">
-                {dashboard?.medications?.map((m: any) => (
-                  <MedicationCard key={m.name} {...m} />
+                {dashboard?.medications?.map((m: any,index: number) => (
+                  <MedicationCard key={m.name+index} {...m} />
                 ))}
               </div>
             </SectionCard>

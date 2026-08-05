@@ -60,11 +60,11 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
                                 <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-highlight-400" />
                             </span>
                             <span className="text-xs font-semibold uppercase tracking-wide text-brand-200">
-                                Verified care professionals
+                                Verified home-care professionals
                             </span>
                             <span className="text-white/30">|</span>
                             <span className="text-xs font-medium text-slate-300">
-                                Appointments from today
+                                Home visits from today
                             </span>
                         </motion.div>
 
@@ -74,9 +74,9 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
                             transition={{ duration: 0.7, delay: 0.1 }}
                             className="text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-7xl"
                         >
-                            The right care person,
+                            The right home-care person,
                             <span className="block bg-gradient-to-r from-brand-300 via-brand-highlight-300 to-brand-accent-300 bg-clip-text text-transparent">
-                                right when you need them.
+                                at your doorstep when needed.
                             </span>
                         </motion.h1>
                         <motion.p
@@ -85,10 +85,10 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
                             transition={{ duration: 0.6, delay: 0.2 }}
                             className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
                         >
-                            Compare verified doctors and healthcare specialists
-                            by experience, language, patient ratings and live
-                            availability—then book clinic, video or home care in
-                            a few clear steps.
+                            Compare verified nurses, physiotherapists,
+                            vaccinators and attendants by experience, language,
+                            patient ratings and availability—then securely book
+                            care at home in a few clear steps.
                         </motion.p>
 
                         <motion.div
@@ -102,7 +102,7 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
                                 className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-extrabold text-slate-900 shadow-xl transition-transform hover:-translate-y-0.5"
                             >
                                 <Search className="h-4 w-4 text-brand-600" />{" "}
-                                Find your specialist{" "}
+                                Find home-care service{" "}
                                 <ArrowRight className="h-4 w-4" />
                             </button>
                             <button
@@ -110,7 +110,7 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
                                 className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-white/15"
                             >
                                 <Headphones className="h-4 w-4 text-brand-300" />{" "}
-                                Ask care concierge
+                                Start home-care booking
                             </button>
                         </motion.div>
 
@@ -125,7 +125,7 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
                                     icon: BadgeCheck,
                                     text: "Credential verified",
                                 },
-                                { icon: Clock3, text: "Live availability" },
+                                { icon: Clock3, text: "Serviceability check" },
                                 {
                                     icon: ShieldCheck,
                                     text: "Secure health data",
@@ -153,8 +153,8 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
                     {[
                         {
                             icon: CheckCircle2,
-                            value: "120+",
-                            label: "Verified professionals",
+                            value: "Verified",
+                            label: "Care network",
                         },
                         {
                             icon: Star,
@@ -163,13 +163,13 @@ export function StaffHero({ onStartBooking }: { onStartBooking: () => void }) {
                         },
                         {
                             icon: Video,
-                            value: "3 ways",
-                            label: "Clinic, video or home",
+                            value: "At home",
+                            label: "Doorstep medical support",
                         },
                         {
                             icon: CalendarCheck2,
-                            value: "Today",
-                            label: "Same-day slots available",
+                            value: "Flexible",
+                            label: "Preferred visit windows",
                         },
                     ].map(({ icon: Icon, value, label }, index) => (
                         <div
