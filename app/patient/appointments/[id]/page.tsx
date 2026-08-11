@@ -179,6 +179,14 @@ export default function AppointmentDetail() {
           </div>
 
           <div className="mt-5 flex flex-wrap gap-3">
+            {apt.is_online && apt.payment_status === "paid" && apt.appointment_status === "confirmed" ? (
+              <Link
+                href={`/consultation/${apt.id}`}
+                className="rounded-xl bg-sky-400 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-md transition-colors hover:bg-sky-300"
+              >
+                Join Online Consultation
+              </Link>
+            ) : null}
             <button className="rounded-xl bg-card/20 backdrop-blur-sm px-5 py-2.5 text-sm font-medium text-on-primary hover:bg-card/30 transition-colors">
               Reschedule
             </button>

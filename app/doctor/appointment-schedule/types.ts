@@ -12,6 +12,10 @@ export type Appointment = {
   age: number;
   gender: string;
   type: string;
+  consultationType?: "online" | "physical";
+  paymentStatus?: string;
+  rawAppointmentStatus?: string;
+  isOnline?: boolean;
   date: string;
   time: string;
   duration: string;

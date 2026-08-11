@@ -6,6 +6,7 @@ import {
   faGripVertical,
   faMessage,
   faStethoscope,
+  faVideo,
 } from "@fortawesome/free-solid-svg-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { ActionButton } from "../../doctor-workspace/components/ActionButton";
@@ -105,6 +106,19 @@ export function AppointmentCard({
                 className="flex gap-1.5"
                 onClick={(event) => event.stopPropagation()}
               >
+                {appointment.isOnline && appointment.paymentStatus === "paid" && appointment.rawAppointmentStatus === "confirmed" ? (
+                  <ActionButton
+                    icon={faVideo}
+                    variant="primary"
+                    className="px-2 py-1.5"
+                    onClick={() => {
+                      const numericId = Number(appointment.id.replace(/\D/g, ""));
+                      if (numericId) window.location.href = `/consultation/${numericId}`;
+                    }}
+                  >
+                    {appointment.status === "In Progress" ? "Rejoin" : "Start Call"}
+                  </ActionButton>
+                ) : null}
                 <ActionButton
                   icon={faStethoscope}
                   variant="ghost"
