@@ -32,6 +32,14 @@ export function AppointmentCard({
   onDragStart,
   onOpenWorkspace,
 }: AppointmentCardProps) {
+
+  const canStartConsultation =
+    appointment.isOnline === true &&
+    appointment.paymentStatus?.toLowerCase() === "paid" &&
+    ["confirmed", "in_progress"].includes(
+      appointment.rawAppointmentStatus?.toLowerCase() ?? ""
+    );
+
   return (
     <motion.div
       layout
@@ -106,7 +114,7 @@ export function AppointmentCard({
                 className="flex gap-1.5"
                 onClick={(event) => event.stopPropagation()}
               >
-                {appointment.isOnline && appointment.paymentStatus === "paid" && appointment.rawAppointmentStatus === "confirmed" ? (
+                {canStartConsultation ? (
                   <ActionButton
                     icon={faVideo}
                     variant="primary"
