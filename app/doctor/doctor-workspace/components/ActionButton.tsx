@@ -17,7 +17,7 @@ type ActionButtonProps = {
 
 const variants = {
   primary:
-    "border-[#2563EB] bg-[#2563EB] text-white shadow-[0_8px_20px_rgba(37,99,235,0.20)] hover:bg-[#1D4ED8]",
+    "border-[#2563EB] bg-[#2563EB] rounded-xl text-white shadow-[0_8px_20px_rgba(37,99,235,0.20)] hover:bg-[#1D4ED8]",
   secondary:
     "border-[#E2E8F0] bg-white text-[#0F172A] shadow-sm hover:border-slate-300 hover:bg-slate-50",
   ghost:
@@ -33,19 +33,21 @@ export function ActionButton({
   className,
 }: ActionButtonProps) {
   return (
-    <motion.div
+    <motion.button
+      type={type}
       onClick={onClick}
-      role="button"
-      tabIndex={0}
-      className="cursor-pointer ..."
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          // onClick();
-        }
-      }}
+      whileTap={{ scale: 0.97 }}
+      className={cn(
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors",
+        variants[variant],
+        className
+      )}
     >
-      {icon ? <FontAwesomeIcon icon={icon} className="h-3.5 w-3.5" /> : null}
+      {icon ? (
+        <FontAwesomeIcon icon={icon} className="h-3.5 w-3.5" />
+      ) : null}
+
       {children}
-    </motion.div>
+    </motion.button>
   );
 }

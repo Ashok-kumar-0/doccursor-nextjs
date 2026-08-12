@@ -113,9 +113,9 @@ export function AppointmentDrawer({
             <div>
               <SectionTitle icon={faCalendarCheck} title="Recent visits" />
               <div className="mt-2 space-y-1.5">
-                {appointment.recentVisits.map((visit) => (
+                {appointment.recentVisits.map((visit,index:any) => (
                   <div
-                    key={visit}
+                    key={index+visit}
                     className="rounded-lg bg-[#F8FAFC] px-3 py-2 text-xs text-[#64748B] ring-1 ring-[#E2E8F0]"
                   >
                     {visit}

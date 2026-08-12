@@ -32,13 +32,22 @@ export function AppointmentCard({
   onDragStart,
   onOpenWorkspace,
 }: AppointmentCardProps) {
-
   const canStartConsultation =
     appointment.isOnline === true &&
     appointment.paymentStatus?.toLowerCase() === "paid" &&
     ["confirmed", "in_progress"].includes(
-      appointment.rawAppointmentStatus?.toLowerCase() ?? ""
+      appointment.rawAppointmentStatus?.toLowerCase() ?? "",
     );
+
+  console.log("DOCTOR APPOINTMENT:", {
+    id: appointment.id,
+    type: appointment.type,
+    consultationType: appointment.consultationType,
+    isOnline: appointment.isOnline,
+    paymentStatus: appointment.paymentStatus,
+    rawAppointmentStatus: appointment.rawAppointmentStatus,
+    status: appointment.status,
+  });
 
   return (
     <motion.div
@@ -69,7 +78,7 @@ export function AppointmentCard({
           transition={{ duration: 0.24 }}
         />
       ) : null}
-      <div className="flex items-start gap-3">
+      <div className="flex flex-column items-start  gap-3">
         <span className="mt-1 cursor-grab text-[#CBD5E1] active:cursor-grabbing">
           <FontAwesomeIcon icon={faGripVertical} className="h-4 w-4" />
         </span>
@@ -109,41 +118,53 @@ export function AppointmentCard({
           ) : null}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <StatusBadge status={appointment.status} />
-            {!compact ? (
-              <div
-                className="flex gap-1.5"
-                onClick={(event) => event.stopPropagation()}
-              >
-                {canStartConsultation ? (
+            <div
+              className="flex gap-1.5"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {appointment.isOnline &&
+              appointment.paymentStatus?.toLowerCase() === "paid" &&
+              appointment.rawAppointmentStatus?.toLowerCase() ===
+                "confirmed" ? (
+                <ActionButton
+                  icon={faVideo}
+                  variant="primary"
+                  className="p-2  bg-[#2563EB] rounded-xl"
+                  onClick={() => {
+                    const numericId = Number(appointment.id.replace(/\D/g, ""));
+
+                    if (numericId) {
+                      window.location.href = `/consultation/${numericId}`;
+                    }
+                  }}
+                >
+                  {appointment.status === "In Progress"
+                    ? "Rejoin"
+                    : "Start Call"}
+                </ActionButton>
+              ) : null}
+
+              {!compact ? (
+                <>
                   <ActionButton
-                    icon={faVideo}
-                    variant="primary"
+                    icon={faStethoscope}
+                    variant="ghost"
                     className="px-2 py-1.5"
-                    onClick={() => {
-                      const numericId = Number(appointment.id.replace(/\D/g, ""));
-                      if (numericId) window.location.href = `/consultation/${numericId}`;
-                    }}
+                    onClick={() => onOpenWorkspace(appointment.id)}
                   >
-                    {appointment.status === "In Progress" ? "Rejoin" : "Start Call"}
+                    Workspace
                   </ActionButton>
-                ) : null}
-                <ActionButton
-                  icon={faStethoscope}
-                  variant="ghost"
-                  className="px-2 py-1.5"
-                  onClick={() => onOpenWorkspace(appointment.id)}
-                >
-                  Workspace
-                </ActionButton>
-                <ActionButton
-                  icon={faMessage}
-                  variant="ghost"
-                  className="px-2 py-1.5"
-                >
-                  Message
-                </ActionButton>
-              </div>
-            ) : null}
+
+                  <ActionButton
+                    icon={faMessage}
+                    variant="ghost"
+                    className="px-2 py-1.5"
+                  >
+                    Message
+                  </ActionButton>
+                </>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
