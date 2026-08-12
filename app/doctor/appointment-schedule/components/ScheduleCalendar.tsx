@@ -36,6 +36,19 @@ export function ScheduleCalendar({
     a.time.localeCompare(b.time),
   );
 
+  const formatTime = (time: string) => {
+    const [hours, minutes] = time.split(":").map(Number);
+
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+
+    return date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
   return (
     <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
       <div className="flex flex-column gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -59,13 +72,15 @@ export function ScheduleCalendar({
             <>
               {view === "day" ? (
                 <div className="space-y-2">
-                  {timeSlots.map((slot) => {
+                  {timeSlots.map((slot,index:any) => {
                     const slotAppointments = sortedAppointments.filter(
                       (appointment) => appointment.time === slot,
                     );
                     return (
+                      <>
+                      {slotAppointments.length ? (
                       <div
-                        key={slot}
+                        key={slot+index}
                         onDragOver={(event) => event.preventDefault()}
                         onDrop={() => onDropAppointment(slot)}
                         className="flex flex-column gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 "
@@ -75,7 +90,7 @@ export function ScheduleCalendar({
                             icon={faClock}
                             className="h-3.5 w-3.5 text-[#2563EB]"
                           />
-                          {slot}
+                          {formatTime(slot)}
                         </div>
                         <div className="space-y-2">
                           {slotAppointments.length ? (
@@ -91,13 +106,17 @@ export function ScheduleCalendar({
                                 onOpenWorkspace={onOpenWorkspace}
                               />
                             ))
-                          ) : (
-                            <div className="rounded-xl border border-dashed border-[#E2E8F0] bg-white px-3 py-4 text-sm text-[#64748B]">
-                              Available time block. Drop an appointment here.
-                            </div>
-                          )}
+                          ) :  null
+                          // (
+                          //   <div className="rounded-xl border border-dashed border-[#E2E8F0] bg-white px-3 py-4 text-sm text-[#64748B]">
+                          //     Available time block. Drop an appointment here.
+                          //   </div>
+                          // )
+                          }
                         </div>
                       </div>
+                      ) :  null}
+                      </>
                     );
                   })}
                 </div>

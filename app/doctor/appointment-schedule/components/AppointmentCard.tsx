@@ -49,6 +49,19 @@ export function AppointmentCard({
     status: appointment.status,
   });
 
+  const formatTime = (time: string) => {
+    const [hours, minutes] = time.split(":").map(Number);
+
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+
+    return date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
   return (
     <motion.div
       layout
@@ -103,10 +116,11 @@ export function AppointmentCard({
                     icon={faClock}
                     className="h-3 w-3 text-[#2563EB]"
                   />
-                  {appointment.time}
+                  {formatTime(appointment.time)}
                 </span>
                 <span>{appointment.duration}</span>
                 <span>{appointment.type}</span>
+                <span>{appointment.id}</span>
               </p>
             </div>
             <PriorityBadge priority={appointment.priority} />
