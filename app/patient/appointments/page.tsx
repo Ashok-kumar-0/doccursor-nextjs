@@ -142,7 +142,7 @@ export default function Appointments() {
               <StaggerContainer className="space-y-4">
                 {[1, 2, 3].map((n) => (
                   <StaggerItem key={n}>
-                    <AppointmentCard id="" doctor="" specialty="" date="" time="" location="" type="" status="confirmed" loading={true} />
+                    <AppointmentCard id="" doctor="" specialty="" date="" time="" location="" type="" status="confirmed" appointment_status="" payment_status="" consultation_type="" is_online={true} loading={true} />
                   </StaggerItem>
                 ))}
               </StaggerContainer>

@@ -189,7 +189,7 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
   const handleCommandClose = useCallback(() => setCommandOpen(false), []);
 
   return (
-    <div className="flex h-screen overflow-auto bg-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <SearchModal
         isOpen={searchOpen}
         onClose={handleSearchClose}
@@ -211,7 +211,19 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
       )}
 
       <aside
-        className={`stickey inset-y-0 left-0 z-50 flex w-[300px] flex-col bg-card border-r border-border shadow-level-2 transition-transform duration-300 ease-out md:w-64 md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`
+    fixed inset-y-0 left-0 z-50
+    flex w-[300px] flex-col
+    bg-card border-r border-border shadow-level-2
+    transition-transform duration-300 ease-out
+
+    md:relative
+    md:w-64
+    md:shrink-0
+    md:translate-x-0
+
+    ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+  `}
       >
         <div className="flex px-3 h-[70px] items-center flex-col bg-white">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-on-primary text-sm font-bold shadow-level-1">
@@ -239,35 +251,35 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
               const Icon = (item as any).lucide;
               return (
                 <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    className={`group flex h-11 items-center gap-3 rounded-xl px-3.5 text-[0.875rem] font-medium transition-all motion-pressable ${
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`group flex h-11 items-center gap-3 rounded-xl px-3.5 text-[0.875rem] font-medium transition-all motion-pressable ${
+                    isActive
+                      ? "bg-primary text-white shadow-level-1 hover:bg-primary"
+                      : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg text-[0.9375rem] transition-colors ${
                       isActive
-                        ? "bg-primary text-white shadow-level-1 hover:bg-primary"
-                        : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                        ? "bg-white/15"
+                        : "bg-surface-subtle group-hover:bg-surface-hover"
                     }`}
                   >
-                    <span
-                      className={`flex h-7 w-7 items-center justify-center rounded-lg text-[0.9375rem] transition-colors ${
-                        isActive
-                          ? "bg-white/15"
-                          : "bg-surface-subtle group-hover:bg-surface-hover"
-                      }`}
-                    >
-                      {Icon ? (
-                        <Icon className="h-4 w-4" />
-                      ) : (
-                        <FontAwesomeIcon icon={item.icon} className="h-4 w-4" />
-                      )}
-                    </span>
-
-                    <span className="truncate">{item.label}</span>
-
-                    {isActive && (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white/80" />
+                    {Icon ? (
+                      <Icon className="h-4 w-4" />
+                    ) : (
+                      <FontAwesomeIcon icon={item.icon} className="h-4 w-4" />
                     )}
-                  </Link>
+                  </span>
+
+                  <span className="truncate">{item.label}</span>
+
+                  {isActive && (
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white/80" />
+                  )}
+                </Link>
               );
             })}
           </div>
@@ -290,7 +302,7 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex  min-w-0 flex-1 flex-col">
-      {/* <div className="md:pl-64"> */}
+        {/* <div className="md:pl-64"> */}
         <header className="sticky top-0 z-30 hidden h-[64px] items-center gap-3 border-b border-border bg-card/80 px-6 backdrop-blur-xl md:flex">
           <button
             onClick={handleSearchOpen}
