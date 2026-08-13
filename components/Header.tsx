@@ -254,7 +254,7 @@ export default function Header() {
                         <>
                           <li>
                             <Link
-                              href="/doctor-dashboard"
+                              href="/doctor/dashboard"
                               onClick={closeMobileMenu}
                             >
                               Dashboard
@@ -263,7 +263,7 @@ export default function Header() {
 
                           <li>
                             <Link
-                              href="/appointments"
+                              href="/doctor/appointments"
                               onClick={closeMobileMenu}
                             >
                               Appointments
@@ -272,7 +272,7 @@ export default function Header() {
 
                           <li>
                             <Link
-                              href="/schedule-timings"
+                              href="/doctor-schedule"
                               onClick={closeMobileMenu}
                             >
                               Schedule
@@ -281,7 +281,7 @@ export default function Header() {
 
                           <li>
                             <Link
-                              href="/my-patients"
+                              href="/doctor/patients"
                               onClick={closeMobileMenu}
                             >
                               My Patients
@@ -290,7 +290,7 @@ export default function Header() {
 
                           <li>
                             <Link
-                              href="/doctor-profile"
+                              href="/doctor/settings"
                               onClick={closeMobileMenu}
                             >
                               Profile
@@ -299,10 +299,10 @@ export default function Header() {
 
                           <li>
                             <Link
-                              href="/reviews"
+                              href="/doctor/followups"
                               onClick={closeMobileMenu}
                             >
-                              Reviews
+                              Follow Ups
                             </Link>
                           </li>
                         </>

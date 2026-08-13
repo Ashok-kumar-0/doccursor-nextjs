@@ -21,8 +21,8 @@ export function PatientCard({ patient, selected, viewMode, onSelect, onOpenWorks
   const compact = viewMode === "compact";
 
   return (
-    <motion.button
-      type="button"
+    <motion.div
+      // type="button"
       onClick={() => onSelect(patient)}
       layout
       initial={{ opacity: 0, y: 8 }}
@@ -68,6 +68,6 @@ export function PatientCard({ patient, selected, viewMode, onSelect, onOpenWorks
           </div>
         </div>
       </div>
-    </motion.button>
+    </motion.div>
   );
 }
