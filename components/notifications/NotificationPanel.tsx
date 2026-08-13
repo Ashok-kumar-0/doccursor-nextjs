@@ -28,18 +28,22 @@ const categories: { label: string; value: FilterValue }[] = [
   { label: "Prescriptions", value: "prescription" },
 ];
 
-export default function NotificationPanel({ isOpen, onClose }: NotificationPanelProps) {
+export default function NotificationPanel({
+  isOpen,
+  onClose,
+}: NotificationPanelProps) {
   const [activeFilter, setActiveFilter] = useState<FilterValue>("all");
   const [notifications, setNotifications] = useState(getAllNotifications);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const unreadCount = notifications.filter((n) => n.status === "unread").length;
 
-  const filtered = activeFilter === "all"
-    ? notifications
-    : activeFilter === "unread"
-    ? notifications.filter((n) => n.status === "unread")
-    : notifications.filter((n) => n.category === activeFilter);
+  const filtered =
+    activeFilter === "all"
+      ? notifications
+      : activeFilter === "unread"
+        ? notifications.filter((n) => n.status === "unread")
+        : notifications.filter((n) => n.category === activeFilter);
 
   const groupedSections = getGroupedNotifications(filtered);
 
@@ -49,12 +53,16 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
 
   const handleMarkRead = useCallback((id: string) => {
     markAsRead(id);
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, status: "read" as const } : n)));
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, status: "read" as const } : n)),
+    );
   }, []);
 
   const handleMarkAllRead = useCallback(() => {
     markAllAsRead();
-    setNotifications((prev) => prev.map((n) => ({ ...n, status: "read" as const })));
+    setNotifications((prev) =>
+      prev.map((n) => ({ ...n, status: "read" as const })),
+    );
   }, []);
 
   const handleClick = useCallback(
@@ -67,55 +75,140 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
       }
       onClose();
     },
-    [handleMarkRead, onClose]
+    [handleMarkRead, onClose],
   );
 
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-start justify-end pt-0 sm:pt-16"
+      className="
+    fixed inset-0 z-[90]
+    flex items-start justify-end
+    sm:pt-[72px]
+    md:pt-[72px]
+  "
       role="dialog"
       aria-modal="true"
       aria-label="Notifications"
     >
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/20 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className="fixed inset-0 bg-black/20 backdrop-blur-sm"
+        onClick={onClose}
+      />
 
       {/* Panel */}
-      <div className="relative w-full sm:max-w-sm h-full sm:h-auto sm:max-h-[80vh] sm:mr-4 bg-white sm:rounded-2xl shadow-2xl border-0 sm:border border-[#eef2f6] overflow-hidden flex flex-col">
+      <div
+        className="
+    relative
+    flex flex-col
+    overflow-hidden
+    bg-white
+    shadow-2xl
+
+    w-full
+    h-[calc(100dvh-64px)]
+
+    sm:w-[calc(100%-32px)]
+    sm:max-w-[600px]
+    sm:h-auto
+    sm:max-h-[calc(100dvh-96px)]
+    sm:mr-4
+    sm:rounded-2xl
+    sm:border
+    sm:border-[#eef2f6]
+
+    md:w-[420px]
+    md:max-w-[420px]
+    md:max-h-[calc(100dvh-96px)]
+
+    lg:w-[440px]
+    lg:max-w-[440px]
+  "
+      >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#eef2f6]">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-[#1a2a3a]">Notifications</h2>
+        <div
+          className="
+  flex items-start justify-between
+  gap-3
+  px-4 sm:px-5
+  py-3.5
+  border-b border-[#eef2f6]
+"
+        >
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-semibold text-[#1a2a3a]">
+                Notifications
+              </h2>
+
               {unreadCount > 0 && (
-                <span className="rounded-full bg-[#0b3b5c] px-2 py-0.5 text-[10px] font-medium text-white">
+                <span
+                  className="
+          rounded-full
+          bg-[#0b3b5c]
+          px-2 py-0.5
+          text-[10px]
+          font-medium
+          text-white
+          whitespace-nowrap
+        "
+                >
                   {unreadCount} new
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-[#6b7f94] mt-0.5">
+
+            <p className="mt-0.5 text-[10px] text-[#6b7f94]">
               {activeFilter === "unread"
                 ? `${unreadCount} unread notifications`
                 : `${filtered.length} notification${filtered.length !== 1 ? "s" : ""}`}
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
+
+          <div className="flex shrink-0 items-center gap-1">
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="rounded-lg px-2.5 py-1.5 text-[10px] font-medium text-[#0b3b5c] hover:bg-[#f0f7fc] transition-colors"
+                className="
+          hidden sm:inline-flex
+          rounded-lg
+          px-2.5 py-1.5
+          text-[10px]
+          font-medium
+          text-[#0b3b5c]
+          hover:bg-[#f0f7fc]
+          transition-colors
+          whitespace-nowrap
+        "
               >
                 Mark all read
               </button>
             )}
+
             <button
               onClick={onClose}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6b7f94] hover:bg-[#f0f4f9] transition-colors"
+              className="
+        flex h-8 w-8
+        shrink-0
+        items-center justify-center
+        rounded-lg
+        text-[#6b7f94]
+        hover:bg-[#f0f4f9]
+        transition-colors
+      "
               aria-label="Close"
             >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
                 <path d="M2 2l10 10M12 2L2 12" />
               </svg>
             </button>
@@ -138,12 +231,23 @@ export default function NotificationPanel({ isOpen, onClose }: NotificationPanel
               >
                 {cat.label}
                 {cat.value !== "all" && cat.value !== "unread" && (
-                  <span className={`ml-1 ${isActive ? "text-white/70" : "text-[#6b7f94]"}`}>
-                    ({notifications.filter((n) => n.category === cat.value).length})
+                  <span
+                    className={`ml-1 ${isActive ? "text-white/70" : "text-[#6b7f94]"}`}
+                  >
+                    (
+                    {
+                      notifications.filter((n) => n.category === cat.value)
+                        .length
+                    }
+                    )
                   </span>
                 )}
                 {cat.value === "unread" && unreadCount > 0 && (
-                  <span className={`ml-1 ${isActive ? "text-white/70" : "text-[#6b7f94]"}`}>({unreadCount})</span>
+                  <span
+                    className={`ml-1 ${isActive ? "text-white/70" : "text-[#6b7f94]"}`}
+                  >
+                    ({unreadCount})
+                  </span>
                 )}
               </button>
             );

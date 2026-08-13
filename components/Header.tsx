@@ -1,452 +1,699 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { handleLogout } from "@/services/auth";
 
+type MenuName = "doctor" | "patient" | "services" | null;
+
 export default function Header() {
+  const pathname = usePathname();
+
   const [user, setUser] = useState<any>(null);
+  const [openMenu, setOpenMenu] = useState<MenuName>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const toggleMenu = (menu: string) => {
-    setOpenMenu((prev) => (prev === menu ? null : menu));
-  };
+  const profileRef = useRef<HTMLLIElement | null>(null);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
+    try {
+      const storedUser = localStorage.getItem("user");
 
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    } catch (error) {
+      console.error("Unable to read user information:", error);
     }
   }, []);
 
-  const userType = user?.UserType;
+  /*
+   * Close mobile navigation if screen changes to desktop.
+   * Prevents the mobile drawer state from disturbing desktop layout.
+   */
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1200) {
+        setMobileMenuOpen(false);
+        setOpenMenu(null);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  /*
+   * Prevent background scrolling while mobile menu is open.
+   */
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
+
+  /*
+   * Close profile dropdown when clicking outside.
+   */
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  /*
+   * Close menus after route changes.
+   */
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setOpenMenu(null);
+    setShowDropdown(false);
+  }, [pathname]);
+
+  const userType = user?.UserType?.toLowerCase();
+
+  const isDoctor = userType === "doctor";
+  const isPatient = userType === "patient";
+
+  const toggleMenu = (menu: MenuName) => {
+    setOpenMenu((prev) => (prev === menu ? null : menu));
+  };
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    setOpenMenu(null);
+  };
+
+  const isActive = (href: string) => {
+    if (href === "/") {
+      return pathname === "/";
+    }
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
-    <header className="header">
-      <nav className="navbar navbar-expand-lg header-nav">
-        {/* Logo */}
-        <div className="navbar-header">
-          <button
-            type="button" id="mobile_btn"
-            className="border-0 bg-transparent mobile-btn"
-            onClick={() => setMobileMenuOpen(true)}
-          >
-            <span className="bar-icon">
-              <span></span>
-              <span></span>
-              <span></span>
-            </span>
-          </button>
-
-          <Link href="/" className="navbar-brand logo">
-            <img
-              src="/assets/img/doccursor-logo.jpeg"
-              className="img-fluid"
-              alt="Logo"
-              width={80}
-              height={80}
-            />
-          </Link>
-        </div>
-
-        {/* Main Menu */}
-        <div
-          className="main-menu-wrapper"
-          style={{
-            left: mobileMenuOpen ? 0 : "-280px",
-            transition: "0.3s",
-          }}
+    <>
+      <header className="healthcare-header">
+        <nav
+          className="navbar healthcare-navbar"
+          aria-label="Primary navigation"
         >
-          {/* {mobileMenuOpen && (
-            <div
-              className="sidebar-overlay opened"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-          )} */}
-          <div className="menu-header">
-            <Link href="/" className="menu-logo">
-              <img
-                src="/assets/img/doccursor-logo.jpeg"
-                className="img-fluid"
-                alt="Logo"
-                width={80}
-                height={80}
-              />
-            </Link>
+          <div className="healthcare-header-container">
 
-            <button
-              type="button" 
-              onClick={() => setMobileMenuOpen(false)}
-              className="menu-close border-0 bg-transparent"
-            >
-              <i className="fas fa-times"></i>
-            </button>
-          </div>
-
-          <ul className="main-nav">
-            {/* Home */}
-            <li className="active">
-              <Link href="/">Home</Link>
-            </li>
-            {/* Doctor Menu */}
-            {(!user || userType === "doctor") && (
-              <li
-                className={`has-submenu ${
-                  openMenu === "doctor" ? "submenu-open" : ""
-                }`}
-              >
-                <a
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    toggleMenu("doctor");
-                  }}
-                >
-                  Doctor <i className="fas fa-chevron-down"></i>
-                </a>
-
-                <ul
-                  className="submenu"
-                  style={{
-                    display: openMenu === "doctor" ? "block" : "none",
-                  }}
-                >
-                  {!user && (
-                    <>
-                      <li>
-                        <Link href="/login">Doctor Login</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/doctor-register">Doctor Register</Link>
-                      </li>
-                    </>
-                  )}
-
-                  {userType === "doctor" && (
-                    <>
-                      <li>
-                        <Link href="/doctor-dashboard">Doctor Dashboard</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/appointments">Appointments</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/schedule-timings">Schedule Timing</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/my-patients">Patients List</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/doctor-profile">Profile Settings</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/reviews">Reviews</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/chat">Chat</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/invoices">Invoices</Link>
-                      </li>
-                    </>
-                  )}
-                </ul>
-              </li>
-            )}
-            {/* Patient Menu */}
-            {(!user || userType === "patient") && (
-              <li
-                className={`has-submenu ${
-                  openMenu === "patient" ? "submenu-open" : ""
-                }`}
-              >
-                <a
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    toggleMenu("patient");
-                  }}
-                >
-                  Patient <i className="fas fa-chevron-down"></i>
-                </a>
-
-                <ul
-                  className="submenu"
-                  style={{
-                    display: openMenu === "patient" ? "block" : "none",
-                  }}
-                >
-                  {!user && (
-                    <>
-                      <li>
-                        <Link href="/patient-login">Patient Login</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/patient-register">Patient Register</Link>
-                      </li>
-                    </>
-                  )}
-
-                  {userType === "patient" && (
-                    <>
-                      <li>
-                        <Link href="/search-doctor">Search Doctor</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/booking">Booking</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/patient/dashboard">Patient Dashboard</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/patients/doctors">Favourites</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/patient-profile">Profile Settings</Link>
-                      </li>
-
-                      <li>
-                        <Link href="/patient/message">Chat</Link>
-                      </li>
-                      <li>
-                        <Link href="/healthcare-wallet">Wallet</Link>
-                      </li>
-                    </>
-                  )}
-                </ul>
-              </li>
-            )}
-
-            {/* <li
-              className={`has-submenu ${
-                openMenu === "patient" ? "submenu-open" : ""
-              }`}
-            >
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  toggleMenu("patient");
-                }}
-              >
-                Services <i className="fas fa-chevron-down"></i>
-              </a>
-
-              <ul
-                className="submenu"
-                style={{
-                  display: openMenu === "patient" ? "block" : "none",
-                }}
-              > */}
-            {/* <li>
-                  <Link href="/insurance">Insurance</Link>
-                </li>
-                <li>
-                  <Link href="/lab-tests">Lab Tests</Link>
-                </li>
-                <li>
-                  <Link href="/staff-booking">Home Cares</Link>
-                </li> */}
-            {/* </ul>
-            </li> */}
-
-            <li>
-              <Link href="/register-organization">Register Organization</Link>
-            </li>
-
-            <li>
-              <Link href="/insurance">Insurance</Link>
-            </li>
-            <li>
-              <Link href="/insurance">Lab Tests</Link>
-            </li>
-            <li>
-              <Link href="/staff-booking">Staff Booking</Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Right Header */}
-        <ul className="nav header-navbar-rht pe-3">
-          {/* Admin Login */}
-
-          {((user && userType !== "patient") || !user) && (
-            <>
-              <li className="nav-item">
-                <Link
-                  className="nav-link header-login"
-                  target="_blank"
-                  href="https://www.laxmayatechnologies.com/doccursor-admin"
-                >
-                  Admin Login
-                </Link>
-              </li>
-
-              {/* Hospital Login */}
-              <li className="nav-item">
-                <Link
-                  className="nav-link header-login"
-                  href="https://www.laxmayatechnologies.com/doccursor-admin"
-                >
-                  Hospital Login
-                </Link>
-              </li>
-
-              {/* Pathlab Login */}
-              <li className="nav-item">
-                <Link
-                  className="nav-link header-login"
-                  href="https://www.laxmayatechnologies.com/doccursor-admin"
-                >
-                  Path Lab Login
-                </Link>
-              </li>
-            </>
-          )}
-
-          {/* updated */}
-
-          {/* Contact */}
-          <li className="nav-item contact-item">
-            <div className="header-contact-img">
-              <i className="far fa-hospital"></i>
-            </div>
-
-            <div className="header-contact-detail">
-              <p className="contact-header">Contact</p>
-
-              <p className="contact-info-header">+1 315 369 5943</p>
-            </div>
-          </li>
-
-          {/* User Profile */}
-          {user && (
-            <li
-              className={`nav-item dropdown logged-item ${
-                showDropdown ? "show" : ""
-              }`}
-              style={{ position: "relative" }}
-            >
+            {/* =========================
+                LEFT: MOBILE MENU + LOGO
+            ========================== */}
+            <div className="healthcare-brand-section">
               <button
-                onClick={() => setShowDropdown(!showDropdown)}
-                className="nav-link border-0 bg-transparent"
-                style={{ padding: 0 }}
+                type="button"
+                className="healthcare-mobile-toggle"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open navigation"
+                aria-expanded={mobileMenuOpen}
               >
-                <span className="header-user">
-                  <i className="fas fa-user"></i>
-                </span>
+                <span />
+                <span />
+                <span />
               </button>
 
-              {showDropdown && (
-                <div
-                  className="dropdown-menu show"
-                  style={{
-                    display: "block",
-                    position: "absolute",
-                    right: 0,
-                    top: "100%",
-                    minWidth: "240px",
-                  }}
+              <Link
+                href="/"
+                className="healthcare-logo"
+                onClick={closeMobileMenu}
+              >
+                <img
+                  src="/assets/img/doccursor-logo.jpeg"
+                  alt="Doccursor"
+                  width={64}
+                  height={64}
+                />
+
+                <div className="healthcare-brand-text">
+                  <span className="healthcare-brand-name">
+                    Doccursor
+                  </span>
+
+                  <span className="healthcare-brand-subtitle">
+                    Healthcare
+                  </span>
+                </div>
+              </Link>
+            </div>
+
+            {/* =========================
+                DESKTOP NAVIGATION
+            ========================== */}
+            <div
+              className={`healthcare-main-menu ${
+                mobileMenuOpen ? "is-open" : ""
+              }`}
+            >
+              {/* Mobile drawer header */}
+              <div className="healthcare-mobile-menu-header">
+                <Link href="/" onClick={closeMobileMenu}>
+                  <img
+                    src="/assets/img/doccursor-logo.jpeg"
+                    alt="Doccursor"
+                    width={56}
+                    height={56}
+                  />
+                </Link>
+
+                <button
+                  type="button"
+                  className="healthcare-mobile-close"
+                  onClick={closeMobileMenu}
+                  aria-label="Close navigation"
                 >
-                  <div
-                    className="dropdown-item-text"
-                    style={{ padding: "10px" }}
+                  <i className="fas fa-times" />
+                </button>
+              </div>
+
+              <ul className="healthcare-nav-list">
+                <li>
+                  <Link
+                    href="/"
+                    className={
+                      isActive("/") ? "healthcare-nav-active" : ""
+                    }
+                    onClick={closeMobileMenu}
                   >
-                    <strong>{user?.name}</strong>
+                    Home
+                  </Link>
+                </li>
 
-                    <br />
+                {/* DOCTOR */}
+                {(!user || isDoctor) && (
+                  <li
+                    className={`healthcare-nav-dropdown ${
+                      openMenu === "doctor" ? "open" : ""
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      className="healthcare-nav-trigger"
+                      onClick={() => toggleMenu("doctor")}
+                      aria-expanded={openMenu === "doctor"}
+                    >
+                      Doctor
 
-                    <small>{user?.email}</small>
-                  </div>
+                      <i
+                        className={`fas fa-chevron-down ${
+                          openMenu === "doctor" ? "rotate" : ""
+                        }`}
+                      />
+                    </button>
 
-                  <div className="dropdown-divider"></div>
+                    <ul className="healthcare-dropdown-menu">
+                      {!user && (
+                        <>
+                          <li>
+                            <Link
+                              href="/login"
+                              onClick={closeMobileMenu}
+                            >
+                              Doctor Login
+                            </Link>
+                          </li>
 
-                  {/* Doctor Dropdown */}
-                  {userType === "doctor" && (
-                    <>
-                      <Link href="/doctor-dashboard" className="dropdown-item">
-                        Doctor Dashboard
-                      </Link>
+                          <li>
+                            <Link
+                              href="/doctor-register"
+                              onClick={closeMobileMenu}
+                            >
+                              Doctor Registration
+                            </Link>
+                          </li>
+                        </>
+                      )}
 
-                      <Link href="/appointments" className="dropdown-item">
-                        Appointments
-                      </Link>
+                      {isDoctor && (
+                        <>
+                          <li>
+                            <Link
+                              href="/doctor-dashboard"
+                              onClick={closeMobileMenu}
+                            >
+                              Dashboard
+                            </Link>
+                          </li>
 
-                      <Link href="/schedule-timings" className="dropdown-item">
-                        Schedule Timings
-                      </Link>
+                          <li>
+                            <Link
+                              href="/appointments"
+                              onClick={closeMobileMenu}
+                            >
+                              Appointments
+                            </Link>
+                          </li>
 
-                      <Link href="/my-patients" className="dropdown-item">
-                        My Patients
-                      </Link>
+                          <li>
+                            <Link
+                              href="/schedule-timings"
+                              onClick={closeMobileMenu}
+                            >
+                              Schedule
+                            </Link>
+                          </li>
 
-                      <Link href="/doctor-profile" className="dropdown-item">
-                        Profile Settings
-                      </Link>
+                          <li>
+                            <Link
+                              href="/my-patients"
+                              onClick={closeMobileMenu}
+                            >
+                              My Patients
+                            </Link>
+                          </li>
 
-                      <Link href="/reviews" className="dropdown-item">
-                        Reviews
-                      </Link>
+                          <li>
+                            <Link
+                              href="/doctor-profile"
+                              onClick={closeMobileMenu}
+                            >
+                              Profile
+                            </Link>
+                          </li>
 
-                      <Link href="/chat" className="dropdown-item">
-                        Chat
-                      </Link>
+                          <li>
+                            <Link
+                              href="/reviews"
+                              onClick={closeMobileMenu}
+                            >
+                              Reviews
+                            </Link>
+                          </li>
+                        </>
+                      )}
+                    </ul>
+                  </li>
+                )}
 
-                      <Link href="/invoices" className="dropdown-item">
-                        Invoices
-                      </Link>
-                    </>
-                  )}
+                {/* PATIENT */}
+                {(!user || isPatient) && (
+                  <li
+                    className={`healthcare-nav-dropdown ${
+                      openMenu === "patient" ? "open" : ""
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      className="healthcare-nav-trigger"
+                      onClick={() => toggleMenu("patient")}
+                      aria-expanded={openMenu === "patient"}
+                    >
+                      Patient
 
-                  {/* Patient Dropdown */}
-                  {userType === "patient" && (
-                    <>
-                      <Link href="/patient-dashboard" className="dropdown-item">
-                        Patient Dashboard
-                      </Link>
+                      <i
+                        className={`fas fa-chevron-down ${
+                          openMenu === "patient" ? "rotate" : ""
+                        }`}
+                      />
+                    </button>
 
-                      <Link href="/favourites" className="dropdown-item">
-                        Favourites
-                      </Link>
+                    <ul className="healthcare-dropdown-menu">
+                      {!user && (
+                        <>
+                          <li>
+                            <Link
+                              href="/patient-login"
+                              onClick={closeMobileMenu}
+                            >
+                              Patient Login
+                            </Link>
+                          </li>
 
-                      <Link href="/patient-profile" className="dropdown-item">
-                        Profile Settings
-                      </Link>
+                          <li>
+                            <Link
+                              href="/patient-register"
+                              onClick={closeMobileMenu}
+                            >
+                              Patient Registration
+                            </Link>
+                          </li>
+                        </>
+                      )}
 
-                      <Link href="/chat" className="dropdown-item">
-                        Chat
-                      </Link>
-                    </>
-                  )}
+                      {isPatient && (
+                        <>
+                          <li>
+                            <Link
+                              href="/patient/dashboard"
+                              onClick={closeMobileMenu}
+                            >
+                              Dashboard
+                            </Link>
+                          </li>
 
-                  <div className="dropdown-divider"></div>
+                          <li>
+                            <Link
+                              href="/search-doctor"
+                              onClick={closeMobileMenu}
+                            >
+                              Find a Doctor
+                            </Link>
+                          </li>
 
-                  <button onClick={handleLogout} className="dropdown-item">
-                    Logout
+                          <li>
+                            <Link
+                              href="/patient/appointments"
+                              onClick={closeMobileMenu}
+                            >
+                              Appointments
+                            </Link>
+                          </li>
+
+                          <li>
+                            <Link
+                              href="/patient/doctors"
+                              onClick={closeMobileMenu}
+                            >
+                              My Doctors
+                            </Link>
+                          </li>
+
+                          <li>
+                            <Link
+                              href="/patient/messages"
+                              onClick={closeMobileMenu}
+                            >
+                              Messages
+                            </Link>
+                          </li>
+
+                          <li>
+                            <Link
+                              href="/healthcare-wallet"
+                              onClick={closeMobileMenu}
+                            >
+                              Healthcare Wallet
+                            </Link>
+                          </li>
+                        </>
+                      )}
+                    </ul>
+                  </li>
+                )}
+
+                {/* SERVICES */}
+                <li
+                  className={`healthcare-nav-dropdown ${
+                    openMenu === "services" ? "open" : ""
+                  }`}
+                >
+                  <button
+                    type="button"
+                    className="healthcare-nav-trigger"
+                    onClick={() => toggleMenu("services")}
+                    aria-expanded={openMenu === "services"}
+                  >
+                    Services
+
+                    <i
+                      className={`fas fa-chevron-down ${
+                        openMenu === "services" ? "rotate" : ""
+                      }`}
+                    />
                   </button>
+
+                  <ul className="healthcare-dropdown-menu">
+                    <li>
+                      <Link
+                        href="/insurance"
+                        onClick={closeMobileMenu}
+                      >
+                        Health Insurance
+                      </Link>
+                    </li>
+
+                    <li>
+                      <Link
+                        href="/lab-tests"
+                        onClick={closeMobileMenu}
+                      >
+                        Lab Tests
+                      </Link>
+                    </li>
+
+                    <li>
+                      <Link
+                        href="/staff-booking"
+                        onClick={closeMobileMenu}
+                      >
+                        Home Healthcare
+                      </Link>
+                    </li>
+                  </ul>
+                </li>
+
+                <li>
+                  <Link
+                    href="/register-organization"
+                    className={
+                      isActive("/register-organization")
+                        ? "healthcare-nav-active"
+                        : ""
+                    }
+                    onClick={closeMobileMenu}
+                  >
+                    For Organizations
+                  </Link>
+                </li>
+
+                {/* Mobile-only login shortcuts */}
+                {!user && (
+                  <li className="healthcare-mobile-login-section">
+                    <Link
+                      href="/patient-login"
+                      className="healthcare-mobile-login-btn"
+                      onClick={closeMobileMenu}
+                    >
+                      Patient Login
+                    </Link>
+
+                    <Link
+                      href="/login"
+                      className="healthcare-mobile-primary-btn"
+                      onClick={closeMobileMenu}
+                    >
+                      Doctor Login
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            {/* =========================
+                RIGHT SIDE
+            ========================== */}
+            <div className="healthcare-header-actions">
+
+              {/* Emergency/contact */}
+              <a
+                href="tel:+13153695943"
+                className="healthcare-contact"
+                aria-label="Call healthcare support"
+              >
+                <span className="healthcare-contact-icon">
+                  <i className="fas fa-phone-alt" />
+                </span>
+
+                <span className="healthcare-contact-content">
+                  <small>Need help?</small>
+                  <strong>+1 315 369 5943</strong>
+                </span>
+              </a>
+
+              {/* Guest Actions */}
+              {!user && (
+                <div className="healthcare-auth-actions">
+                  <Link
+                    href="/patient-login"
+                    className="healthcare-login-link"
+                  >
+                    Sign In
+                  </Link>
+
+                  <Link
+                    href="/search-doctor"
+                    className="healthcare-book-btn"
+                  >
+                    Find a Doctor
+                  </Link>
                 </div>
               )}
-            </li>
-          )}
-        </ul>
-      </nav>
-    </header>
+
+              {/* Logged-in user */}
+              {user && (
+                <li
+                  ref={profileRef}
+                  className="healthcare-profile-wrapper"
+                >
+                  <button
+                    type="button"
+                    className="healthcare-profile-button"
+                    onClick={() =>
+                      setShowDropdown((prev) => !prev)
+                    }
+                    aria-expanded={showDropdown}
+                    aria-label="Open account menu"
+                  >
+                    <span className="healthcare-profile-avatar">
+                      {user?.name
+                        ? user.name.charAt(0).toUpperCase()
+                        : "U"}
+                    </span>
+
+                    <span className="healthcare-profile-info">
+                      <small>
+                        {isDoctor
+                          ? "Doctor"
+                          : isPatient
+                            ? "Patient"
+                            : "Account"}
+                      </small>
+
+                      <strong>
+                        {user?.name || "My Account"}
+                      </strong>
+                    </span>
+
+                    <i
+                      className={`fas fa-chevron-down healthcare-profile-chevron ${
+                        showDropdown ? "rotate" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {showDropdown && (
+                    <div className="healthcare-profile-dropdown">
+
+                      <div className="healthcare-dropdown-user">
+                        <div className="healthcare-dropdown-avatar">
+                          {user?.name
+                            ? user.name.charAt(0).toUpperCase()
+                            : "U"}
+                        </div>
+
+                        <div>
+                          <strong>
+                            {user?.name || "User"}
+                          </strong>
+
+                          <span>{user?.email}</span>
+                        </div>
+                      </div>
+
+                      <div className="healthcare-dropdown-divider" />
+
+                      {isPatient && (
+                        <>
+                          <Link href="/patient/dashboard">
+                            <i className="fas fa-th-large" />
+                            Dashboard
+                          </Link>
+
+                          <Link href="/patient/appointments">
+                            <i className="far fa-calendar-check" />
+                            Appointments
+                          </Link>
+
+                          <Link href="/patient/doctors">
+                            <i className="fas fa-user-md" />
+                            My Doctors
+                          </Link>
+
+                          <Link href="/patient/messages">
+                            <i className="far fa-comments" />
+                            Messages
+                          </Link>
+
+                          <Link href="/patient/profile">
+                            <i className="far fa-user" />
+                            Profile
+                          </Link>
+                        </>
+                      )}
+
+                      {isDoctor && (
+                        <>
+                          <Link href="/doctor-dashboard">
+                            <i className="fas fa-th-large" />
+                            Dashboard
+                          </Link>
+
+                          <Link href="/appointments">
+                            <i className="far fa-calendar-check" />
+                            Appointments
+                          </Link>
+
+                          <Link href="/schedule-timings">
+                            <i className="far fa-clock" />
+                            Schedule
+                          </Link>
+
+                          <Link href="/my-patients">
+                            <i className="fas fa-users" />
+                            My Patients
+                          </Link>
+
+                          <Link href="/doctor-profile">
+                            <i className="far fa-user" />
+                            Profile
+                          </Link>
+                        </>
+                      )}
+
+                      <div className="healthcare-dropdown-divider" />
+
+                      <button
+                        type="button"
+                        className="healthcare-logout-btn"
+                        onClick={handleLogout}
+                      >
+                        <i className="fas fa-sign-out-alt" />
+                        Logout
+                      </button>
+                    </div>
+                  )}
+                </li>
+              )}
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      {/* Mobile background overlay */}
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          className="healthcare-menu-overlay"
+          onClick={closeMobileMenu}
+          aria-label="Close navigation"
+        />
+      )}
+    </>
   );
 }

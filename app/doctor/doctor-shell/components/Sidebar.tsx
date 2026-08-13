@@ -92,7 +92,7 @@ export function Sidebar(props: SidebarProps) {
       <motion.aside
         animate={{ width: props.collapsed ? 80 : 280 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="hidden h-screen flex-none border-r border-[#E2E8F0] bg-white shadow-[8px_0_30px_rgba(15,23,42,0.04)] lg:block"
+        className="hidden h-screen flex-none border-r border-[#E2E8F0] bg-white shadow-[8px_0_30px_rgba(15,23,42,0.04)] lg:block "
       >
         <SidebarContent {...props} />
       </motion.aside>
@@ -111,7 +111,7 @@ export function Sidebar(props: SidebarProps) {
               onClick={props.onMobileClose}
             />
             <motion.aside
-              className="fixed left-0 top-0 z-50 h-full w-[280px] border-r border-[#E2E8F0] bg-white shadow-2xl lg:hidden"
+              className="fixed left-0 top-0 z-50 h-full w-[280px] border-r border-[#E2E8F0] bg-white shadow-2xl lg:hidden mt-[64px] md:mt-0"
               initial={{ x: -280 }}
               animate={{ x: 0 }}
               exit={{ x: -280 }}

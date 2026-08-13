@@ -6893,7 +6893,7 @@ html.menu-opened body {
     margin-right: 0;
     padding: 0 15px;
     position: absolute;
-    z-index: 99;
+    z-index: 20;
   }
   .navbar-brand.logo {
     width: 100%;

@@ -215,7 +215,7 @@ export default function PatientLayout({ children }: { children: ReactNode }) {
     fixed inset-y-0 left-0 z-50
     flex w-[300px] flex-col
     bg-card border-r border-border shadow-level-2
-    transition-transform duration-300 ease-out
+    transition-transform duration-300 ease-out mt-[65px] md:mt-0
 
     md:relative
     md:w-64
