@@ -34,31 +34,36 @@ const quickActions = [
     icon: <Calendar className="h-5 w-5" />,
     label: "Book Appointment",
     description: "Schedule a visit",
+    url: "/search-doctor",
   },
   {
     icon: <Upload className="h-5 w-5" />,
     label: "Upload Report",
     description: "Lab or imaging results",
+    url: "/patient/reports",
   },
   {
     icon: <Pill className="h-5 w-5" />,
     label: "View Prescriptions",
     description: "Current medications",
+    url: "/patient/prescriptions",
   },
   {
     icon: <FileText className="h-5 w-5" />,
     label: "Medical Records",
     description: "Your health history",
+    url: "/patient/timeline",
   },
-  {
-    icon: <CreditCard className="h-5 w-5" />,
-    label: "Pay Bill",
-    description: "Make a payment",
-  },
+  // {
+  //   icon: <CreditCard className="h-5 w-5" />,
+  //   label: "Pay Bill",
+  //   description: "Make a payment",
+  // },
   {
     icon: <MessageCircle className="h-5 w-5" />,
     label: "Contact Doctor",
     description: "Send a message",
+    url: "/patient/doctors",
   },
 ];
 
@@ -247,6 +252,7 @@ interface DashboardData {
 export default function PatientDashboard() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [patientName, setPatientName] = useState<number | null>(null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -258,6 +264,7 @@ export default function PatientDashboard() {
 
     const user = JSON.parse(storedUser);
     const patientId = user.patient_id;
+    setPatientName( user.name);
 
     if (!patientId) {
       setLoading(false);
@@ -289,7 +296,7 @@ export default function PatientDashboard() {
             <div className="min-w-0">
               <p className="ds-label">Good morning</p>
               <h1 className="mt-1 text-[1.5rem] font-bold leading-tight tracking-tight text-text-primary">
-                Jane, your health looks{" "}
+                {patientName}, your health looks{" "}
                 <span className="text-primary">strong today</span>
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -344,6 +351,7 @@ export default function PatientDashboard() {
                     icon={action.icon}
                     label={action.label}
                     description={action.description}
+                    url={action.url}
                   />
                 </StaggerItem>
               ))}
