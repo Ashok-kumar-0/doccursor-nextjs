@@ -639,27 +639,27 @@ export default function Header() {
 
                       {isDoctor && (
                         <>
-                          <Link href="/doctor-dashboard">
+                          <Link href="/doctor/dashboard">
                             <i className="fas fa-th-large" />
                             Dashboard
                           </Link>
 
-                          <Link href="/appointments">
+                          <Link href="/doctor/appointments">
                             <i className="far fa-calendar-check" />
                             Appointments
                           </Link>
 
-                          <Link href="/schedule-timings">
+                          <Link href="/doctor-schedules">
                             <i className="far fa-clock" />
                             Schedule
                           </Link>
 
-                          <Link href="/my-patients">
+                          <Link href="/doctor/patients">
                             <i className="fas fa-users" />
                             My Patients
                           </Link>
 
-                          <Link href="/doctor-profile">
+                          <Link href="/doctor/settings">
                             <i className="far fa-user" />
                             Profile
                           </Link>
