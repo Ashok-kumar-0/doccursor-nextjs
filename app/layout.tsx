@@ -11,6 +11,7 @@ import "@/public/assets/plugins/fontawesome/css/fontawesome.min.css";
 import "react-country-state-city/dist/react-country-state-city.css";
 import LayoutWrapper from "./_components/LayoutWrapper";
 import "@fortawesome/fontawesome-free/css/all.min.css";
+import AuthChecker from "@/services/AuthChecker";
 import Script from "next/script";
 
 import { Poppins } from "next/font/google";
@@ -46,6 +47,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${poppins.className} h-full antialiased scroll-smooth`}
     >
       <LayoutWrapper>
+        <AuthChecker />
         {children}{" "}
         {/* <Script
           id="razorpay-checkout"

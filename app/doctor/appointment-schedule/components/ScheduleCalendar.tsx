@@ -1,14 +1,17 @@
 "use client";
 
+import { useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCalendarDays, faClock } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCalendarDays,
+  faClock,
+  faVideo,
+} from "@fortawesome/free-solid-svg-icons";
 import { AnimatePresence, motion } from "framer-motion";
+
 import { SectionTitle } from "../../doctor-workspace/components/SectionTitle";
 import { AppointmentCard } from "./AppointmentCard";
-import { AppointmentTimeline } from "./AppointmentTimeline";
 import { ScheduleEmptyState } from "./EmptyStates";
-import { ViewSwitcher } from "./ViewSwitcher";
-import { timeSlots, weekDays } from "../mockData";
 import type { Appointment, CalendarView } from "../types";
 
 type ScheduleCalendarProps = {
@@ -25,21 +28,52 @@ type ScheduleCalendarProps = {
 export function ScheduleCalendar({
   appointments,
   selectedAppointment,
-  view,
-  onViewChange,
   onSelectAppointment,
   onDragStart,
-  onDropAppointment,
   onOpenWorkspace,
 }: ScheduleCalendarProps) {
-  const sortedAppointments = [...appointments].sort((a, b) =>
-    a.time.localeCompare(b.time),
-  );
+  // Use the browser's local date to avoid UTC date mismatches.
+  const today = new Date();
+  const todayDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  const todaysAppointments = useMemo(() => {
+    return appointments
+      .filter((appointment) => appointment.date === todayDate)
+      .sort((a, b) => {
+        const aConfirmed =
+          a.rawAppointmentStatus?.toLowerCase() === "confirmed" ||
+          a.status?.toLowerCase() === "confirmed";
+
+        const bConfirmed =
+          b.rawAppointmentStatus?.toLowerCase() === "confirmed" ||
+          b.status?.toLowerCase() === "confirmed";
+
+        // 1. Confirmed appointments first.
+        if (aConfirmed !== bConfirmed) {
+          return aConfirmed ? -1 : 1;
+        }
+
+        // 2. Online appointments first within each status group.
+        const aOnline = a.isOnline === true;
+        const bOnline = b.isOnline === true;
+
+        if (aOnline !== bOnline) {
+          return aOnline ? -1 : 1;
+        }
+
+        // 3. Earlier appointments first.
+        return a.time.localeCompare(b.time);
+      });
+  }, [appointments, todayDate]);
 
   const formatTime = (time: string) => {
     const [hours, minutes] = time.split(":").map(Number);
-
     const date = new Date();
+
     date.setHours(hours, minutes, 0, 0);
 
     return date.toLocaleTimeString("en-US", {
@@ -49,171 +83,123 @@ export function ScheduleCalendar({
     });
   };
 
+  const formattedDate = today.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
   return (
     <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
-      <div className="flex flex-column gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SectionTitle
           icon={faCalendarDays}
-          title="Main calendar"
-          description="Drag appointments between time blocks to simulate schedule changes."
+          title="Today's Appointments"
+          description={formattedDate}
         />
-        <ViewSwitcher value={view} onChange={onViewChange} />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-1.5 text-xs font-semibold text-[#166534]">
+            <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
+            {todaysAppointments.filter(
+              (appointment) =>
+                appointment.rawAppointmentStatus?.toLowerCase() ===
+                  "confirmed" ||
+                appointment.status?.toLowerCase() === "confirmed",
+            ).length}{" "}
+            Confirmed
+          </span>
+
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#1D4ED8]">
+            <FontAwesomeIcon icon={faVideo} />
+            {todaysAppointments.filter(
+              (appointment) => appointment.isOnline === true,
+            ).length}{" "}
+            Online
+          </span>
+        </div>
       </div>
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={view}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.24 }}
-          className="mt-4"
-        >
-          {appointments.length ? (
-            <>
-              {view === "day" ? (
-                <div className="space-y-2">
-                  {timeSlots.map((slot,index:any) => {
-                    const slotAppointments = sortedAppointments.filter(
-                      (appointment) => appointment.time === slot,
-                    );
-                    return (
-                      <>
-                      {slotAppointments.length ? (
-                      <div
-                        key={slot+index}
-                        onDragOver={(event) => event.preventDefault()}
-                        onDrop={() => onDropAppointment(slot)}
-                        className="flex flex-column gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 "
-                      >
-                        <div className="flex items-center gap-2 text-sm font-semibold text-[#64748B]">
+
+      <div className="mt-4">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={todayDate}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-3"
+          >
+            {todaysAppointments.length > 0 ? (
+              todaysAppointments.map((appointment) => {
+                const isConfirmed =
+                  appointment.rawAppointmentStatus?.toLowerCase() ===
+                    "confirmed" ||
+                  appointment.status?.toLowerCase() === "confirmed";
+
+                return (
+                  <div
+                    key={appointment.id}
+                    className={`rounded-xl border p-3 ${
+                      isConfirmed
+                        ? "border-[#BBF7D0] bg-[#F0FDF4]/40"
+                        : "border-[#E2E8F0] bg-[#F8FAFC]"
+                    }`}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={() => {
+                      // Existing drag-and-drop callbacks can be added here
+                      // if time rescheduling is needed in this view.
+                    }}
+                  >
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#475569]">
                           <FontAwesomeIcon
                             icon={faClock}
-                            className="h-3.5 w-3.5 text-[#2563EB]"
+                            className="text-[#2563EB]"
                           />
-                          {formatTime(slot)}
-                        </div>
-                        <div className="space-y-2">
-                          {slotAppointments.length ? (
-                            slotAppointments.map((appointment) => (
-                              <AppointmentCard
-                                key={appointment.id}
-                                appointment={appointment}
-                                selected={
-                                  selectedAppointment?.id === appointment.id
-                                }
-                                onSelect={onSelectAppointment}
-                                onDragStart={onDragStart}
-                                onOpenWorkspace={onOpenWorkspace}
-                              />
-                            ))
-                          ) :  null
-                          // (
-                          //   <div className="rounded-xl border border-dashed border-[#E2E8F0] bg-white px-3 py-4 text-sm text-[#64748B]">
-                          //     Available time block. Drop an appointment here.
-                          //   </div>
-                          // )
-                          }
-                        </div>
-                      </div>
-                      ) :  null}
-                      </>
-                    );
-                  })}
-                </div>
-              ) : null}
+                          {formatTime(appointment.time)}
+                        </span>
 
-              {view === "week" ? (
-                <div className="grid gap-3 lg:grid-cols-1">
-                  {weekDays.map((day, index) => (
-                    <div
-                      key={day.label}
-                      className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3"
-                    >
-                      <p className="text-sm font-semibold text-[#0F172A]">
-                        {day.label}
-                      </p>
-                      <p className="text-xs text-[#64748B]">{day.date}</p>
-                      <div className="mt-3 space-y-2">
-                        {(index === 0
-                          ? sortedAppointments
-                          : sortedAppointments.slice(0, 2)
-                        ).map((appointment) => (
-                          <AppointmentCard
-                            key={`${day.label}-${appointment.id}`}
-                            appointment={appointment}
-                            compact
-                            selected={
-                              selectedAppointment?.id === appointment.id &&
-                              index === 0
-                            }
-                            onSelect={onSelectAppointment}
-                            onDragStart={onDragStart}
-                            onOpenWorkspace={onOpenWorkspace}
-                          />
-                        ))}
+                        {isConfirmed && (
+                          <span className="rounded-full bg-[#DCFCE7] px-2.5 py-1 text-xs font-semibold text-[#166534]">
+                            Confirmed
+                          </span>
+                        )}
+
+                        {appointment.isOnline === true && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#DBEAFE] px-2.5 py-1 text-xs font-semibold text-[#1D4ED8]">
+                            <FontAwesomeIcon icon={faVideo} />
+                            Online
+                          </span>
+                        )}
                       </div>
+
+                      <span className="text-xs text-[#64748B]">
+                        {appointment.id}
+                      </span>
                     </div>
-                  ))}
-                </div>
-              ) : null}
 
-              {view === "month" ? (
-                <div className="flex flex-column gap-3 flex-wrap xl:flex-cols-3">
-                  {Array.from({ length: 12 }, (_, index) => index + 13).map(
-                    (day) => (
-                      <button
-                        key={day}
-                        type="button"
-                        className={
-                          day === 19
-                            ? "rounded-xl border border-[#2563EB] bg-[#2563EB]/5 p-3 text-left ring-4 ring-[#2563EB]/10"
-                            : "rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-left transition hover:bg-white"
-                        }
-                      >
-                        <p className="text-sm font-semibold text-[#0F172A]">
-                          Jan {day}
-                        </p>
-                        <p className="mt-1 text-xs text-[#64748B]">
-                          {day === 19
-                            ? `${appointments.length} appointments today`
-                            : day % 3 === 0
-                              ? "2 appointments"
-                              : "Available"}
-                        </p>
-                        {day === 19 ? (
-                          <div className="mt-3">
-                            <AppointmentTimeline appointments={appointments} />
-                          </div>
-                        ) : null}
-                      </button>
-                    ),
-                  )}
-                </div>
-              ) : null}
-
-              {view === "agenda" ? (
-                <div className="space-y-2">
-                  {sortedAppointments.map((appointment) => (
                     <AppointmentCard
-                      key={appointment.id}
                       appointment={appointment}
                       selected={selectedAppointment?.id === appointment.id}
                       onSelect={onSelectAppointment}
                       onDragStart={onDragStart}
                       onOpenWorkspace={onOpenWorkspace}
                     />
-                  ))}
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <ScheduleEmptyState
-              title="No appointments"
-              description="No appointments match this search or filter set."
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
+                  </div>
+                );
+              })
+            ) : (
+              <ScheduleEmptyState
+                title="No appointments today"
+                description="There are no appointments scheduled for today. New appointments will appear here automatically when the API returns today's date."
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </section>
   );
 }

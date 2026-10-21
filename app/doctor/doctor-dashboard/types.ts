@@ -16,6 +16,7 @@ export type QueuePatient = {
   age: number;
   type: string;
   status: string;
+  payment_status?: string;
   priority: "Low" | "Medium" | "High" | "Critical";
   reason: string;
 };

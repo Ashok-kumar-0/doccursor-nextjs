@@ -52,6 +52,125 @@ const overviewItems = [
   { label: "Follow-Ups", key: "followups", icon: faCalendarCheck },
 ];
 
+
+type AppointmentOverviewData = {
+  date?: string | null;
+  time?: string | null;
+  status?: string | null;
+  appointment_status?: string | null;
+  rawAppointmentStatus?: string | null;
+  type?: string | null;
+  appointment_type?: string | null;
+  appointmentType?: string | null;
+};
+
+function getAppointmentStatus(
+  appointment: AppointmentOverviewData,
+): string {
+  return (
+    appointment.appointment_status?.trim().toLowerCase() ||
+    appointment.rawAppointmentStatus?.trim().toLowerCase() ||
+    appointment.status?.trim().toLowerCase() ||
+    "pending"
+  ).replace(/[\s-]+/g, "_");
+}
+
+function getDateKey(dateValue?: string | null): string | null {
+  if (!dateValue) return null;
+
+  const value = dateValue.trim();
+
+  const isoMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+  if (isoMatch) {
+    return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+  }
+
+  const formattedMatch = value.match(
+    /^([A-Za-z]{3,})\s+(\d{1,2}),?\s+(\d{4})$/,
+  );
+
+  let parsedDate: Date;
+
+  if (formattedMatch) {
+    parsedDate = new Date(
+      `${formattedMatch[1]} ${formattedMatch[2]}, ${formattedMatch[3]} 00:00:00`,
+    );
+  } else {
+    parsedDate = new Date(value);
+  }
+
+  if (Number.isNaN(parsedDate.getTime())) return null;
+
+  return [
+    parsedDate.getFullYear(),
+    String(parsedDate.getMonth() + 1).padStart(2, "0"),
+    String(parsedDate.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function getTodayKey(): string {
+  const today = new Date();
+
+  return [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function getAppointmentTimestamp(
+  appointment: AppointmentOverviewData,
+): number | null {
+  const dateKey = getDateKey(appointment.date);
+  const time = appointment.time?.trim();
+
+  if (!dateKey || !time) return null;
+
+  const match = time.match(
+    /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i,
+  );
+
+  if (!match) return null;
+
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const meridiem = match[3]?.toUpperCase();
+
+  if (minutes > 59) return null;
+
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return null;
+
+    hours = (hours % 12) + (meridiem === "PM" ? 12 : 0);
+  } else if (hours > 23) {
+    return null;
+  }
+
+  const [year, month, day] = dateKey.split("-").map(Number);
+
+  return new Date(
+    year,
+    month - 1,
+    day,
+    hours,
+    minutes,
+    0,
+    0,
+  ).getTime();
+}
+
+function isTerminalStatus(status: string): boolean {
+  return [
+    "completed",
+    "cancelled",
+    "canceled",
+    "no_show",
+    "noshow",
+  ].includes(status);
+}
+
+
 export default function AppointmentSchedulePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -86,20 +205,29 @@ export default function AppointmentSchedulePage() {
   }, []);
 
 
+
   const fetchAppointments = async () => {
     try {
       setIsLoading(true);
 
-      const response = await api.get(`/api/doctors/${doctorId}/appointments`);
+      const response = await api.get(
+        `/api/doctors/${doctorId}/appointments`,
+      );
 
-      if (response.data.success) {
-        const appointments = response.data.data.data;
+      if (response.data?.success) {
+        const payload = response.data.data;
 
-        setAppointments(appointments);
+        const appointmentList = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : [];
 
-        if (appointments.length > 0) {
-          setSelectedAppointment(appointments[0]);
-        }
+        setAppointments(appointmentList);
+        setSelectedAppointment(appointmentList[0] ?? null);
+      } else {
+        setAppointments([]);
+        setSelectedAppointment(null);
       }
     } catch (error) {
       console.error("Failed to fetch appointments", error);
@@ -110,7 +238,8 @@ export default function AppointmentSchedulePage() {
     }
   };
 
-   useEffect(() => {
+
+  useEffect(() => {
     if (doctorId) {
       fetchAppointments();
       console.log(doctorId, doctorName);
@@ -165,31 +294,70 @@ export default function AppointmentSchedulePage() {
     }
   }, [filteredAppointments, selectedAppointment?.id]);
 
-  const overview = useMemo(
-    () => ({
-      total: appointments.length,
-      completed: appointments.filter(
-        (appointment) => appointment.status === "Completed",
-      ).length,
-      upcoming: appointments.filter((appointment) =>
-        ["Scheduled", "Confirmed", "Waiting", "In Progress"].includes(
-          appointment.status,
-        ),
-      ).length,
-      cancelled: appointments.filter(
-        (appointment) => appointment.status === "Cancelled",
-      ).length,
-      noShow: appointments.filter(
-        (appointment) => appointment.status === "No Show",
-      ).length,
-      followups: appointments.filter(
-        (appointment) =>
-          appointment.type.includes("follow-up") ||
-          appointment.type.includes("Follow-up"),
-      ).length,
-    }),
-    [appointments],
-  );
+
+  const overview = useMemo(() => {
+    const now = new Date();
+    const todayKey = getTodayKey();
+    const nowTimestamp = now.getTime();
+
+    const todaysAppointments = appointments.filter(
+      (appointment) =>
+        getDateKey(appointment.date) === todayKey,
+    );
+
+    const completed = todaysAppointments.filter(
+      (appointment) =>
+        getAppointmentStatus(appointment) === "completed",
+    ).length;
+
+    const cancelled = todaysAppointments.filter((appointment) =>
+      ["cancelled", "canceled"].includes(
+        getAppointmentStatus(appointment),
+      ),
+    ).length;
+
+    const noShow = todaysAppointments.filter((appointment) =>
+      ["no_show", "noshow"].includes(
+        getAppointmentStatus(appointment),
+      ),
+    ).length;
+
+    const upcoming = todaysAppointments.filter((appointment) => {
+      const status = getAppointmentStatus(appointment);
+      const timestamp = getAppointmentTimestamp(appointment);
+
+      return (
+        !isTerminalStatus(status) &&
+        timestamp !== null &&
+        timestamp >= nowTimestamp
+      );
+    }).length;
+
+    const followups = todaysAppointments.filter((appointment) => {
+      const data = appointment as Appointment & AppointmentOverviewData;
+
+      const type = [
+        data.type,
+        data.appointment_type,
+        data.appointmentType,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return /follow[\s-]?up/.test(type);
+    }).length;
+
+    return {
+      total: todaysAppointments.length,
+      completed,
+      upcoming,
+      cancelled,
+      noShow,
+      followups,
+    };
+  }, [appointments]);
+
 
   const updateSelectedStatus = (status: AppointmentStatus) => {
     if (!selectedAppointment) return;

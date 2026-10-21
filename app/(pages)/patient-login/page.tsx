@@ -47,9 +47,11 @@ export default function Page() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!validateForm()) {
       return;
     }
+
     setLoading(true);
     setError("");
 
@@ -68,15 +70,13 @@ export default function Page() {
 
       const role = data?.user?.UserType?.toLowerCase();
 
-      // Store local data
-      localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      // SET COOKIE
-      document.cookie = `role=${role}; path=/`;
+      // Don't store token
+
+      document.cookie = `role=${role}; path=/; SameSite=Lax`;
 
       window.location.href = "/patient/dashboard";
-      // window.location.href = "/patient-dashboard";
     } catch (err: any) {
       console.error(err);
 

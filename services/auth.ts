@@ -1,27 +1,46 @@
+import api from "@/lib/api";
+
 export const handleLogout = async () => {
-  try {
-    const token = localStorage.getItem("token");
+    try {
+        await api.post("/api/logout");
+    } catch (error) {
+        console.error("Logout API Error:", error);
+    } finally {
+        localStorage.removeItem("user");
+        localStorage.removeItem("permissions");
 
-    await fetch("/api/logout", {
-      method: "POST", // change to GET if your API uses GET
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    });
+        document.cookie =
+            "role=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
-  } catch (error) {
-    console.error("Logout API Error:", error);
-  } finally {
-    // Clear local data even if API fails
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+        // Only redirect if we are not already on login
+        if (window.location.pathname !== "/login") {
+            window.location.href = "/login";
+        }
+    }
+};
 
-    // Remove role cookie
-    document.cookie =
-      "role=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+export const checkAuthentication = async () => {
+    try {
+        const response = await api.get("/api/user");
 
-    // Redirect to login page
-    window.location.href = "/login";
-  }
+        if (!response.data?.status) {
+            // Don't logout/redirect repeatedly on login page
+            if (window.location.pathname !== "/login") {
+                await handleLogout();
+            }
+
+            return false;
+        }
+
+        return true;
+    } catch (error: any) {
+        if (error?.response?.status === 401) {
+            // Don't redirect if already on login page
+            if (window.location.pathname !== "/login") {
+                await handleLogout();
+            }
+        }
+
+        return false;
+    }
 };
