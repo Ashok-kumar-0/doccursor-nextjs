@@ -76,7 +76,7 @@ export default function Page() {
 
       document.cookie = `role=${role}; path=/; SameSite=Lax`;
 
-      // window.location.href = "/patient/dashboard";
+      window.location.href = "/patient/dashboard";
     } catch (err: any) {
       console.error(err);
 
