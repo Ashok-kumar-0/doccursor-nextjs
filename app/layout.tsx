@@ -47,7 +47,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${poppins.className} h-full antialiased scroll-smooth`}
     >
       <LayoutWrapper>
-        {/* <AuthChecker /> */}
+        <AuthChecker />
         {children}{" "}
         {/* <Script
           id="razorpay-checkout"
