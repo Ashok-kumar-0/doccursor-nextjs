@@ -10,6 +10,7 @@ import {
   requestConsultationJoin,
   type ConsultationStatus,
 } from "@/services/consultation";
+import PrescriptionDraftPanel from "@/components/consultation/PrescriptionDraftPanel";
 
 type Props = {
   appointmentId: string;
@@ -60,44 +61,102 @@ function formatDuration(totalSeconds: number) {
 
 function MicIcon({ off = false }: { off?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8" />
-      {off ? <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18" /> : null}
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"
+      />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8"
+      />
+      {off ? (
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18" />
+      ) : null}
     </svg>
   );
 }
 
 function CameraIcon({ off = false }: { off?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+    >
       <rect x="3" y="6" width="13" height="12" rx="3" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="m16 10 5-3v10l-5-3" />
-      {off ? <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18" /> : null}
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m16 10 5-3v10l-5-3"
+      />
+      {off ? (
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18" />
+      ) : null}
     </svg>
   );
 }
 
 function PhoneIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 rotate-[135deg]" fill="none" stroke="currentColor" strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M7 4h3l2 5-2 2c1.2 2.5 2.9 4.2 5.5 5.5l2-2 5 2v3c0 1.1-.9 2-2 2C11.4 21.5 2.5 12.6 2.5 3.5c0-1.1.9-2 2-2H7V4Z" />
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5 rotate-[135deg]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M7 4h3l2 5-2 2c1.2 2.5 2.9 4.2 5.5 5.5l2-2 5 2v3c0 1.1-.9 2-2 2C11.4 21.5 2.5 12.6 2.5 3.5c0-1.1.9-2 2-2H7V4Z"
+      />
     </svg>
   );
 }
 
 function FullscreenIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" />
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"
+      />
     </svg>
   );
 }
 
 function ShieldIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.9">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3 5 6v5c0 4.8 2.8 8 7 10 4.2-2 7-5.2 7-10V6l-7-3Z" />
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 3 5 6v5c0 4.8 2.8 8 7 10 4.2-2 7-5.2 7-10V6l-7-3Z"
+      />
       <path strokeLinecap="round" strokeLinejoin="round" d="m9 12 2 2 4-4" />
     </svg>
   );
@@ -118,6 +177,7 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
   const [remoteParticipantPresent, setRemoteParticipantPresent] =
     useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
+  const [showPatientView, setShowPatientView] = useState(true);
 
   const previewRef = useRef<HTMLVideoElement | null>(null);
   const previewStreamRef = useRef<MediaStream | null>(null);
@@ -187,27 +247,24 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
     [detachElements],
   );
 
-  const attachAudioTrack = useCallback(
-    (track: any) => {
-      if (!track || !remoteAudioRef.current) return;
+  const attachAudioTrack = useCallback((track: any) => {
+    if (!track || !remoteAudioRef.current) return;
 
-      track.detach().forEach((element: HTMLElement) => element.remove());
+    track.detach().forEach((element: HTMLElement) => element.remove());
 
-      const element = track.attach() as HTMLAudioElement;
-      element.setAttribute("data-livekit-media", "true");
-      element.autoplay = true;
-      element.className = "hidden";
-      remoteAudioRef.current.appendChild(element);
+    const element = track.attach() as HTMLAudioElement;
+    element.setAttribute("data-livekit-media", "true");
+    element.autoplay = true;
+    element.className = "hidden";
+    remoteAudioRef.current.appendChild(element);
 
-      const playPromise = element.play?.();
-      if (playPromise?.catch) {
-        playPromise.catch(() => {
-          // room.startAudio() is also called after connect.
-        });
-      }
-    },
-    [],
-  );
+    const playPromise = element.play?.();
+    if (playPromise?.catch) {
+      playPromise.catch(() => {
+        // room.startAudio() is also called after connect.
+      });
+    }
+  }, []);
 
   /**
    * Important:
@@ -222,12 +279,13 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
 
     if (!room || !livekit) return;
 
-    const localVideoPublication =
-      Array.from(room.localParticipant.videoTrackPublications.values()).find(
-        (publication: any) =>
-          publication?.track &&
-          publication.track.kind === livekit.Track.Kind.Video,
-      ) as any;
+    const localVideoPublication = Array.from(
+      room.localParticipant.videoTrackPublications.values(),
+    ).find(
+      (publication: any) =>
+        publication?.track &&
+        publication.track.kind === livekit.Track.Kind.Video,
+    ) as any;
 
     if (localVideoPublication?.track && localMediaRef.current) {
       attachVideoTrack(localVideoPublication.track, localMediaRef.current, {
@@ -323,11 +381,9 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
         if (previewRef.current) {
           previewRef.current.srcObject = stream;
           previewRef.current.muted = true;
-          previewRef.current
-            .play()
-            .catch(() => {
-              // The visible Join button provides the required user gesture.
-            });
+          previewRef.current.play().catch(() => {
+            // The visible Join button provides the required user gesture.
+          });
         }
 
         setError("");
@@ -395,10 +451,7 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
       if (!connectedAtRef.current) return;
 
       setCallSeconds(
-        Math.max(
-          0,
-          Math.floor((Date.now() - connectedAtRef.current) / 1000),
-        ),
+        Math.max(0, Math.floor((Date.now() - connectedAtRef.current) / 1000)),
       );
     }, 1000);
 
@@ -472,22 +525,19 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
         window.requestAnimationFrame(syncRoomMedia);
       });
 
-      room.on(
-        livekit.RoomEvent.LocalTrackPublished,
-        (publication: any) => {
-          if (
-            publication.track?.kind === livekit.Track.Kind.Video &&
-            localMediaRef.current
-          ) {
-            attachVideoTrack(publication.track, localMediaRef.current, {
-              muted: true,
-              local: true,
-            });
-          }
+      room.on(livekit.RoomEvent.LocalTrackPublished, (publication: any) => {
+        if (
+          publication.track?.kind === livekit.Track.Kind.Video &&
+          localMediaRef.current
+        ) {
+          attachVideoTrack(publication.track, localMediaRef.current, {
+            muted: true,
+            local: true,
+          });
+        }
 
-          window.requestAnimationFrame(syncRoomMedia);
-        },
-      );
+        window.requestAnimationFrame(syncRoomMedia);
+      });
 
       room.on(livekit.RoomEvent.LocalTrackUnpublished, (publication: any) => {
         publication.track
@@ -887,6 +937,18 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
               >
                 <FullscreenIcon />
               </button>
+
+              {status.role === "doctor" && (
+                <button
+                  type="button"
+                  onClick={() => setShowPatientView((current) => !current)}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+                >
+                  <span>
+                    {showPatientView ? "Hide patient" : "Show patient"}
+                  </span>
+                </button>
+              )}
             </div>
           </header>
 
@@ -896,77 +958,102 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
             </div>
           ) : null}
 
-          <main className="flex flex-1 flex-col px-2 py-2 sm:px-4 sm:py-4 lg:px-6">
-            <div className="grid flex-1 grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-2">
-              {/* Remote participant */}
-              <section className="relative min-h-[38vh] overflow-hidden rounded-2xl border border-white/10 bg-[#15181d] shadow-2xl sm:min-h-[44vh] lg:min-h-[calc(100vh-190px)]">
+          <main className="flex min-h-0 flex-1 overflow-hidden px-3 py-3 lg:px-5 lg:py-4">
+            <div
+              className={`grid min-h-0 w-full flex-1 gap-3 ${
+                status.role === "doctor"
+                  ? "grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(390px,460px)]"
+                  : "grid-cols-1"
+              }`}
+            >
+              {/* VIDEO WORKSPACE */}
+              <section className="relative min-h-[45vh] min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#15181d] lg:min-h-0">
+                {/* Patient video remains mounted even when hidden */}
                 <div
-                  ref={remoteMediaRef}
-                  className="absolute inset-0 overflow-hidden bg-[#15181d]"
-                />
+                  className={`absolute inset-0 ${
+                    showPatientView ? "block" : "hidden"
+                  }`}
+                >
+                  <div
+                    ref={remoteMediaRef}
+                    className="absolute inset-0 overflow-hidden bg-[#15181d]"
+                  />
 
-                {!remoteParticipantPresent ? (
-                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#15181d] p-6 text-center">
-                    <div>
-                      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-500/30 to-cyan-400/10 ring-1 ring-white/10">
-                        <span className="text-2xl font-bold text-blue-100">
-                          {remoteRoleLabel.charAt(0)}
-                        </span>
-                      </div>
-                      <p className="mt-4 text-base font-semibold text-white">
-                        Waiting for {remoteRoleLabel.toLowerCase()}
-                      </p>
-                      <p className="mt-1 text-sm text-slate-400">
-                        Their video will appear automatically when they join.
-                      </p>
-                      <div className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-400">
-                        <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
-                        Waiting room
+                  {!remoteParticipantPresent && (
+                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#15181d] p-6 text-center">
+                      <div>
+                        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-500/30 to-cyan-400/10 ring-1 ring-white/10">
+                          <span className="text-2xl font-bold text-blue-100">
+                            {remoteRoleLabel.charAt(0)}
+                          </span>
+                        </div>
+
+                        <p className="mt-4 font-semibold text-white">
+                          Waiting for {remoteRoleLabel.toLowerCase()}
+                        </p>
+
+                        <p className="mt-1 text-sm text-slate-400">
+                          Their video will appear automatically when they join.
+                        </p>
                       </div>
                     </div>
+                  )}
+
+                  <div className="absolute bottom-3 left-3 z-20 rounded-lg bg-black/55 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md">
+                    {remoteRoleLabel}
+                    {remoteParticipantPresent && (
+                      <span className="ml-2 inline-block h-2 w-2 rounded-full bg-emerald-400" />
+                    )}
                   </div>
-                ) : null}
-
-                <div className="absolute bottom-3 left-3 z-20 flex items-center gap-2 rounded-lg bg-black/55 px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md">
-                  <span>{remoteRoleLabel}</span>
-                  {remoteParticipantPresent ? (
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  ) : null}
                 </div>
-              </section>
 
-              {/* Local participant */}
-              <section className="relative min-h-[38vh] overflow-hidden rounded-2xl border border-white/10 bg-[#15181d] shadow-2xl sm:min-h-[44vh] lg:min-h-[calc(100vh-190px)]">
-                <div
-                  ref={localMediaRef}
-                  className="absolute inset-0 overflow-hidden bg-[#15181d]"
-                />
+                {/* Hidden patient view placeholder */}
+                {!showPatientView && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#15181d]">
+                    <div className="text-center">
+                      <ShieldIcon />
+                      <p className="mt-3 text-sm font-medium text-slate-300">
+                        Patient video hidden
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        The consultation is still connected.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
-                {!devices.camera ? (
-                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#15181d] p-6 text-center">
-                    <div>
-                      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-slate-700/70 ring-1 ring-white/10">
-                        <span className="text-2xl font-bold text-slate-200">
+                {/* Doctor's floating self-view */}
+                <div className="absolute bottom-4 right-4 z-30 w-36 overflow-hidden rounded-xl border border-white/20 bg-[#25282d] shadow-2xl sm:w-48 lg:w-44 xl:w-52">
+                  <div className="relative aspect-video">
+                    <div
+                      ref={localMediaRef}
+                      className="absolute inset-0 overflow-hidden bg-[#25282d]"
+                    />
+
+                    {!devices.camera && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#25282d]">
+                        <span className="text-xl font-bold text-white">
                           {localRoleLabel.charAt(0)}
                         </span>
                       </div>
-                      <p className="mt-4 text-base font-semibold">
-                        Camera is off
-                      </p>
-                      <p className="mt-1 text-sm text-slate-400">
-                        Turn on your camera from the controls below.
-                      </p>
+                    )}
+
+                    <div className="absolute bottom-0 left-0 right-0 bg-black/50 px-2 py-1 text-[10px] font-semibold text-white">
+                      You · {localRoleLabel}
+                      {!devices.microphone && (
+                        <span className="ml-1 text-red-300">Muted</span>
+                      )}
                     </div>
                   </div>
-                ) : null}
-
-                <div className="absolute bottom-3 left-3 z-20 flex items-center gap-2 rounded-lg bg-black/55 px-2.5 py-1.5 text-xs font-semibold backdrop-blur-md">
-                  <span>You · {localRoleLabel}</span>
-                  {!devices.microphone ? (
-                    <span className="text-red-300">Muted</span>
-                  ) : null}
                 </div>
               </section>
+
+              {/* PRESCRIPTION WORKSPACE */}
+              {status.role === "doctor" && (
+                <aside className="flex min-h-[500px] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl shadow-black/20 lg:min-h-0">
+                  <PrescriptionDraftPanel appointmentId={appointmentId} />
+                </aside>
+              )}
             </div>
           </main>
 
@@ -981,9 +1068,7 @@ export default function SecureConsultationRoom({ appointmentId }: Props) {
                     : "bg-red-600 text-white hover:bg-red-500"
                 }`}
                 aria-label={
-                  devices.microphone
-                    ? "Mute microphone"
-                    : "Unmute microphone"
+                  devices.microphone ? "Mute microphone" : "Unmute microphone"
                 }
               >
                 <MicIcon off={!devices.microphone} />

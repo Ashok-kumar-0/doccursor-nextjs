@@ -1,140 +1,186 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ClipboardList, Search } from "lucide-react";
 import PageHeader from "@/components/patient/PageHeader";
-import SectionCard from "@/components/patient/SectionCard";
 import PrescriptionCard from "@/components/patient/PrescriptionCard";
-import SummaryMetricCard from "@/components/patient/SummaryMetricCard";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SearchInput } from "@/components/ui/input";
-import { ClipboardList, Pill, Search } from "lucide-react";
-
-const prescriptionsData = [
-  { id: "rx-001", doctor: "Dr. Sarah Chen", issueDate: "May 8, 2025", duration: "90 days", medicationCount: 1, status: "active" as const, purpose: "Diabetes Management" },
-  { id: "rx-002", doctor: "Dr. Michael Park", issueDate: "Apr 10, 2025", duration: "90 days", medicationCount: 1, status: "active" as const, purpose: "Cholesterol Management" },
-  { id: "rx-003", doctor: "Dr. Michael Park", issueDate: "Apr 3, 2025", duration: "90 days", medicationCount: 1, status: "active" as const, purpose: "Hypertension Control" },
-  { id: "rx-004", doctor: "Dr. Sarah Chen", issueDate: "Mar 1, 2025", duration: "30 days", medicationCount: 2, status: "completed" as const, purpose: "Antibiotic Course" },
-  { id: "rx-005", doctor: "Dr. Anna Rivera", issueDate: "Feb 15, 2025", duration: "30 days", medicationCount: 1, status: "completed" as const, purpose: "Anti-inflammatory" },
-  { id: "rx-006", doctor: "Dr. Sarah Chen", issueDate: "Jan 10, 2025", duration: "90 days", medicationCount: 1, status: "expired" as const, purpose: "Vitamin D Supplement" },
-];
-
-const activeMedications = [
-  { name: "Metformin", dosage: "500 mg", schedule: "Twice daily with meals", purpose: "Blood sugar control", status: "active" as const },
-  { name: "Lisinopril", dosage: "10 mg", schedule: "Once daily in the morning", purpose: "Blood pressure management", status: "active" as const },
-  { name: "Atorvastatin", dosage: "20 mg", schedule: "Once daily at bedtime", purpose: "Cholesterol reduction", status: "active" as const },
-  { name: "Vitamin D", dosage: "2000 IU", schedule: "Once daily with food", purpose: "Bone health & immunity", status: "active" as const },
-];
+import {
+  getPrescriptions,
+  type PrescriptionSummary,
+} from "@/services/prescriptions";
 
 export default function Prescriptions() {
-  const [filter, setFilter] = useState("all");
+  const [patientId, setPatientId] = useState<number | null>(null);
+  const [patientName, setPatientName] = useState("");
+  const [profileLoading, setProfileLoading] = useState(true);
+
+  const [prescriptions, setPrescriptions] = useState<PrescriptionSummary[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const filtered = prescriptionsData.filter((p) => {
-    const matchesFilter = filter === "all" || p.status === filter;
-    const matchesSearch =
-      !searchQuery ||
-      p.doctor.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.purpose.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesSearch;
-  });
+  // Read the existing logged-in user from localStorage.
+  useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem("user");
 
-  const metrics = [
-    { label: "Active Prescriptions", value: 3, color: "text-emerald-600" },
-    { label: "Completed Courses", value: 2, color: "text-blue-600" },
-    { label: "Expired", value: 1, color: "text-slate-600" },
-    { label: "Total Prescribed", value: 6, color: "text-text-primary" },
-  ];
+      if (!storedUser) {
+        setError("Please sign in again to view your prescriptions.");
+        return;
+      }
+
+      const user = JSON.parse(storedUser);
+      const id = Number(user.patient_id);
+
+      if (user.UserType !== "patient" || !Number.isInteger(id) || id <= 0) {
+        setError("Unable to identify your patient profile. Please sign in again.");
+        return;
+      }
+
+      setPatientId(id);
+      setPatientName(user.name ?? "");
+    } catch (err) {
+      console.error("Unable to read the stored user:", err);
+      setError("Unable to read your patient profile. Please sign in again.");
+    } finally {
+      setProfileLoading(false);
+    }
+  }, []);
+
+  // Fetch prescriptions using patients.id, not users.id.
+  useEffect(() => {
+    if (profileLoading) return;
+
+    if (!patientId) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadPrescriptions() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const data = await getPrescriptions(patientId);
+
+        if (!cancelled) {
+          setPrescriptions(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load your prescriptions."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadPrescriptions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [patientId, profileLoading]);
+
+  const filtered = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    if (!query) return prescriptions;
+
+    return prescriptions.filter((rx) =>
+      [
+        rx.doctor_name,
+        rx.facility_name,
+        rx.prescription_no,
+        rx.purpose,
+      ].some((value) => value?.toLowerCase().includes(query))
+    );
+  }, [prescriptions, searchQuery]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader title="Prescriptions" description="Your medication history and active prescriptions" icon={<ClipboardList />} />
+      <PageHeader
+        title="Prescriptions"
+        description="Your prescription history and medication instructions"
+        icon={<ClipboardList />}
+      />
 
-      {/* Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        {metrics.map((m) => (
-          <SummaryMetricCard key={m.label} label={m.label} value={m.value} icon={<ClipboardList className="h-4 w-4" />} color={m.color} />
-        ))}
-      </div>
+      <div className="mb-6 mt-5 rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-text-primary">
+              Prescription history
+            </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left — Active Medication Snapshot */}
-        <div className="lg:col-span-1">
-          <SectionCard title="Active Medications" subtitle="Current medications you're taking">
-            <div className="space-y-3">
-              {activeMedications.map((med) => (
-                <div
-                  key={med.name}
-                  className="rounded-xl border border-border p-3 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-primary">
-                      <Pill className="h-4 w-4" />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-text-primary">{med.name}</p>
-                      <p className="text-xs text-text-muted">{med.dosage}</p>
-                      <p className="text-[10px] text-text-muted mt-0.5">{med.schedule}</p>
-                      <p className="text-[10px] text-primary mt-0.5 font-medium">{med.purpose}</p>
-                    </div>
-                    <span className="flex-shrink-0 h-2 w-2 rounded-full bg-emerald-400 mt-2" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </SectionCard>
-        </div>
+            {patientName && (
+              <p className="mt-1 text-xs text-text-muted">
+                Patient: {patientName}
+              </p>
+            )}
 
-        {/* Right — Prescription list */}
-        <div className="lg:col-span-2">
-          {/* Filters */}
-          <div className="flex flex-wrap items-center gap-3 mb-5">
-            <div className="flex flex-wrap gap-2">
-              {[
-                { label: "All", value: "all" },
-                { label: "Active", value: "active" },
-                { label: "Completed", value: "completed" },
-                { label: "Expired", value: "expired" },
-              ].map((f) => (
-                <button
-                  key={f.value}
-                  onClick={() => setFilter(f.value)}
-                  className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${
-                    filter === f.value
-                      ? "bg-primary text-on-primary shadow-md"
-                      : "bg-card border border-border text-text-secondary hover:bg-surface-subtle"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-            <div className="relative flex-1 min-w-[200px]">
-              <SearchInput
-                placeholder="Search prescriptions..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onClear={() => setSearchQuery("")}
-                className="h-10 rounded-xl text-xs"
-              />
-            </div>
+            <p className="mt-1 text-xs text-text-muted">
+              Select a prescription to view or download the full document.
+            </p>
           </div>
 
-          {/* Prescription Cards */}
-          {filtered.length === 0 ? (
-            <EmptyState
-              icon={<Pill className="h-8 w-8" />}
-              title="No prescriptions found"
-              description="Try adjusting your filter."
+          <div className="w-full sm:max-w-sm">
+            <SearchInput
+              placeholder="Search doctor or clinic..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onClear={() => setSearchQuery("")}
+              className="h-10 rounded-xl text-xs"
             />
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {filtered.map((rx) => (
-                <PrescriptionCard key={rx.id} {...rx} />
-              ))}
-            </div>
-          )}
+          </div>
         </div>
       </div>
+
+      {profileLoading || loading ? (
+        <div className="grid gap-3">
+          {[1, 2, 3].map((item) => (
+            <div
+              key={item}
+              className="h-24 animate-pulse rounded-2xl border border-border bg-card"
+            />
+          ))}
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          {error}
+        </div>
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<Search className="h-8 w-8" />}
+          title="No prescriptions found"
+          description={
+            searchQuery
+              ? "Try a different doctor or clinic name."
+              : "Your issued prescriptions will appear here."
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-3">
+          {filtered.map((prescription) => (
+            <PrescriptionCard
+              key={prescription.id}
+              prescription={prescription}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

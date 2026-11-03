@@ -36,8 +36,8 @@ function HistoryGroup({ title, items, empty, icon }: { title: string; items: str
           >
             {items.length ? (
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {items.map((item) => (
-                  <span key={item} className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
+                {items.map((item,index) => (
+                  <span key={`${item}-${index}`} className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
                     {item}
                   </span>
                 ))}

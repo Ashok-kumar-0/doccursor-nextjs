@@ -16,6 +16,7 @@ const tabs = [
   { label: "Upcoming", value: "upcoming" },
   { label: "Completed", value: "completed" },
   { label: "Cancelled", value: "cancelled" },
+  { label: "Expired", value: "expired" },
   { label: "Rescheduled", value: "rescheduled" },
 ];
 
@@ -66,12 +67,14 @@ export default function Appointments() {
   const completedCount = appointments.filter((a) => a.status === "completed").length;
   const cancelledCount = appointments.filter((a) => a.status === "cancelled").length;
   const rescheduledCount = appointments.filter((a) => a.status === "rescheduled").length;
+  const expiredCount = appointments.filter((a) => a.status === "expired").length;
 
   const metrics = [
     { label: "Upcoming", value: upcomingCount, icon: "📅", accent: true },
     { label: "Completed", value: completedCount, icon: "✓" },
     { label: "Cancelled", value: cancelledCount, icon: "✕" },
     { label: "Rescheduled", value: rescheduledCount, icon: "🔄" },
+    { label: "Expired", value: expiredCount, icon: "🔄" },
   ];
 
   const todayDate = new Date();

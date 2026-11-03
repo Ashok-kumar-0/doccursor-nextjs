@@ -100,6 +100,7 @@ export async function saveConsultation(appointmentId: string | number, payload: 
 
 /** PUT /api/appointments/{appointmentId}/prescription */
 export async function savePrescription(appointmentId: string | number, rows: Array<Omit<PrescriptionRow, "id">>) {
+  console.log('savePrescription',rows);
   const response = await api.put<ApiEnvelope<{ prescription_id: number }>>(
     `/api/appointments/${appointmentId}/prescription`,
     { rows },

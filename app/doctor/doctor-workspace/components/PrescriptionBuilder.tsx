@@ -66,6 +66,7 @@ export function PrescriptionBuilder({ appointmentId, doctorId, initialRows, medi
   };
 
   const handleSave = async () => {
+    console.log(rows);
     if (!rows.length || isSaving) return;
     setIsSaving(true);
     setStatusMessage(null);
@@ -202,6 +203,7 @@ export function PrescriptionBuilder({ appointmentId, doctorId, initialRows, medi
                     className="group"
                   >
                     <td className="rounded-l-xl border-y border-l border-[#E2E8F0] bg-[#F8FAFC]">
+                      <input value={row.id}  className={cellInputClass} list="medication-options" type="hidden" />
                       <input value={row.medicine} onChange={(event) => updateRow(row.id, "medicine", event.target.value)} className={cellInputClass} placeholder="Medicine" list="medication-options" />
                     </td>
                     <td className="border-y border-[#E2E8F0] bg-[#F8FAFC]">

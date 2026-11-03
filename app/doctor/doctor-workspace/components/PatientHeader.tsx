@@ -67,8 +67,8 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center xl:justify-end">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-[#64748B]">Allergies</span>
-            {patient.allergies.map((allergy) => (
-              <StatusBadge key={allergy} label={allergy} tone="red" icon={faCircleExclamation} />
+            {patient.allergies.map((allergy,index) => (
+              <StatusBadge key={allergy+'-'+index} label={allergy} tone="red" icon={faCircleExclamation} />
             ))}
             {patient.risks.map((risk) => (
               <StatusBadge key={risk.label} label={risk.label} tone={risk.tone} pulse icon={faFileWaveform} />
